@@ -1,0 +1,258 @@
+1
+00:00:00,700 --> 00:00:05,105
+It is half past nine at night. Admissions close at midnight.
+
+2
+00:00:05,175 --> 00:00:12,485
+A reminder message has just gone out to every applicant,
+and thousands of them are opening the same website.
+
+3
+00:00:12,555 --> 00:00:19,912
+This is Cloud Architecture in Action: six patterns
+that decide whether that website survives the night.
+
+4
+00:00:21,400 --> 00:00:25,630
+Our example university runs four online services.
+
+5
+00:00:25,700 --> 00:00:30,851
+The admission portal is quiet for weeks, then explodes on deadline day.
+
+6
+00:00:30,921 --> 00:00:35,004
+The learning management system is busy in class hours.
+
+7
+00:00:35,074 --> 00:00:42,584
+The student information system holds grades and personal
+records, so it must always be correct and private.
+
+8
+00:00:42,654 --> 00:00:47,251
+And the digital library keeps growing, and does its heavy work at night.
+
+9
+00:00:47,321 --> 00:00:53,097
+Four services, four different rhythms. One fixed set of servers cannot suit them all.
+
+10
+00:00:54,600 --> 00:00:57,501
+Pattern one: workload distribution.
+
+11
+00:00:57,571 --> 00:01:04,136
+Instead of one server, a load balancer stands in front
+of several, and shares the requests between them.
+
+12
+00:01:04,206 --> 00:01:08,534
+It also asks every server, again and again: are you healthy?
+
+13
+00:01:08,604 --> 00:01:15,583
+When a server crashes, the balancer stops sending it
+work, and retries the failed request somewhere else.
+
+14
+00:01:17,067 --> 00:01:24,447
+We tested this with real web servers on our own computer,
+and crashed one of the four in the middle of the test.
+
+15
+00:01:24,517 --> 00:01:30,117
+Without health checks, one hundred and ninety six of twelve hundred requests failed.
+
+16
+00:01:30,187 --> 00:01:35,916
+With health checks, thirty nine failed, in the short moment before the crash was noticed.
+
+17
+00:01:35,986 --> 00:01:40,721
+With health checks and one retry, not a single request was lost.
+
+18
+00:01:42,200 --> 00:01:44,604
+Pattern two: resource pooling.
+
+19
+00:01:44,674 --> 00:01:50,025
+If every service buys servers for its own worst hour, most of them sit idle.
+
+20
+00:01:50,095 --> 00:01:57,611
+But the peaks come at different times. The library is busy at
+night, classes in the morning, admissions in the evening.
+
+21
+00:01:57,681 --> 00:02:06,776
+So the services share one pool. In our model, two hundred and fifty
+processors became one hundred and fifty: forty percent less.
+
+22
+00:02:06,846 --> 00:02:12,947
+Sharing has a danger, the noisy neighbour. One runaway job can starve everyone else.
+
+23
+00:02:13,017 --> 00:02:19,627
+The answer is a guaranteed share for each service. Then only the runaway job slows down.
+
+24
+00:02:21,100 --> 00:02:26,449
+Pattern three: dynamic scalability. What happens when the load keeps growing?
+
+25
+00:02:26,519 --> 00:02:35,162
+One way is to scale up: move to a bigger machine. It is simple,
+but it needs a restart, and one day there is no bigger machine.
+
+26
+00:02:35,232 --> 00:02:39,953
+The other way is to scale out: add more machines of the same size.
+
+27
+00:02:40,023 --> 00:02:46,905
+In our two hour growth test, the bigger server lost
+fourteen percent of requests. Scaling out lost none.
+
+28
+00:02:48,400 --> 00:02:57,608
+Pattern four: elastic capacity. Scalability is about growing.
+Elasticity is about growing and shrinking, at the right moment.
+
+29
+00:02:57,678 --> 00:03:04,458
+Here is our deadline day. The red line is what the
+portal needs. The blue area is what we pay for.
+
+30
+00:03:04,528 --> 00:03:13,069
+Enough servers for the peak, running all day, cost fifty four
+dollars. Almost ninety percent of that capacity is never used.
+
+31
+00:03:13,139 --> 00:03:23,477
+Automatic scaling costs under twelve dollars. But new servers need three minutes
+to start, so for eight minutes the portal is slow, and some requests are lost.
+
+32
+00:03:23,547 --> 00:03:33,813
+The deadline is no surprise, though. If we add servers at a quarter past nine,
+before the rush, nothing is lost, and the day costs less than thirteen dollars.
+
+33
+00:03:35,300 --> 00:03:37,858
+Pattern five: cloud bursting.
+
+34
+00:03:37,928 --> 00:03:46,252
+In result week, the university's private cluster gets three hundred
+and sixty jobs, and the queue would take over nine hours.
+
+35
+00:03:46,322 --> 00:03:51,273
+Bursting sends the overflow to a public cloud, only while it is needed.
+
+36
+00:03:51,343 --> 00:03:58,881
+But not everything may leave the campus. If we burst
+everything, forty six student transcripts go out with the rest.
+
+37
+00:03:58,951 --> 00:04:06,502
+So we add rules: only jobs without personal data, only
+when the queue is long, and never over the budget.
+
+38
+00:04:06,572 --> 00:04:12,075
+Every job still finishes in under five hours, and every transcript stays home.
+
+39
+00:04:13,567 --> 00:04:16,265
+Pattern six: redundant storage.
+
+40
+00:04:16,335 --> 00:04:21,150
+Every library file is kept as three copies, in three separate zones.
+
+41
+00:04:21,220 --> 00:04:28,246
+We deleted a whole zone. All two hundred files could
+still be read, and the missing copies were rebuilt.
+
+42
+00:04:28,316 --> 00:04:35,307
+Then we damaged thirty files in secret. Checksums
+found every one, and repaired it from a good copy.
+
+43
+00:04:35,377 --> 00:04:43,383
+But then we imitated ransomware. It overwrote the files through
+the normal route, so all three copies were wrong together.
+
+44
+00:04:43,453 --> 00:04:51,151
+Only the separate backup brought them back. Copies keep
+you online. Backups let you go back in time. You need both.
+
+45
+00:04:52,633 --> 00:04:54,654
+Now put the six together.
+
+46
+00:04:54,724 --> 00:05:00,180
+Students arrive through a secure entry point, and a load balancer spreads them out.
+
+47
+00:05:00,250 --> 00:05:05,197
+The services run in one shared pool, with a guaranteed share for each.
+
+48
+00:05:05,268 --> 00:05:11,054
+The pool grows and shrinks with demand, and gets ready early for known deadlines.
+
+49
+00:05:11,124 --> 00:05:17,402
+Approved batch jobs may burst to a public cloud,
+while student records stay on the private side.
+
+50
+00:05:17,472 --> 00:05:23,329
+And under everything, three copies of the data, and a backup that nobody can overwrite.
+
+51
+00:05:24,800 --> 00:05:26,825
+None of this is free.
+
+52
+00:05:26,895 --> 00:05:37,321
+A load balancer must itself be duplicated. A pool needs strict isolation.
+Scaling servers does not help if the database is the bottleneck.
+
+53
+00:05:37,391 --> 00:05:44,222
+Bursting brings transfer costs and privacy questions.
+And three copies need three times the disk.
+
+54
+00:05:44,292 --> 00:05:54,721
+Our numbers come from a small lab and simple models, not from a real cloud bill.
+They show how the patterns behave, not exactly what a university would pay.
+
+55
+00:05:54,791 --> 00:05:59,341
+Good architecture is choosing which problem is worth which price.
+
+56
+00:06:00,833 --> 00:06:08,961
+Back to our deadline night. The message goes out. The servers
+are already waiting. One of them crashes, and nobody notices.
+
+57
+00:06:09,031 --> 00:06:13,980
+At midnight the form closes, and the extra servers switch themselves off.
+
+58
+00:06:14,050 --> 00:06:16,987
+That is cloud architecture in action.

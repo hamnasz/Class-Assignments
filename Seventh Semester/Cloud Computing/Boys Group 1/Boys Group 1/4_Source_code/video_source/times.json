@@ -1,0 +1,352 @@
+{
+ "title": {
+  "frames": 621,
+  "cues": [
+   [
+    0.7,
+    4.855,
+    "It is half past nine at night. Admissions close at midnight."
+   ],
+   [
+    5.175,
+    12.235,
+    "A reminder message has just gone out to every applicant, and thousands of them are opening the same website."
+   ],
+   [
+    12.555,
+    19.662,
+    "This is Cloud Architecture in Action: six patterns that decide whether that website survives the night."
+   ]
+  ]
+ },
+ "problem": {
+  "frames": 996,
+  "cues": [
+   [
+    0.7,
+    4.68,
+    "Our example university runs four online services."
+   ],
+   [
+    5.0,
+    9.901,
+    "The admission portal is quiet for weeks, then explodes on deadline day."
+   ],
+   [
+    10.221,
+    14.054,
+    "The learning management system is busy in class hours."
+   ],
+   [
+    14.374,
+    21.634,
+    "The student information system holds grades and personal records, so it must always be correct and private."
+   ],
+   [
+    21.954,
+    26.301,
+    "And the digital library keeps growing, and does its heavy work at night."
+   ],
+   [
+    26.621,
+    32.147,
+    "Four services, four different rhythms. One fixed set of servers cannot suit them all."
+   ]
+  ]
+ },
+ "p1": {
+  "frames": 674,
+  "cues": [
+   [
+    0.7,
+    3.351,
+    "Pattern one: workload distribution."
+   ],
+   [
+    3.671,
+    9.986,
+    "Instead of one server, a load balancer stands in front of several, and shares the requests between them."
+   ],
+   [
+    10.306,
+    14.384,
+    "It also asks every server, again and again: are you healthy?"
+   ],
+   [
+    14.704,
+    21.433,
+    "When a server crashes, the balancer stops sending it work, and retries the failed request somewhere else."
+   ]
+  ]
+ },
+ "p1lab": {
+  "frames": 754,
+  "cues": [
+   [
+    0.7,
+    7.83,
+    "We tested this with real web servers on our own computer, and crashed one of the four in the middle of the test."
+   ],
+   [
+    8.15,
+    13.5,
+    "Without health checks, one hundred and ninety six of twelve hundred requests failed."
+   ],
+   [
+    13.82,
+    19.299,
+    "With health checks, thirty nine failed, in the short moment before the crash was noticed."
+   ],
+   [
+    19.619,
+    24.104,
+    "With health checks and one retry, not a single request was lost."
+   ]
+  ]
+ },
+ "p2": {
+  "frames": 1167,
+  "cues": [
+   [
+    0.7,
+    2.854,
+    "Pattern two: resource pooling."
+   ],
+   [
+    3.174,
+    8.275,
+    "If every service buys servers for its own worst hour, most of them sit idle."
+   ],
+   [
+    8.595,
+    15.861,
+    "But the peaks come at different times. The library is busy at night, classes in the morning, admissions in the evening."
+   ],
+   [
+    16.181,
+    25.026,
+    "So the services share one pool. In our model, two hundred and fifty processors became one hundred and fifty: forty percent less."
+   ],
+   [
+    25.346,
+    31.197,
+    "Sharing has a danger, the noisy neighbour. One runaway job can starve everyone else."
+   ],
+   [
+    31.517,
+    37.877,
+    "The answer is a guaranteed share for each service. Then only the runaway job slows down."
+   ]
+  ]
+ },
+ "p3": {
+  "frames": 819,
+  "cues": [
+   [
+    0.7,
+    5.799,
+    "Pattern three: dynamic scalability. What happens when the load keeps growing?"
+   ],
+   [
+    6.119,
+    14.512,
+    "One way is to scale up: move to a bigger machine. It is simple, but it needs a restart, and one day there is no bigger machine."
+   ],
+   [
+    14.832,
+    19.303,
+    "The other way is to scale out: add more machines of the same size."
+   ],
+   [
+    19.623,
+    26.255,
+    "In our two hour growth test, the bigger server lost fourteen percent of requests. Scaling out lost none."
+   ]
+  ]
+ },
+ "p4": {
+  "frames": 1407,
+  "cues": [
+   [
+    0.7,
+    9.658,
+    "Pattern four: elastic capacity. Scalability is about growing. Elasticity is about growing and shrinking, at the right moment."
+   ],
+   [
+    9.978,
+    16.508,
+    "Here is our deadline day. The red line is what the portal needs. The blue area is what we pay for."
+   ],
+   [
+    16.828,
+    25.119,
+    "Enough servers for the peak, running all day, cost fifty four dollars. Almost ninety percent of that capacity is never used."
+   ],
+   [
+    25.439,
+    35.527,
+    "Automatic scaling costs under twelve dollars. But new servers need three minutes to start, so for eight minutes the portal is slow, and some requests are lost."
+   ],
+   [
+    35.847,
+    45.863,
+    "The deadline is no surprise, though. If we add servers at a quarter past nine, before the rush, nothing is lost, and the day costs less than thirteen dollars."
+   ]
+  ]
+ },
+ "p5": {
+  "frames": 1148,
+  "cues": [
+   [
+    0.7,
+    3.008,
+    "Pattern five: cloud bursting."
+   ],
+   [
+    3.328,
+    11.402,
+    "In result week, the university's private cluster gets three hundred and sixty jobs, and the queue would take over nine hours."
+   ],
+   [
+    11.722,
+    16.423,
+    "Bursting sends the overflow to a public cloud, only while it is needed."
+   ],
+   [
+    16.743,
+    24.031,
+    "But not everything may leave the campus. If we burst everything, forty six student transcripts go out with the rest."
+   ],
+   [
+    24.351,
+    31.652,
+    "So we add rules: only jobs without personal data, only when the queue is long, and never over the budget."
+   ],
+   [
+    31.972,
+    37.225,
+    "Every job still finishes in under five hours, and every transcript stays home."
+   ]
+  ]
+ },
+ "p6": {
+  "frames": 1172,
+  "cues": [
+   [
+    0.7,
+    3.148,
+    "Pattern six: redundant storage."
+   ],
+   [
+    3.468,
+    8.033,
+    "Every library file is kept as three copies, in three separate zones."
+   ],
+   [
+    8.353,
+    15.129,
+    "We deleted a whole zone. All two hundred files could still be read, and the missing copies were rebuilt."
+   ],
+   [
+    15.449,
+    22.19,
+    "Then we damaged thirty files in secret. Checksums found every one, and repaired it from a good copy."
+   ],
+   [
+    22.51,
+    30.266,
+    "But then we imitated ransomware. It overwrote the files through the normal route, so all three copies were wrong together."
+   ],
+   [
+    30.586,
+    38.034,
+    "Only the separate backup brought them back. Copies keep you online. Backups let you go back in time. You need both."
+   ]
+  ]
+ },
+ "arch": {
+  "frames": 965,
+  "cues": [
+   [
+    0.7,
+    2.471,
+    "Now put the six together."
+   ],
+   [
+    2.791,
+    7.997,
+    "Students arrive through a secure entry point, and a load balancer spreads them out."
+   ],
+   [
+    8.317,
+    13.014,
+    "The services run in one shared pool, with a guaranteed share for each."
+   ],
+   [
+    13.335,
+    18.871,
+    "The pool grows and shrinks with demand, and gets ready early for known deadlines."
+   ],
+   [
+    19.191,
+    25.219,
+    "Approved batch jobs may burst to a public cloud, while student records stay on the private side."
+   ],
+   [
+    25.539,
+    31.146,
+    "And under everything, three copies of the data, and a backup that nobody can overwrite."
+   ]
+  ]
+ },
+ "tradeoffs": {
+  "frames": 1081,
+  "cues": [
+   [
+    0.7,
+    2.475,
+    "None of this is free."
+   ],
+   [
+    2.795,
+    12.971,
+    "A load balancer must itself be duplicated. A pool needs strict isolation. Scaling servers does not help if the database is the bottleneck."
+   ],
+   [
+    13.291,
+    19.872,
+    "Bursting brings transfer costs and privacy questions. And three copies need three times the disk."
+   ],
+   [
+    20.192,
+    30.371,
+    "Our numbers come from a small lab and simple models, not from a real cloud bill. They show how the patterns behave, not exactly what a university would pay."
+   ],
+   [
+    30.691,
+    34.991,
+    "Good architecture is choosing which problem is worth which price."
+   ]
+  ]
+ },
+ "close": {
+  "frames": 529,
+  "cues": [
+   [
+    0.7,
+    8.578,
+    "Back to our deadline night. The message goes out. The servers are already waiting. One of them crashes, and nobody notices."
+   ],
+   [
+    8.898,
+    13.597,
+    "At midnight the form closes, and the extra servers switch themselves off."
+   ],
+   [
+    13.917,
+    16.604,
+    "That is cloud architecture in action."
+   ]
+  ]
+ }
+}
