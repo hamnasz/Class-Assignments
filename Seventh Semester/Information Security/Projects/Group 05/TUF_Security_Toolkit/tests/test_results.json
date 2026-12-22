@@ -1,0 +1,410 @@
+[
+ {
+  "id": "T1.1",
+  "module": "Wireshark",
+  "input": "filter: tcp",
+  "expected": "27 TCP segments",
+  "actual": "27",
+  "pass": true
+ },
+ {
+  "id": "T1.2",
+  "module": "Wireshark",
+  "input": "filter: udp.port == 53",
+  "expected": "4 DNS packets",
+  "actual": "4",
+  "pass": true
+ },
+ {
+  "id": "T1.3",
+  "module": "Wireshark",
+  "input": "filter: ip.addr == 93.184.216.34",
+  "expected": "22 packets",
+  "actual": "22",
+  "pass": true
+ },
+ {
+  "id": "T1.4",
+  "module": "Wireshark",
+  "input": "filter: tcp.flags.syn==1 and tcp.flags.ack==0",
+  "expected": "4 SYN packets (17,27,37,39)",
+  "actual": "[17, 27, 37, 39]",
+  "pass": true
+ },
+ {
+  "id": "T1.5",
+  "module": "Wireshark",
+  "input": "filter: http.response.code == 404",
+  "expected": "1 packet (No. 32)",
+  "actual": "[32]",
+  "pass": true
+ },
+ {
+  "id": "T1.6",
+  "module": "Wireshark",
+  "input": "filter: arp or icmp",
+  "expected": "8 packets",
+  "actual": "8",
+  "pass": true
+ },
+ {
+  "id": "T1.7",
+  "module": "Wireshark",
+  "input": "filter: not (tcp or udp)",
+  "expected": "8 packets",
+  "actual": "8",
+  "pass": true
+ },
+ {
+  "id": "T1.8",
+  "module": "Wireshark",
+  "input": "filter: ftp (protocol not in capture)",
+  "expected": "0 packets",
+  "actual": "0",
+  "pass": true
+ },
+ {
+  "id": "T1.9",
+  "module": "Wireshark",
+  "input": "invalid filter 'tcp.port =='",
+  "expected": "ValueError (no crash)",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T1.10",
+  "module": "Wireshark",
+  "input": "capture protocols present",
+  "expected": "ARP, DHCP, DNS, HTTP, ICMP, TCP, TLS",
+  "actual": "['ARP', 'DHCP', 'DNS', 'HTTP', 'ICMP', 'TCP', 'TLS']",
+  "pass": true
+ },
+ {
+  "id": "T2.1",
+  "module": "Hashing",
+  "input": "same text vs unchanged copy",
+  "expected": "SHA-512/MD5/CRC32 all MATCH",
+  "actual": "{'SHA-512': 'MATCH', 'MD5': 'MATCH', 'CRC32': 'MATCH'}",
+  "pass": true
+ },
+ {
+  "id": "T2.2",
+  "module": "Hashing",
+  "input": "same text vs 1 char changed",
+  "expected": "all NOT MATCH",
+  "actual": "{'SHA-512': 'NOT MATCH', 'MD5': 'NOT MATCH', 'CRC32': 'NOT MATCH'}",
+  "pass": true
+ },
+ {
+  "id": "T2.3",
+  "module": "Hashing",
+  "input": "MD5('abc')",
+  "expected": "900150983cd24fb0d6963f7d28e17f72",
+  "actual": "900150983cd24fb0d6963f7d28e17f72",
+  "pass": true
+ },
+ {
+  "id": "T2.4",
+  "module": "Hashing",
+  "input": "SHA-512('abc') (FIPS 180 test vector)",
+  "expected": "ddaf35a193617aba...",
+  "actual": "ddaf35a193617aba...",
+  "pass": true
+ },
+ {
+  "id": "T2.5",
+  "module": "Hashing",
+  "input": "CRC32('123456789')",
+  "expected": "cbf43926",
+  "actual": "cbf43926",
+  "pass": true
+ },
+ {
+  "id": "T2.6",
+  "module": "Hashing",
+  "input": "sample file, first byte flipped",
+  "expected": "all NOT MATCH",
+  "actual": "{'SHA-512': 'NOT MATCH', 'MD5': 'NOT MATCH', 'CRC32': 'NOT MATCH'}",
+  "pass": true
+ },
+ {
+  "id": "T2.7",
+  "module": "Hashing",
+  "input": "missing file path",
+  "expected": "ValueError (no crash)",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T3.1",
+  "module": "Caesar",
+  "input": "'Attack at dawn', shift 3",
+  "expected": "Attack at dawn",
+  "actual": "Dwwdfn dw gdzq -> Attack at dawn",
+  "pass": true
+ },
+ {
+  "id": "T3.2",
+  "module": "Caesar",
+  "input": "'TUF Information Security 2026!', shift 11",
+  "expected": "TUF Information Security 2026!",
+  "actual": "EFQ Tyqzcxletzy Dpnfctej 2026! -> TUF Information Security 2026!",
+  "pass": true
+ },
+ {
+  "id": "T3.3",
+  "module": "Caesar",
+  "input": "'xyz XYZ', shift 29",
+  "expected": "xyz XYZ",
+  "actual": "abc ABC -> xyz XYZ",
+  "pass": true
+ },
+ {
+  "id": "T3.4",
+  "module": "Caesar",
+  "input": "'HELLO', shift 3",
+  "expected": "KHOOR",
+  "actual": "KHOOR",
+  "pass": true
+ },
+ {
+  "id": "T4.1",
+  "module": "Transposition",
+  "input": "'WE ARE DISCOVERED FLEE AT ONCE', key ZEBRAS",
+  "expected": "recovered = matrix text (with padding)",
+  "actual": "EVLNXACDTXESEAXROFOXDEECXWIREE -> WEAREDISCOVEREDFLEEATONCEXXXXX",
+  "pass": true
+ },
+ {
+  "id": "T4.2",
+  "module": "Transposition",
+  "input": "'MEET ME AT THE LIBRARY', key CIPHER",
+  "expected": "recovered = matrix text (with padding)",
+  "actual": "MAIMERTHAETBETRELY -> MEETMEATTHELIBRARY",
+  "pass": true
+ },
+ {
+  "id": "T4.3",
+  "module": "Transposition",
+  "input": "'Information security lab', key KEY",
+  "expected": "recovered = matrix text (with padding)",
+  "actual": "NRTNCILXIOAOERYBFMISUTAX -> INFORMATIONSECURITYLABXX",
+  "pass": true
+ },
+ {
+  "id": "T4.4",
+  "module": "Transposition",
+  "input": "'WE ARE DISCOVERED FLEE AT ONCE', ZEBRAS",
+  "expected": "EVLNXACDTXESEAXROFOXDEECXWIREE",
+  "actual": "EVLNXACDTXESEAXROFOXDEECXWIREE",
+  "pass": true
+ },
+ {
+  "id": "T4.5",
+  "module": "Transposition",
+  "input": "keyword without letters ('123')",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T5.1",
+  "module": "Playfair",
+  "input": "'Hide the gold in the tree stump', key MONARCHY",
+  "expected": "recovered = prepared plaintext",
+  "actual": "BFCKPDFIMPBKRQCFZDIUILLZOL -> HIDETHEGOLDINTHETREXESTUMP",
+  "pass": true
+ },
+ {
+  "id": "T5.2",
+  "module": "Playfair",
+  "input": "'Balloon exam in Jaipur', key SECURITY",
+  "expected": "recovered = prepared plaintext",
+  "actual": "IBOQMPPOUVTOYLTBBLRS -> BALXLOONEXAMINIAIPUR",
+  "pass": true
+ },
+ {
+  "id": "T5.3",
+  "module": "Playfair",
+  "input": "'Meet me at Java lab', key JAVA",
+  "expected": "recovered = prepared plaintext",
+  "actual": "LFHQLFCQAVBVQEVY -> MEETMEATIAVALABX",
+  "pass": true
+ },
+ {
+  "id": "T5.4",
+  "module": "Playfair",
+  "input": "Wikipedia vector: key 'PLAYFAIR EXAMPLE', 'Hide the gold in the tree stump'",
+  "expected": "BMODZBXDNABEKUDMUIXMMOUVIF",
+  "actual": "BMODZBXDNABEKUDMUIXMMOUVIF",
+  "pass": true
+ },
+ {
+  "id": "T5.5",
+  "module": "Playfair",
+  "input": "repeated letters 'BALLOON'",
+  "expected": "BA LX LO ON",
+  "actual": "BA LX LO ON",
+  "pass": true
+ },
+ {
+  "id": "T5.6",
+  "module": "Playfair",
+  "input": "odd length 'ABC'",
+  "expected": "AB CX",
+  "actual": "AB CX",
+  "pass": true
+ },
+ {
+  "id": "T5.7",
+  "module": "Playfair",
+  "input": "I/J convention: matrix has no J",
+  "expected": "J absent, I present",
+  "actual": "J absent",
+  "pass": true
+ },
+ {
+  "id": "T6.1",
+  "module": "DES round",
+  "input": "R0, K1 (textbook example)",
+  "expected": "32 -> 48 -> 48 -> 32 -> 32",
+  "actual": "32 -> 48 -> 48 -> 32 -> 32",
+  "pass": true
+ },
+ {
+  "id": "T6.2",
+  "module": "DES round",
+  "input": "f(R0,K1) output",
+  "expected": "00100011010010101010100110111011",
+  "actual": "00100011010010101010100110111011",
+  "pass": true
+ },
+ {
+  "id": "T6.3",
+  "module": "DES round",
+  "input": "second input (R=00FF00FF, K=all ones)",
+  "expected": "lengths 32/48/48/32/32",
+  "actual": "[32, 48, 48, 32, 32]",
+  "pass": true
+ },
+ {
+  "id": "T6.4",
+  "module": "DES round",
+  "input": "31-bit input",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T6.6",
+  "module": "DES tables",
+  "input": "FIPS example: key 133457799BBCDFF1, pt 0123456789ABCDEF",
+  "expected": "85E813540F0AB405",
+  "actual": "85E813540F0AB405",
+  "pass": true
+ },
+ {
+  "id": "T7.1",
+  "module": "DES key",
+  "input": "key 133457799BBCDFF1",
+  "expected": "56-bit PC-1, 28+28 halves, 16 x 48-bit sub-keys",
+  "actual": "56, 28+28, 16 x 48",
+  "pass": true
+ },
+ {
+  "id": "T7.2",
+  "module": "DES key",
+  "input": "K1",
+  "expected": "000110110000001011101111111111000111000001110010",
+  "actual": "000110110000001011101111111111000111000001110010",
+  "pass": true
+ },
+ {
+  "id": "T7.3",
+  "module": "DES key",
+  "input": "K16",
+  "expected": "110010110011110110001011000011100001011111110101",
+  "actual": "110010110011110110001011000011100001011111110101",
+  "pass": true
+ },
+ {
+  "id": "T7.4",
+  "module": "DES key",
+  "input": "PC-1 output",
+  "expected": "11110000110011001010101011110101010101100110011110001111",
+  "actual": "11110000110011001010101011110101010101100110011110001111",
+  "pass": true
+ },
+ {
+  "id": "T7.5",
+  "module": "DES key",
+  "input": "shift schedule total",
+  "expected": "28 (returns to C0 after round 16)",
+  "actual": "28",
+  "pass": true
+ },
+ {
+  "id": "T7.6",
+  "module": "DES key",
+  "input": "key with non-hex characters",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T7.7",
+  "module": "DES key",
+  "input": "key with 15 hex digits",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T8.1",
+  "module": "Diffie-Hellman",
+  "input": "p=23, alpha=5, a=6, b=15",
+  "expected": "A=8, B=19, both K=2",
+  "actual": "A=8, B=19, K_A=2, K_B=2",
+  "pass": true
+ },
+ {
+  "id": "T8.2",
+  "module": "Diffie-Hellman",
+  "input": "p=353, alpha=3, a=97, b=233",
+  "expected": "shared keys equal",
+  "actual": "K_A=160, K_B=160",
+  "pass": true
+ },
+ {
+  "id": "T8.3",
+  "module": "Diffie-Hellman",
+  "input": "alpha=4 is not a primitive root of 23",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T8.4",
+  "module": "Diffie-Hellman",
+  "input": "p=21 not prime",
+  "expected": "ValueError",
+  "actual": "error raised",
+  "pass": true
+ },
+ {
+  "id": "T8.5",
+  "module": "Diffie-Hellman",
+  "input": "MITM with m=13",
+  "expected": "Alice key != Bob key; Mallory knows both",
+  "actual": "Alice=18, Bob=7",
+  "pass": true
+ },
+ {
+  "id": "T8.6",
+  "module": "Diffie-Hellman",
+  "input": "all private pairs 1..21 for p=23",
+  "expected": "always match",
+  "actual": "True",
+  "pass": true
+ }
+]
