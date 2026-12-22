@@ -1,5 +1,0 @@
-The University of Faisalabad - Sample Student Record (synthetic test data)
-Student: Test Student 01
-Registration No: 2023-BS-AI-000
-Course: CS-418 Information Security
-Grade: A
