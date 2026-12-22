@@ -1,0 +1,20 @@
+digraph G { graph [fontname="Helvetica", dpi=200, pad=0.3, nodesep=0.35, ranksep=0.4]; node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#1F4E79", penwidth=1.3]; edge [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.8]; rankdir=TB;
+ user [label="User / Instructor\n(Windows laptop, Python 3)", fillcolor="#FFF2CC", color="#B48A00"];
+ main [label="main.py\nMenu, input validation, error guard", fillcolor="#D6E4F5"];
+ subgraph cluster_m { label="modules/ package"; fontname="Helvetica-Bold"; fontsize=12; style="rounded,dashed"; color="#1F4E79";
+  A [label="Module A\nwireshark_analysis.py\nPCAP reader + filters"];
+  B [label="Module B\nhashing.py\nSHA-512 / MD5 / CRC32"];
+  C [label="Module C\ncaesar / columnar /\nplayfair"];
+  D [label="Module D\ndes_round.py\nf(R,K)"];
+  E [label="Module E\ndes_key_generation.py\n16 sub-keys"];
+  F [label="Module F\ndiffie_hellman.py\nkey agreement"];
+  T [label="des_tables.py + bitutils.py\n(shared DES tables & bit helpers)", fillcolor="#F2F2F2", color="#777777"];
+ }
+ data [label="sample_data/\n.pcap capture, test files", shape=folder, fillcolor="#E2EFDA", color="#548235"];
+ tests [label="tests/\n56 unittest cases", shape=folder, fillcolor="#E2EFDA", color="#548235"];
+ ws [label="Wireshark\n(GUI evidence)", fillcolor="#FCE4D6", color="#C55A11"];
+ user -> main; main -> {A B C D E F};
+ D -> T; E -> T; D -> E [label="round keys"];
+ A -> data [dir=both]; B -> data [dir=both]; ws -> data [label="opens same .pcap"];
+ tests -> main [style=dashed, label="python main.py --test"];
+}

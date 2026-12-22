@@ -1,0 +1,467 @@
+
+##############################################################################
+#  MODULE A - WIRESHARK TRAFFIC ANALYSIS (synthetic sample capture)
+##############################################################################
+Capture: sample_data/tuf_sample_traffic.pcap  (43 packets)
+
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+   1   0.000000  0.0.0.0           255.255.255.255   DHCP        286  DHCP Discover - Transaction ID 0x3903f326
+   2   0.010000  192.168.10.1      255.255.255.255   DHCP        316  DHCP Offer - Transaction ID 0x3903f326
+   3   0.014000  0.0.0.0           255.255.255.255   DHCP        298  DHCP Request - Transaction ID 0x3903f326
+   4   0.022000  192.168.10.1      255.255.255.255   DHCP        316  DHCP ACK - Transaction ID 0x3903f326
+   5   0.072000  02:00:00:aa:00:25 Broadcast         ARP          42  Who has 192.168.10.1? Tell 192.168.10.25
+   6   0.073000  02:00:00:aa:00:01 02:00:00:aa:00:25 ARP          42  192.168.10.1 is at 02:00:00:aa:00:01
+   7   0.093000  192.168.10.25     192.168.10.1      DNS          80  Standard query 0x1a2b A portal.tuf-lab.local
+   8   0.096000  192.168.10.1      192.168.10.25     DNS          96  Standard query response 0x1a2b A portal.tuf-lab.local A 192.168.10.50
+   9   0.106000  02:00:00:aa:00:25 Broadcast         ARP          42  Who has 192.168.10.50? Tell 192.168.10.25
+  10   0.107000  02:00:00:aa:00:50 02:00:00:aa:00:25 ARP          42  192.168.10.50 is at 02:00:00:aa:00:50
+  11   0.112000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=1, ttl=64
+  12   0.113000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=1, ttl=64
+  13   0.313000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=2, ttl=64
+  14   0.314000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=2, ttl=64
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+  19   0.324000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [ACK] Seq=5001 Ack=1090 Win=64240 Len=0
+  20   0.326000  192.168.10.50     192.168.10.25     HTTP        219  HTTP/1.1 200 OK
+  21   0.328000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1090 Ack=5166 Win=64240 Len=0
+  22   0.628000  192.168.10.25     192.168.10.50     HTTP        145  GET /results.html HTTP/1.1
+  23   0.630000  192.168.10.50     192.168.10.25     HTTP        217  HTTP/1.1 404 Not Found
+  24   0.632000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1181 Ack=5329 Win=64240 Len=0
+  25   1.032000  192.168.10.25     192.168.10.50     HTTP        252  POST /login HTTP/1.1
+  26   1.034000  192.168.10.50     192.168.10.25     HTTP        213  HTTP/1.1 200 OK
+  27   1.036000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1379 Ack=5488 Win=64240 Len=0
+  28   1.038000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [FIN, ACK] Seq=1379 Ack=5488 Win=64240 Len=0
+  29   1.040000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [FIN, ACK] Seq=5488 Ack=1380 Win=64240 Len=0
+  30   1.042000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1380 Ack=5489 Win=64240 Len=0
+  31   1.142000  192.168.10.25     192.168.10.50     TCP          54  51515 -> 443 [SYN] Seq=9000 Ack=0 Win=64240 Len=0
+  32   1.143000  192.168.10.50     192.168.10.25     TCP          54  443 -> 51515 [RST, ACK] Seq=0 Ack=9001 Win=64240 Len=0
+  33   1.293000  192.168.10.31     192.168.10.1      DNS          80  Standard query 0x3c4d A portal.tuf-lab.local
+  34   1.295000  192.168.10.1      192.168.10.31     DNS          96  Standard query response 0x3c4d A portal.tuf-lab.local A 192.168.10.50
+  35   1.297000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [SYN] Seq=20000 Ack=0 Win=64240 Len=0
+  36   1.299000  192.168.10.50     192.168.10.31     TCP          54  80 -> 49822 [SYN, ACK] Seq=70000 Ack=20001 Win=64240 Len=0
+  37   1.301000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [ACK] Seq=20001 Ack=70001 Win=64240 Len=0
+  38   1.303000  192.168.10.31     192.168.10.50     HTTP        114  GET /timetable.html HTTP/1.1
+  39   1.305000  192.168.10.50     192.168.10.31     HTTP        205  HTTP/1.1 200 OK
+  40   1.307000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [ACK] Seq=20061 Ack=70152 Win=64240 Len=0
+  41   1.309000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [FIN, ACK] Seq=20061 Ack=70152 Win=64240 Len=0
+  42   1.311000  192.168.10.50     192.168.10.31     TCP          54  80 -> 49822 [FIN, ACK] Seq=70152 Ack=20062 Win=64240 Len=0
+  43   1.313000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [ACK] Seq=20062 Ack=70153 Win=64240 Len=0
+
+Protocol statistics:
+   TCP     19
+   HTTP     8
+   DHCP     4
+   ARP      4
+   DNS      4
+   ICMP     4
+
+[Protocol filter]  tcp
+Purpose: All TCP segments -> 27 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+  19   0.324000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [ACK] Seq=5001 Ack=1090 Win=64240 Len=0
+  20   0.326000  192.168.10.50     192.168.10.25     HTTP        219  HTTP/1.1 200 OK
+  21   0.328000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1090 Ack=5166 Win=64240 Len=0
+  22   0.628000  192.168.10.25     192.168.10.50     HTTP        145  GET /results.html HTTP/1.1
+... 19 more packets
+
+[Protocol filter]  dns
+Purpose: DNS queries and responses -> 4 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+   7   0.093000  192.168.10.25     192.168.10.1      DNS          80  Standard query 0x1a2b A portal.tuf-lab.local
+   8   0.096000  192.168.10.1      192.168.10.25     DNS          96  Standard query response 0x1a2b A portal.tuf-lab.local A 192.168.10.50
+  33   1.293000  192.168.10.31     192.168.10.1      DNS          80  Standard query 0x3c4d A portal.tuf-lab.local
+  34   1.295000  192.168.10.1      192.168.10.31     DNS          96  Standard query response 0x3c4d A portal.tuf-lab.local A 192.168.10.50
+
+[IP address filter]  ip.addr == 192.168.10.50
+Purpose: Traffic to or from the lab web server -> 31 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  11   0.112000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=1, ttl=64
+  12   0.113000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=1, ttl=64
+  13   0.313000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=2, ttl=64
+  14   0.314000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=2, ttl=64
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+... 23 more packets
+
+[Source IP filter]  ip.src == 192.168.10.25
+Purpose: Packets sent by the student PC -> 14 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+   7   0.093000  192.168.10.25     192.168.10.1      DNS          80  Standard query 0x1a2b A portal.tuf-lab.local
+  11   0.112000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=1, ttl=64
+  13   0.313000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=2, ttl=64
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+  21   0.328000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1090 Ack=5166 Win=64240 Len=0
+  22   0.628000  192.168.10.25     192.168.10.50     HTTP        145  GET /results.html HTTP/1.1
+... 6 more packets
+
+[Port filter]  tcp.port == 80
+Purpose: HTTP traffic on TCP port 80 -> 25 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+  19   0.324000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [ACK] Seq=5001 Ack=1090 Win=64240 Len=0
+  20   0.326000  192.168.10.50     192.168.10.25     HTTP        219  HTTP/1.1 200 OK
+  21   0.328000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1090 Ack=5166 Win=64240 Len=0
+  22   0.628000  192.168.10.25     192.168.10.50     HTTP        145  GET /results.html HTTP/1.1
+... 17 more packets
+
+[Logical OR filter]  arp || icmp
+Purpose: ARP or ICMP packets -> 8 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+   5   0.072000  02:00:00:aa:00:25 Broadcast         ARP          42  Who has 192.168.10.1? Tell 192.168.10.25
+   6   0.073000  02:00:00:aa:00:01 02:00:00:aa:00:25 ARP          42  192.168.10.1 is at 02:00:00:aa:00:01
+   9   0.106000  02:00:00:aa:00:25 Broadcast         ARP          42  Who has 192.168.10.50? Tell 192.168.10.25
+  10   0.107000  02:00:00:aa:00:50 02:00:00:aa:00:25 ARP          42  192.168.10.50 is at 02:00:00:aa:00:50
+  11   0.112000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=1, ttl=64
+  12   0.113000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=1, ttl=64
+  13   0.313000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=2, ttl=64
+  14   0.314000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=2, ttl=64
+
+[Logical NOT filter]  !(arp || dns || dhcp)
+Purpose: Everything except ARP, DNS and DHCP -> 31 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  11   0.112000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=1, ttl=64
+  12   0.113000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=1, ttl=64
+  13   0.313000  192.168.10.25     192.168.10.50     ICMP         76  Echo (ping) request  id=0x0001, seq=2, ttl=64
+  14   0.314000  192.168.10.50     192.168.10.25     ICMP         76  Echo (ping) reply  id=0x0001, seq=2, ttl=64
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  17   0.320000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [ACK] Seq=1001 Ack=5001 Win=64240 Len=0
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+... 23 more packets
+
+[HTTP request filter]  http.request.method == "GET"
+Purpose: HTTP GET requests -> 3 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  18   0.322000  192.168.10.25     192.168.10.50     HTTP        143  GET /index.html HTTP/1.1
+  22   0.628000  192.168.10.25     192.168.10.50     HTTP        145  GET /results.html HTTP/1.1
+  38   1.303000  192.168.10.31     192.168.10.50     HTTP        114  GET /timetable.html HTTP/1.1
+
+[HTTP response-code filter]  http.response.code == 404
+Purpose: HTTP 404 Not Found responses -> 1 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  23   0.630000  192.168.10.50     192.168.10.25     HTTP        217  HTTP/1.1 404 Not Found
+
+[TCP SYN flag filter]  tcp.flags.syn == 1 && tcp.flags.ack == 0
+Purpose: Connection attempts (SYN only) -> 3 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  15   0.316000  192.168.10.25     192.168.10.50     TCP          54  51514 -> 80 [SYN] Seq=1000 Ack=0 Win=64240 Len=0
+  31   1.142000  192.168.10.25     192.168.10.50     TCP          54  51515 -> 443 [SYN] Seq=9000 Ack=0 Win=64240 Len=0
+  35   1.297000  192.168.10.31     192.168.10.50     TCP          54  49822 -> 80 [SYN] Seq=20000 Ack=0 Win=64240 Len=0
+
+[TCP SYN/ACK filter]  tcp.flags.syn == 1 && tcp.flags.ack == 1
+Purpose: Server replies in the 3-way handshake -> 2 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  16   0.318000  192.168.10.50     192.168.10.25     TCP          54  80 -> 51514 [SYN, ACK] Seq=5000 Ack=1001 Win=64240 Len=0
+  36   1.299000  192.168.10.50     192.168.10.31     TCP          54  80 -> 49822 [SYN, ACK] Seq=70000 Ack=20001 Win=64240 Len=0
+
+[TCP RST filter]  tcp.flags.reset == 1
+Purpose: Refused / reset connections -> 1 matching packet(s)
+ No.       Time  Source            Destination       Protocol Length  Info
+--------------------------------------------------------------------------------------------------------
+  32   1.143000  192.168.10.50     192.168.10.25     TCP          54  443 -> 51515 [RST, ACK] Seq=0 Ack=9001 Win=64240 Len=0
+
+##############################################################################
+#  MODULE B - HASHING AND INTEGRITY VERIFICATION
+##############################################################################
+Original file : student_record.txt
+  SHA-512 : cb7bc6b3581ce4e8723e7dcf72acae34719814683cc4387c02ad79c2530580991f7ea10467d0d17259a3811fa505a38b0a31507f73a949164270729e5fc0ed0c
+  MD5     : 257ee103df77ec637dd6f4730a1db34c
+  CRC32   : 82825270
+Exact copy    : student_record_copy.txt
+  SHA-512 : cb7bc6b3581ce4e8723e7dcf72acae34719814683cc4387c02ad79c2530580991f7ea10467d0d17259a3811fa505a38b0a31507f73a949164270729e5fc0ed0c
+  MD5     : 257ee103df77ec637dd6f4730a1db34c
+  CRC32   : 82825270
+Original vs exact copy:
+  SHA-512 : MATCH
+  MD5     : MATCH
+  CRC32   : MATCH
+
+Modified file : student_record_modified.txt (one character changed)
+  SHA-512 : ce35724e542abe697c558d7d4b3c8959479132f3fccfbc945641563e9cdd3cbafc711b601e16fc7dfcf0fd94a6aa81ac0aca804132e15275a2722c2774391b87
+  MD5     : d1247e16714a87937da3a89f76775a4a
+  CRC32   : a9af01b3
+Original vs modified:
+  SHA-512 : NOT MATCH
+  MD5     : NOT MATCH
+  CRC32   : NOT MATCH
+
+Text avalanche demonstration:
+Message 1: 'Grade: A'
+Message 2: 'Grade: B'
+
+SHA-512  1: bdffc926aef58f540f94ab6ae1d9da1b194cd60e12eeafbf8439e40a8ff3affc43944ec131ec44726e78fdee38284512094ea98447526c17d06c1553c938d392
+SHA-512  2: 149692ee7f3ce860e753da7706834b2237f3a65a6edbd8ae9393149c9293716dd18fd52abed3b15ffbc506f41c6018125ae22366be091df130c1cae22a68a818
+SHA-512  result: NOT MATCH | 269/512 bits changed (52.5%)
+
+MD5      1: 80aace4989f12ab6bbc5841642af3ad1
+MD5      2: ce80ebdf8ebeb3cdf6425be574943f49
+MD5      result: NOT MATCH | 67/128 bits changed (52.3%)
+
+CRC32    1: 23ccea3e
+CRC32    2: bac5bb84
+CRC32    result: NOT MATCH | 14/32 bits changed (43.8%)
+
+Avalanche effect: a tiny input change flips about half of the
+output bits of a good hash, so the new value looks unrelated.
+
+##############################################################################
+#  MODULE C1 - CAESAR CIPHER
+##############################################################################
+Plaintext : Meet me at the TUF library
+Key       : 3
+   M (12) +  3 = 15 -> P
+   e ( 4) +  3 =  7 -> h
+   e ( 4) +  3 =  7 -> h
+   t (19) +  3 = 22 -> w
+   m (12) +  3 = 15 -> p
+   ...
+Ciphertext: Phhw ph dw wkh WXI oleudub
+Decrypted : Meet me at the TUF library
+
+Plaintext : Information Security CS-418
+Key       : 11
+   I ( 8) + 11 = 19 -> T
+   n (13) + 11 = 24 -> y
+   f ( 5) + 11 = 16 -> q
+   o (14) + 11 = 25 -> z
+   r (17) + 11 =  2 -> c
+   ...
+Ciphertext: Tyqzcxletzy Dpnfctej ND-418
+Decrypted : Information Security CS-418
+
+
+##############################################################################
+#  MODULE C2 - COLUMNAR TRANSPOSITION CIPHER
+##############################################################################
+Plaintext : WE ARE DISCOVERED FLEE AT ONCE
+Keyword   : ZEBRAS  (padding 5 x X)
+   Z  E  B  R  A  S
+   6  3  2  4  1  5
+   ----------------
+   W  E  A  R  E  D
+   I  S  C  O  V  E
+   R  E  D  F  L  E
+   E  A  T  O  N  C
+   E  X  X  X  X  X
+Ciphertext: EVLNXACDTXESEAXROFOXDEECXWIREE
+Decrypted : WEAREDISCOVEREDFLEEATONCE
+
+Plaintext : Exam paper is in room twelve
+Keyword   : SECURE  (padding 1 x X)
+   S  E  C  U  R  E
+   5  2  1  6  4  3
+   ----------------
+   E  X  A  M  P  A
+   P  E  R  I  S  I
+   N  R  O  O  M  T
+   W  E  L  V  E  X
+Ciphertext: AROLXEREAITXPSMEEPNWMIOV
+Decrypted : EXAMPAPERISINROOMTWELVE
+
+
+##############################################################################
+#  MODULE C3 - PLAYFAIR CIPHER
+##############################################################################
+Plaintext : Hide the gold in the tree stump
+Keyword   : PLAYFAIR EXAMPLE
+   P L A Y F
+   I R E X M
+   B C D G H
+   K N O Q S
+   T U V W Z
+Digraphs  : HI->BM DE->OD TH->ZB EG->XD OL->NA DI->BE NT->KU HE->DM TR->UI EX->XM ES->MO TU->UV MP->IF
+Ciphertext: BMODZBXDNABEKUDMUIXMMOUVIF
+Decrypted (prepared): HIDETHEGOLDINTHETREXESTUMP
+Fillers removed    : HIDETHEGOLDINTHETREESTUMP
+
+Plaintext : Balloon
+Keyword   : MONARCHY
+   M O N A R
+   C H Y B D
+   E F G I K
+   L P Q S T
+   U V W X Z
+Digraphs  : BA->IB LX->SU LO->PM ON->NA
+Ciphertext: IBSUPMNA
+Decrypted (prepared): BALXLOON
+Fillers removed    : BALLOON
+
+
+##############################################################################
+#  MODULE D - DES ROUND FUNCTION
+##############################################################################
+DES ROUND FUNCTION  f(R, K)
+======================================================================
+Input R (32 bits)        : 1111 0000 1010 1010 1111 0000 1010 1010   hex F0AAF0AA
+Round key K (48 bits)    : 000110 110000 001011 101111 111111 000111 000001 110010
+
+Stage 1 - Expansion E (32 -> 48 bits)
+   E(R)                  : 011110 100001 010101 010101 011110 100001 010101 010101  [48 bits]
+Stage 2 - XOR with round key (48 -> 48 bits)
+   E(R)                  : 011110 100001 010101 010101 011110 100001 010101 010101
+   K                     : 000110 110000 001011 101111 111111 000111 000001 110010
+   E(R) XOR K            : 011000 010001 011110 111010 100001 100110 010100 100111  [48 bits]
+Stage 3 - S-box substitution (8 x 6 bits -> 8 x 4 bits = 32 bits)
+   Box | 6-bit input | row | col | value | 4-bit output
+   S1  |   011000    |  0  |  12 |    5  |    0101
+   S2  |   010001    |  1  |   8 |   12  |    1100
+   S3  |   011110    |  0  |  15 |    8  |    1000
+   S4  |   111010    |  2  |  13 |    2  |    0010
+   S5  |   100001    |  3  |   0 |   11  |    1011
+   S6  |   100110    |  2  |   3 |    5  |    0101
+   S7  |   010100    |  0  |  10 |    9  |    1001
+   S8  |   100111    |  3  |   3 |    7  |    0111
+   S-box output          : 0101 1100 1000 0010 1011 0101 1001 0111  [32 bits]
+Stage 4 - Permutation P (32 -> 32 bits)
+   f(R, K)               : 0010 0011 0100 1010 1010 1001 1011 1011  [32 bits]  hex 234AA9BB
+
+Stage lengths: 32 -> 48 -> 48 -> 32 -> 32 bits
+
+FULL DES VERIFICATION (16 rounds built from Modules D and E)
+----------------------------------------------------------------------
+Key 133457799BBCDFF1 | Plain 0123456789ABCDEF -> Cipher 85E813540F0AB405 (expected 85E813540F0AB405) | Decrypt -> 0123456789ABCDEF | PASS
+Key 0000000000000000 | Plain 0000000000000000 -> Cipher 8CA64DE9C1B123A7 (expected 8CA64DE9C1B123A7) | Decrypt -> 0000000000000000 | PASS
+Key FFFFFFFFFFFFFFFF | Plain FFFFFFFFFFFFFFFF -> Cipher 7359B2163E4EDC58 (expected 7359B2163E4EDC58) | Decrypt -> FFFFFFFFFFFFFFFF | PASS
+
+##############################################################################
+#  MODULE E - DES SUB-KEY GENERATION (all 16 rounds)
+##############################################################################
+DES SUB-KEY GENERATION
+======================================================================
+64-bit key (hex)  : 133457799BBCDFF1
+64-bit key (bin)  : 00010011 00110100 01010111 01111001 10011011 10111100 11011111 11110001  [64 bits]
+After PC-1        : 1111000 0110011 0010101 0101111 0101010 1011001 1001111 0001111  [56 bits]
+C0                : 1111000 0110011 0010101 0101111  [28 bits]
+D0                : 0101010 1011001 1001111 0001111  [28 bits]
+----------------------------------------------------------------------
+Round  1 | left shift = 1
+   C1  = 1110000 1100110 0101010 1011111
+   D1  = 1010101 0110011 0011110 0011110
+   K1  = 000110 110000 001011 101111 111111 000111 000001 110010  (hex 1B02EFFC7072, 48 bits)
+Round  2 | left shift = 1
+   C2  = 1100001 1001100 1010101 0111111
+   D2  = 0101010 1100110 0111100 0111101
+   K2  = 011110 011010 111011 011001 110110 111100 100111 100101  (hex 79AED9DBC9E5, 48 bits)
+Round  3 | left shift = 2
+   C3  = 0000110 0110010 1010101 1111111
+   D3  = 0101011 0011001 1110001 1110101
+   K3  = 010101 011111 110010 001010 010000 101100 111110 011001  (hex 55FC8A42CF99, 48 bits)
+Round  4 | left shift = 2
+   C4  = 0011001 1001010 1010111 1111100
+   D4  = 0101100 1100111 1000111 1010101
+   K4  = 011100 101010 110111 010110 110110 110011 010100 011101  (hex 72ADD6DB351D, 48 bits)
+Round  5 | left shift = 2
+   C5  = 1100110 0101010 1011111 1110000
+   D5  = 0110011 0011110 0011110 1010101
+   K5  = 011111 001110 110000 000111 111010 110101 001110 101000  (hex 7CEC07EB53A8, 48 bits)
+Round  6 | left shift = 2
+   C6  = 0011001 0101010 1111111 1000011
+   D6  = 1001100 1111000 1111010 1010101
+   K6  = 011000 111010 010100 111110 010100 000111 101100 101111  (hex 63A53E507B2F, 48 bits)
+Round  7 | left shift = 2
+   C7  = 1100101 0101011 1111110 0001100
+   D7  = 0110011 1100011 1101010 1010110
+   K7  = 111011 001000 010010 110111 111101 100001 100010 111100  (hex EC84B7F618BC, 48 bits)
+Round  8 | left shift = 2
+   C8  = 0010101 0101111 1111000 0110011
+   D8  = 1001111 0001111 0101010 1011001
+   K8  = 111101 111000 101000 111010 110000 010011 101111 111011  (hex F78A3AC13BFB, 48 bits)
+Round  9 | left shift = 1
+   C9  = 0101010 1011111 1110000 1100110
+   D9  = 0011110 0011110 1010101 0110011
+   K9  = 111000 001101 101111 101011 111011 011110 011110 000001  (hex E0DBEBEDE781, 48 bits)
+Round 10 | left shift = 2
+   C10 = 0101010 1111111 1000011 0011001
+   D10 = 1111000 1111010 1010101 1001100
+   K10 = 101100 011111 001101 000111 101110 100100 011001 001111  (hex B1F347BA464F, 48 bits)
+Round 11 | left shift = 2
+   C11 = 0101011 1111110 0001100 1100101
+   D11 = 1100011 1101010 1010110 0110011
+   K11 = 001000 010101 111111 010011 110111 101101 001110 000110  (hex 215FD3DED386, 48 bits)
+Round 12 | left shift = 2
+   C12 = 0101111 1111000 0110011 0010101
+   D12 = 0001111 0101010 1011001 1001111
+   K12 = 011101 010111 000111 110101 100101 000110 011111 101001  (hex 7571F59467E9, 48 bits)
+Round 13 | left shift = 2
+   C13 = 0111111 1100001 1001100 1010101
+   D13 = 0111101 0101010 1100110 0111100
+   K13 = 100101 111100 010111 010001 111110 101011 101001 000001  (hex 97C5D1FABA41, 48 bits)
+Round 14 | left shift = 2
+   C14 = 1111111 0000110 0110010 1010101
+   D14 = 1110101 0101011 0011001 1110001
+   K14 = 010111 110100 001110 110111 111100 101110 011100 111010  (hex 5F43B7F2E73A, 48 bits)
+Round 15 | left shift = 2
+   C15 = 1111100 0011001 1001010 1010111
+   D15 = 1010101 0101100 1100111 1000111
+   K15 = 101111 111001 000110 001101 001111 010011 111100 001010  (hex BF918D3D3F0A, 48 bits)
+Round 16 | left shift = 1
+   C16 = 1111000 0110011 0010101 0101111
+   D16 = 0101010 1011001 1001111 0001111
+   K16 = 110010 110011 110110 001011 000011 100001 011111 110101  (hex CB3D8B0E17F5, 48 bits)
+----------------------------------------------------------------------
+Total shifts over 16 rounds = 28 (so C16 = C0 and D16 = D0)
+
+##############################################################################
+#  MODULE F - DIFFIE-HELLMAN KEY EXCHANGE
+##############################################################################
+DIFFIE-HELLMAN KEY EXCHANGE
+======================================================================
+Public prime p           : 23
+Public generator alpha   : 5
+A's private value a      : 6  (kept secret)
+B's private value b      : 15  (kept secret)
+----------------------------------------------------------------------
+A computes A = alpha^a mod p = 8
+B computes B = alpha^b mod p = 19
+Only A and B (public values) are exchanged over the network.
+----------------------------------------------------------------------
+A computes S = B^a mod p     = 2
+B computes S = A^b mod p     = 2
+Shared secrets match        : YES - MATCH
+
+DIFFIE-HELLMAN KEY EXCHANGE
+======================================================================
+Public prime p           : 3231700607131100730033891392...6972035911852507045361090559 (2048 bits)
+Public generator alpha   : 2
+A's private value a      : 2615289344719667126652931422...6516728853077563258689598839 (2048 bits)  (kept secret)
+B's private value b      : 1804900263943325769908671133...6091232798844653357365963982 (2048 bits)  (kept secret)
+----------------------------------------------------------------------
+A computes A = alpha^a mod p = 3925085574072159385808699485...7909015563103933244564700162 (2045 bits)
+B computes B = alpha^b mod p = 9193055534358665760686996839...7371276508399332001684058176 (2047 bits)
+Only A and B (public values) are exchanged over the network.
+----------------------------------------------------------------------
+A computes S = B^a mod p     = 4125688776082168977433653400...2787080359063767404503594919 (2042 bits)
+B computes S = A^b mod p     = 4125688776082168977433653400...2787080359063767404503594919 (2042 bits)
+Shared secrets match        : YES - MATCH
+
+Man-in-the-middle simulation (p=23, alpha=5, a=6, b=15, Mallory m=13):
+   Alice key 18 = Mallory-Alice key 18
+   Bob key   7 = Mallory-Bob key   7
+   Alice and Bob share the same key? NO
+
+Demonstration complete.

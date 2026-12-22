@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "date": "2026-12-20 18:49",
+    "python": "3.13.18",
+    "platform": "Linux"
+  },
+  "results": [
+    {
+      "id": "TC-A1",
+      "module": "Wireshark (Python)",
+      "input": "Load sample_data/tuf_sample_traffic.pcap",
+      "expected": "43 packets",
+      "actual": "43 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A2",
+      "module": "Wireshark (Python)",
+      "input": "Filter: tcp",
+      "expected": "27 packets",
+      "actual": "27 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A3",
+      "module": "Wireshark (Python)",
+      "input": "Filter: ip.addr == 192.168.10.50",
+      "expected": "31 packets",
+      "actual": "31 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A4",
+      "module": "Wireshark (Python)",
+      "input": "Filter: tcp.port == 80",
+      "expected": "25 packets",
+      "actual": "25 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A5",
+      "module": "Wireshark (Python)",
+      "input": "Filter: arp || icmp",
+      "expected": "8 packets",
+      "actual": "8 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A6",
+      "module": "Wireshark (Python)",
+      "input": "Filter: !(arp || dns || dhcp)",
+      "expected": "31 packets",
+      "actual": "31 packets",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A7",
+      "module": "Wireshark (Python)",
+      "input": "Filter: http.response.code == 404",
+      "expected": "Packet 23",
+      "actual": "Packet 23",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A8",
+      "module": "Wireshark (Python)",
+      "input": "Filter: tcp.flags.syn == 1 && tcp.flags.ack == 0",
+      "expected": "Packets 15, 31, 35",
+      "actual": "Packets 15, 31, 35",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-A9",
+      "module": "Wireshark (Python)",
+      "input": "Invalid filter: tcp.port ==",
+      "expected": "Error message, no crash",
+      "actual": "Error: Missing value after '=='",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B1",
+      "module": "Hashing",
+      "input": "SHA-512 of \"abc\" (FIPS 180-4 example)",
+      "expected": "ddaf35a1...a54ca49f",
+      "actual": "ddaf35a1...a54ca49f",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B2",
+      "module": "Hashing",
+      "input": "MD5 of \"abc\" (RFC 1321)",
+      "expected": "900150983cd24fb0d6963f7d28e17f72",
+      "actual": "900150983cd24fb0d6963f7d28e17f72",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B3",
+      "module": "Hashing",
+      "input": "CRC32 of \"123456789\"",
+      "expected": "cbf43926",
+      "actual": "cbf43926",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B4",
+      "module": "Hashing",
+      "input": "student_record.txt vs exact copy",
+      "expected": "MATCH (all 3)",
+      "actual": "MATCH / MATCH / MATCH",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B5",
+      "module": "Hashing",
+      "input": "student_record.txt vs modified (A changed to B)",
+      "expected": "NOT MATCH (all 3)",
+      "actual": "NOT MATCH / NOT MATCH / NOT MATCH",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B6",
+      "module": "Hashing",
+      "input": "\"Grade: A\" vs \"Grade: B\" (SHA-512 bits changed)",
+      "expected": "About 50% of 512 bits",
+      "actual": "269 of 512 bits (52.5%)",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-B7",
+      "module": "Hashing",
+      "input": "Hash a missing file",
+      "expected": "Error message, no crash",
+      "actual": "Error: File not found: missing_file.txt",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C1",
+      "module": "Caesar",
+      "input": "ATTACKATDAWN, k = 3",
+      "expected": "DWWDFNDWGDZQ",
+      "actual": "DWWDFNDWGDZQ",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C2",
+      "module": "Caesar",
+      "input": "\"Meet me at the TUF library\", k = 3: encrypt then decrypt",
+      "expected": "Recovers the original text",
+      "actual": "Phhw ph dw wkh WXI oleudub -> Meet me at the TUF library",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C3",
+      "module": "Caesar",
+      "input": "\"Information Security CS-418\", k = 11",
+      "expected": "Recovers the original text",
+      "actual": "Tyqzcxletzy Dpnfctej ND-418 -> Information Security CS-418",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C4",
+      "module": "Caesar",
+      "input": "Shift key \"three\"",
+      "expected": "Error message, no crash",
+      "actual": "Error: Shift must be a whole number (e.g. 3 or -5), got 'three'",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C5",
+      "module": "Columnar",
+      "input": "WE ARE DISCOVERED FLEE AT ONCE, key ZEBRAS",
+      "expected": "EVLNXACDTXESEAXROFOXDEECXWIREE",
+      "actual": "EVLNXACDTXESEAXROFOXDEECXWIREE",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C6",
+      "module": "Columnar",
+      "input": "\"Exam paper is in room twelve\", key SECURE: encrypt then decrypt",
+      "expected": "EXAMPAPERISINROOMTWELVE",
+      "actual": "AROLXEREAITXPSMEEPNWMIOV -> EXAMPAPERISINROOMTWELVE",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C7",
+      "module": "Columnar",
+      "input": "Keyword \"K3Y\"",
+      "expected": "Error message, no crash",
+      "actual": "Error: Keyword must contain at least 2 letters (A-Z only).",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C8",
+      "module": "Playfair",
+      "input": "\"Hide the gold in the tree stump\", key PLAYFAIR EXAMPLE",
+      "expected": "BMODZBXDNABEKUDMUIXMMOUVIF",
+      "actual": "BMODZBXDNABEKUDMUIXMMOUVIF",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C9",
+      "module": "Playfair",
+      "input": "\"Balloon\", key MONARCHY: encrypt then decrypt",
+      "expected": "BALXLOON (filler X), BALLOON after removal",
+      "actual": "IBSUPMNA -> BALXLOON -> BALLOON",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-C10",
+      "module": "Playfair",
+      "input": "Ciphertext with odd length (ABC)",
+      "expected": "Error message, no crash",
+      "actual": "Error: Playfair ciphertext must have an even number of letters.",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D1",
+      "module": "DES Round",
+      "input": "R = F0AAF0AA, K = K1 of key 133457799BBCDFF1",
+      "expected": "Lengths 32, 48, 48, 32, 32",
+      "actual": "Lengths 32, 48, 48, 32, 32",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D2",
+      "module": "DES Round",
+      "input": "Same input: value of f(R, K)",
+      "expected": "234AA9BB (Grabbe example)",
+      "actual": "234AA9BB",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D3",
+      "module": "DES Round",
+      "input": "Full 16-round DES: P = 0123456789ABCDEF, K = 133457799BBCDFF1",
+      "expected": "85E813540F0AB405",
+      "actual": "85E813540F0AB405",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D4",
+      "module": "DES Round",
+      "input": "Decrypt 85E813540F0AB405 with the same key",
+      "expected": "0123456789ABCDEF",
+      "actual": "0123456789ABCDEF",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D5",
+      "module": "DES Round",
+      "input": "Full DES: P = 0, K = 0 (NIST-style vector)",
+      "expected": "8CA64DE9C1B123A7",
+      "actual": "8CA64DE9C1B123A7",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-D6",
+      "module": "DES Round",
+      "input": "R = \"101\" (wrong length)",
+      "expected": "Error message, no crash",
+      "actual": "Error: Expected 32 binary digits or 8 hex digits, got '101'",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-E1",
+      "module": "DES Key Gen",
+      "input": "Key 133457799BBCDFF1: PC-1 output length and C0/D0",
+      "expected": "56 bits; C0 = F0CCAAF, D0 = 556678F",
+      "actual": "56 bits; C0 = F0CCAAF, D0 = 556678F",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-E2",
+      "module": "DES Key Gen",
+      "input": "Round key K1",
+      "expected": "1B02EFFC7072",
+      "actual": "1B02EFFC7072",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-E3",
+      "module": "DES Key Gen",
+      "input": "Round key K16",
+      "expected": "CB3D8B0E17F5",
+      "actual": "CB3D8B0E17F5",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-E4",
+      "module": "DES Key Gen",
+      "input": "Number/length of keys; C16 = C0 and D16 = D0",
+      "expected": "16 keys x 48 bits; True",
+      "actual": "16 keys x 48 bits; True",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-E5",
+      "module": "DES Key Gen",
+      "input": "Key \"1234\" (too short)",
+      "expected": "Error message, no crash",
+      "actual": "Error: Expected 64 binary digits or 16 hex digits, got '1234'",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F1",
+      "module": "Diffie-Hellman",
+      "input": "p = 23, alpha = 5, a = 6, b = 15",
+      "expected": "A = 8, B = 19, both secrets = 2",
+      "actual": "A = 8, B = 19, secrets = 2 and 2",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F2",
+      "module": "Diffie-Hellman",
+      "input": "p = 23, alpha = 5, a = 4, b = 3",
+      "expected": "A = 4, B = 10, both secrets = 18",
+      "actual": "A = 4, B = 10, secrets = 18 and 18",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F3",
+      "module": "Diffie-Hellman",
+      "input": "RFC 3526 2048-bit group, random a and b",
+      "expected": "Secrets match",
+      "actual": "Secrets match",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F4",
+      "module": "Diffie-Hellman",
+      "input": "p = 22 (not prime)",
+      "expected": "Error message, no crash",
+      "actual": "Error: p = 22 is not a prime number (or is too small).",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F5",
+      "module": "Diffie-Hellman",
+      "input": "p = 23, alpha = 2 (not a primitive root)",
+      "expected": "Error message, no crash",
+      "actual": "Error: alpha = 2 is not a primitive root of p = 23.",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-F6",
+      "module": "Diffie-Hellman",
+      "input": "MITM simulation, attacker m = 13",
+      "expected": "Alice and Bob keys differ",
+      "actual": "Alice 18, Bob 7 -> differ",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-G1",
+      "module": "Main menu",
+      "input": "Menu choice \"abc\", then 0",
+      "expected": "Invalid option message; exit code 0",
+      "actual": "Invalid option message; exit code 0",
+      "status": "PASS"
+    },
+    {
+      "id": "TC-W1",
+      "module": "Wireshark (GUI)",
+      "input": "Open the same .pcap in Wireshark, apply the 5+ filters of Section A",
+      "expected": "Same packet counts as TC-A2..TC-A8 / own ping visible",
+      "actual": "To be recorded by the group with screenshots",
+      "status": "PENDING"
+    },
+    {
+      "id": "TC-W2",
+      "module": "Wireshark (GUI)",
+      "input": "Live capture on own authorised interface, filter: icmp (own ping)",
+      "expected": "Same packet counts as TC-A2..TC-A8 / own ping visible",
+      "actual": "To be recorded by the group with screenshots",
+      "status": "PENDING"
+    }
+  ]
+}

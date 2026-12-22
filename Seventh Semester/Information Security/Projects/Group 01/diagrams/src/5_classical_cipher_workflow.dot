@@ -1,0 +1,12 @@
+digraph G { graph [fontname="Helvetica", dpi=200, pad=0.3, nodesep=0.35, ranksep=0.4]; node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#1F4E79", penwidth=1.3]; edge [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.8]; rankdir=TB;
+ p [label="Plaintext + key", shape=parallelogram];
+ sel [label="Cipher?", shape=diamond, fillcolor="#FFF2CC", color="#B48A00"];
+ ca [label="Caesar\nC = (P + k) mod 26"];
+ co [label="Columnar\nwrite rows, pad X,\nread columns in key order"];
+ pl [label="Playfair\n5x5 square (I=J),\nX filler, digraph rules"];
+ ct [label="Ciphertext", shape=parallelogram, fillcolor="#FCE4D6", color="#C55A11"];
+ dec [label="Apply inverse operation\nwith the same key"];
+ rp [label="Recovered plaintext", shape=parallelogram, fillcolor="#E2EFDA", color="#548235"];
+ chk [label="Compare with original\n-> SUCCESS / FAILED"];
+ p -> sel; sel -> ca; sel -> co; sel -> pl; {ca co pl} -> ct -> dec -> rp -> chk;
+}

@@ -1,0 +1,13 @@
+digraph G { graph [fontname="Helvetica", dpi=200, pad=0.3, nodesep=0.35, ranksep=0.4]; node [fontname="Helvetica", fontsize=12, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#1F4E79", penwidth=1.3]; edge [fontname="Helvetica", fontsize=10, color="#333333", arrowsize=0.8]; rankdir=TB; nodesep=0.6;
+ pub [label="Public parameters: prime p, generator alpha\n(example p = 23, alpha = 5)", fillcolor="#FFF2CC", color="#B48A00"];
+ subgraph cluster_a { label="Participant A"; fontname="Helvetica-Bold"; style="rounded"; color="#1F4E79";
+  a1 [label="Choose private a = 6"]; a2 [label="A = alpha^a mod p = 8"]; a3 [label="S = B^a mod p = 2", fillcolor="#E2EFDA", color="#548235"]; a1 -> a2; }
+ subgraph cluster_b { label="Participant B"; fontname="Helvetica-Bold"; style="rounded"; color="#1F4E79";
+  b1 [label="Choose private b = 15"]; b2 [label="B = alpha^b mod p = 19"]; b3 [label="S = A^b mod p = 2", fillcolor="#E2EFDA", color="#548235"]; b1 -> b2; }
+ net [label="Public network\nonly A and B are sent", shape=box, style="dashed,rounded", fillcolor=white];
+ m [label="Risk: without authentication an attacker\ncan swap A and B (man-in-the-middle)", fillcolor="#FCE4D6", color="#C55A11"];
+ pub -> a1; pub -> b1;
+ a2 -> net [label="A = 8"]; b2 -> net [label="B = 19"]; net -> a3 [label="B"]; net -> b3 [label="A"];
+ a3 -> eq [style=dashed]; b3 -> eq [style=dashed]; eq [label="Shared secrets match: 2 = 2", shape=box, fillcolor="#E2EFDA", color="#548235"];
+ net -> m [style=dotted, arrowhead=none];
+}
