@@ -1,0 +1,8 @@
+# Secure University Information Environment - CS-418
+# The application itself uses ONLY the Python 3 standard library
+# (hashlib, zlib, struct, ipaddress, re, secrets, unittest, os, sys).
+# Nothing needs to be installed to run:  python main.py
+#
+# Optional (for development / extra verification only):
+pytest>=7.0          # alternative test runner: python -m pytest -v
+cryptography>=41.0   # enables the independent DES cross-check test (skipped if absent)

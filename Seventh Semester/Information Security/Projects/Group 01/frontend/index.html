@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure University Information Environment — CS-418</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --sidebar: #0f172a;
+    --sidebar-hover: #1e293b;
+    --sidebar-active: #1d4ed8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-hover: #1e40af;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 14px; }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand { padding: 18px 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .brand h1 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 700; color: #fff; }
+  .brand p { margin: 5px 0 0; font-size: 12px; color: #94a3b8; }
+
+  .nav { padding: 10px; flex: 1; }
+  .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; padding: 10px 10px 4px; font-weight: 600; }
+  .nav button {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #cbd5e1;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 11px;
+    margin: 2px 0;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav button:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav button.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+  .nav .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+  }
+  .nav button.active .badge { background: rgba(255,255,255,0.22); color: #fff; }
+
+  .sidebar-foot {
+    padding: 12px 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .quit-btn {
+    margin-top: 8px;
+    width: 100%;
+    background: rgba(239,68,68,0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .quit-btn:hover { background: rgba(239,68,68,0.28); color: #fff; }
+
+  /* Main content */
+  .main { flex: 1; padding: 24px 28px; max-width: 1180px; width: 100%; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 18px; }
+  .page-header h2 { margin: 0; font-size: 22px; font-weight: 700; }
+  .page-header p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+  .card h4 { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Module cards on Home */
+  .mod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    cursor: pointer;
+    transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
+    box-shadow: var(--shadow);
+  }
+  .mod-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(29,78,216,0.08); }
+  .mod-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; margin-bottom: 8px; }
+  .mod-card h3 { margin: 0 0 4px; font-size: 15px; }
+  .mod-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  /* Forms & Buttons */
+  label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    background: #fff;
+    color: var(--text);
+  }
+  input.mono, textarea.mono { font-family: var(--mono); font-size: 12.5px; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+  textarea { min-height: 68px; resize: vertical; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .row > .grow { flex: 1; min-width: 180px; }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #334155;
+    cursor: pointer;
+    margin: 3px 4px 3px 0;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tabs button {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: -1px;
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Alerts & status pills */
+  .alert { padding: 10px 12px; border-radius: 7px; font-size: 13px; margin: 10px 0; }
+  .alert-err { background: var(--bad-soft); color: var(--bad); border: 1px solid #fecaca; }
+  .alert-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
+  .alert-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a; }
+  .alert-info { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+
+  .status { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .status-ok { background: var(--ok-soft); color: var(--ok); }
+  .status-bad { background: var(--bad-soft); color: var(--bad); }
+  .status-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* Output boxes & tables */
+  .out-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    word-break: break-all;
+    white-space: pre-wrap;
+    margin-top: 8px;
+  }
+  .console {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre;
+    overflow: auto;
+    max-height: 500px;
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    background: var(--surface-2);
+    color: #334155;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, th.mono { font-family: var(--mono); font-size: 12px; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: #eff6ff; }
+  tr.selected td { background: #dbeafe !important; }
+
+  /* Wireshark protocol tints */
+  tr.proto-HTTP td { background: #f0fdf4; }
+  tr.proto-DNS td { background: #eff6ff; }
+  tr.proto-ARP td { background: #fffbeb; }
+  tr.proto-ICMP td { background: #faf5ff; }
+  tr.proto-DHCP td { background: #fefce8; }
+
+  /* Stats bars */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 12.5px; }
+  .bar-label { width: 70px; font-weight: 700; font-family: var(--mono); }
+  .bar-track { flex: 1; height: 14px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.2s; }
+  .bar-val { width: 110px; text-align: right; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+  /* Matrices */
+  .matrix { display: inline-grid; gap: 5px; margin-top: 8px; }
+  .cell {
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .cell-head { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .cell-rank { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; font-size: 12px; height: 28px; }
+
+  /* DH diagram boxes */
+  .actor-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    background: var(--surface-2);
+  }
+  .actor-box.mallory { background: #fef2f2; border-color: #fecaca; }
+  .actor-box h4 { margin: 0 0 8px; color: var(--text); text-transform: none; font-size: 14px; letter-spacing: 0; }
+  .kv { font-family: var(--mono); font-size: 12px; margin: 4px 0; word-break: break-all; }
+  .kv span { color: var(--muted); font-family: var(--sans); }
+
+  /* Pipeline pill row */
+  .pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .stage-chip {
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    color: var(--accent);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .stage-arrow { color: var(--muted); font-weight: 700; }
+
+  .hidden { display: none !important; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Secure University Information Environment</h1>
+      <p>TUF &bull; CS-418 Info Security</p>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="home" class="active"><span class="badge">H</span> Overview &amp; Tests</button>
+      <div class="nav-group">Project Modules</div>
+      <button data-page="wireshark"><span class="badge">A</span> Wireshark Analysis</button>
+      <button data-page="hashing"><span class="badge">B</span> Hashing &amp; Integrity</button>
+      <button data-page="caesar"><span class="badge">C1</span> Caesar Cipher</button>
+      <button data-page="columnar"><span class="badge">C2</span> Columnar Transposition</button>
+      <button data-page="playfair"><span class="badge">C3</span> Playfair Cipher</button>
+      <button data-page="des-round"><span class="badge">D</span> DES Round Function</button>
+      <button data-page="des-keys"><span class="badge">E</span> DES Sub-key Gen</button>
+      <button data-page="dh"><span class="badge">F</span> Diffie-Hellman</button>
+    </nav>
+    <div class="sidebar-foot">
+      Educational use only. Classical ciphers, MD5, CRC32 &amp; DES are not secure for real data.
+      <button class="quit-btn" onclick="shutdownServer()">Quit App</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="page-header">
+        <h2>Secure University Information Environment</h2>
+        <p>The University of Faisalabad &bull; Information Security (CS-418) Interactive Toolkit</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="mod-card" onclick="goPage('wireshark')"><span class="mod-tag">Module A</span><h3>Wireshark Analysis</h3><p>Load .pcap/.pcapng files, inspect packets, run display filters &amp; protocol stats.</p></div>
+        <div class="mod-card" onclick="goPage('hashing')"><span class="mod-tag">Module B</span><h3>Hashing &amp; Integrity</h3><p>SHA-512, MD5 &amp; CRC32 comparison, file integrity check, and avalanche effect.</p></div>
+        <div class="mod-card" onclick="goPage('caesar')"><span class="mod-tag">Module C1</span><h3>Caesar Cipher</h3><p>Shift encryption/decryption, letter arithmetic, and 26-key brute force.</p></div>
+        <div class="mod-card" onclick="goPage('columnar')"><span class="mod-tag">Module C2</span><h3>Columnar Transposition</h3><p>Keyword matrix, column reading order, padding, encrypt &amp; decrypt.</p></div>
+        <div class="mod-card" onclick="goPage('playfair')"><span class="mod-tag">Module C3</span><h3>Playfair Cipher</h3><p>5&times;5 key square (I/J), digraph rules, filler handling, step-by-step trace.</p></div>
+        <div class="mod-card" onclick="goPage('des-round')"><span class="mod-tag">Module D</span><h3>DES Round Function</h3><p>Expansion E, key XOR, 8 S-boxes, Permutation P &amp; full DES test vectors.</p></div>
+        <div class="mod-card" onclick="goPage('des-keys')"><span class="mod-tag">Module E</span><h3>DES Sub-key Gen</h3><p>PC-1, C0/D0, circular shifts, PC-2, and all 16 48-bit round keys.</p></div>
+        <div class="mod-card" onclick="goPage('dh')"><span class="mod-tag">Module F</span><h3>Diffie-Hellman</h3><p>Small primes, 2048-bit RFC 3526 exchange, and MITM attack simulation.</p></div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Actions &mdash; Verification &amp; Full Demo</h3>
+        <div class="row">
+          <button class="btn btn-primary" onclick="runUnitTests()">Run Automated Tests</button>
+          <button class="btn" onclick="runFullDemo()">Run Full Demonstration Output</button>
+          <span id="home-status" class="muted"></span>
+        </div>
+        <div id="home-summary" class="mt-8"></div>
+        <pre id="home-console" class="console hidden mt-12"></pre>
+      </div>
+    </section>
+
+    <!-- MODULE A: WIRESHARK -->
+    <section id="page-wireshark" class="page">
+      <div class="page-header">
+        <h2>Module A &mdash; Wireshark Traffic Analysis</h2>
+        <p>Inspect synthetic or authorised <code>.pcap</code> / <code>.pcapng</code> captures with Wireshark-style display filters.</p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label>Active Capture</label>
+            <div id="ws-capture-info" class="out-box" style="margin-top:0">Loading sample capture...</div>
+          </div>
+          <div>
+            <label>Upload Your Capture</label>
+            <input type="file" id="ws-file" accept=".pcap,.pcapng,.cap" onchange="wsUploadFile()">
+          </div>
+          <div>
+            <button class="btn" onclick="wsLoadSample()">Reset to Sample</button>
+          </div>
+        </div>
+        <div id="ws-err"></div>
+      </div>
+
+      <div class="card">
+        <h3>Display Filter</h3>
+        <div class="row">
+          <div class="grow">
+            <input type="text" id="ws-filter" class="mono" placeholder='e.g. tcp.flags.syn == 1 && tcp.flags.ack == 0' onkeydown="if(event.key==='Enter') wsApplyFilter()">
+          </div>
+          <button class="btn btn-primary" onclick="wsApplyFilter()">Apply Filter</button>
+          <button class="btn" onclick="document.getElementById('ws-filter').value=''; wsApplyFilter()">Clear</button>
+        </div>
+        <div id="ws-pills" class="mt-8"></div>
+        <div id="ws-filter-msg" class="mt-8 muted"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Protocol Statistics</h3>
+          <div id="ws-stats"></div>
+        </div>
+        <div class="card">
+          <h3>Selected Packet Details</h3>
+          <div id="ws-detail" class="muted">Click any packet row below to view decoded fields.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Packet List</h3>
+        <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr>
+            </thead>
+            <tbody id="ws-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE B: HASHING -->
+    <section id="page-hashing" class="page">
+      <div class="page-header">
+        <h2>Module B &mdash; Hashing &amp; Integrity Verification</h2>
+        <p>Compare SHA-512, MD5, and CRC32 digests for messages or files and observe the avalanche effect.</p>
+      </div>
+
+      <div class="card">
+        <div class="tabs" data-scope="hash">
+          <button class="active" data-tab="hash-text">Text Compare</button>
+          <button data-tab="hash-file">File Integrity</button>
+          <button data-tab="hash-aval">Avalanche Effect</button>
+        </div>
+
+        <div id="hash-text" class="tab-panel active">
+          <div class="grid-2">
+            <div><label>Message 1</label><textarea id="h-m1">TUF Information Security</textarea></div>
+            <div><label>Message 2 (leave blank to reuse Message 1)</label><textarea id="h-m2" placeholder="Leave blank to compare Message 1 with itself"></textarea></div>
+          </div>
+          <button class="btn btn-primary mt-12" onclick="hashCompareText()">Compute &amp; Compare</button>
+        </div>
+
+        <div id="hash-file" class="tab-panel">
+          <div class="grid-2">
+            <div>
+              <h4>Option 1: Sample Files (from <code>sample_data/</code>)</h4>
+              <label>Original File</label>
+              <select id="h-sf1"></select>
+              <label class="mt-8">File to Check</label>
+              <select id="h-sf2"></select>
+              <button class="btn btn-primary mt-12" onclick="hashCompareSamples()">Verify Sample Files</button>
+            </div>
+            <div>
+              <h4>Option 2: Upload Any Two Files</h4>
+              <label>Original File</label>
+              <input type="file" id="h-f1">
+              <label class="mt-8">File to Check</label>
+              <input type="file" id="h-f2">
+              <button class="btn mt-12" onclick="hashCompareUploads()">Verify Uploaded Files</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hash-aval" class="tab-panel">
+          <div class="grid-2">
+            <div><label>Original Message</label><input type="text" id="h-a1" value="Grade: A"></div>
+            <div><label>Slightly Modified Message</label><input type="text" id="h-a2" value="Grade: B"></div>
+          </div>
+          <button class="btn btn-primary mt-12" onclick="hashAvalanche()">Measure Bit Changes</button>
+        </div>
+
+        <div id="hash-err"></div>
+      </div>
+
+      <div id="hash-result" class="card hidden"></div>
+    </section>
+
+    <!-- MODULE C1: CAESAR -->
+    <section id="page-caesar" class="page">
+      <div class="page-header">
+        <h2>Module C1 &mdash; Caesar Cipher</h2>
+        <p>Letter-shift substitution cipher with step-by-step arithmetic and brute-force demonstration.</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label>Text</label>
+            <input type="text" id="ca-text" value="Meet me at the TUF library">
+          </div>
+          <div style="width:120px">
+            <label>Shift Key</label>
+            <input type="number" id="ca-shift" value="3">
+          </div>
+          <button class="btn btn-primary" onclick="runCaesar('encrypt')">Encrypt</button>
+          <button class="btn" onclick="runCaesar('decrypt')">Decrypt</button>
+        </div>
+        <div class="mt-8">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:500;">
+            <input type="checkbox" id="ca-bf" checked> Show all 26 brute-force candidates
+          </label>
+        </div>
+        <div id="ca-err"></div>
+      </div>
+      <div id="ca-result" class="card hidden"></div>
+    </section>
+
+    <!-- MODULE C2: COLUMNAR -->
+    <section id="page-columnar" class="page">
+      <div class="page-header">
+        <h2>Module C2 &mdash; Columnar Transposition Cipher</h2>
+        <p>Writes plaintext row-by-row under a keyword and reads columns in alphabetical rank order.</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label>Text</label>
+            <input type="text" id="co-text" value="WE ARE DISCOVERED FLEE AT ONCE">
+          </div>
+          <div style="width:180px">
+            <label>Keyword</label>
+            <input type="text" id="co-key" value="ZEBRAS">
+          </div>
+          <div style="width:130px">
+            <label>Pad Len (decrypt)</label>
+            <input type="number" id="co-pad" placeholder="auto" min="0">
+          </div>
+          <button class="btn btn-primary" onclick="runColumnar('encrypt')">Encrypt</button>
+          <button class="btn" onclick="runColumnar('decrypt')">Decrypt</button>
+        </div>
+        <div id="co-err"></div>
+      </div>
+      <div id="co-result" class="card hidden"></div>
+    </section>
+
+    <!-- MODULE C3: PLAYFAIR -->
+    <section id="page-playfair" class="page">
+      <div class="page-header">
+        <h2>Module C3 &mdash; Playfair Cipher</h2>
+        <p>5&times;5 digraph substitution (I/J share one cell; filler X, Q after X).</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label>Text</label>
+            <input type="text" id="pf-text" value="Hide the gold in the tree stump">
+          </div>
+          <div style="width:220px">
+            <label>Keyword</label>
+            <input type="text" id="pf-key" value="PLAYFAIR EXAMPLE">
+          </div>
+          <button class="btn btn-primary" onclick="runPlayfair('encrypt')">Encrypt</button>
+          <button class="btn" onclick="runPlayfair('decrypt')">Decrypt</button>
+        </div>
+        <div id="pf-err"></div>
+      </div>
+      <div id="pf-result" class="card hidden"></div>
+    </section>
+
+    <!-- MODULE D: DES ROUND -->
+    <section id="page-des-round" class="page">
+      <div class="page-header">
+        <h2>Module D &mdash; DES Round Function f(R, K)</h2>
+        <p>Expansion E (32&rarr;48), XOR with K, 8 S-boxes (48&rarr;32), and Permutation P (32&rarr;32).</p>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label>R (8 hex digits or 32 binary bits)</label>
+            <input type="text" id="dr-r" class="mono" value="F0AAF0AA">
+          </div>
+          <div>
+            <label>K (12 hex digits or 48 binary bits)</label>
+            <input type="text" id="dr-k" class="mono" value="1B02EFFC7072">
+          </div>
+        </div>
+        <div class="row mt-12">
+          <button class="btn btn-primary" onclick="runDesRound()">Compute f(R, K)</button>
+          <button class="btn" onclick="runDesVerify()">Verify Full DES Test Vectors</button>
+        </div>
+        <div id="dr-err"></div>
+      </div>
+
+      <div id="dr-result" class="card hidden"></div>
+
+      <div class="card">
+        <h3>Full 16-Round DES Block (Single 64-bit Block)</h3>
+        <div class="grid-2">
+          <div><label>64-bit Block (16 hex digits)</label><input type="text" id="db-block" class="mono" value="0123456789ABCDEF"></div>
+          <div><label>64-bit Key (16 hex digits)</label><input type="text" id="db-key" class="mono" value="133457799BBCDFF1"></div>
+        </div>
+        <div class="row mt-12">
+          <button class="btn btn-primary" onclick="runDesBlock('encrypt')">Encrypt Block</button>
+          <button class="btn" onclick="runDesBlock('decrypt')">Decrypt Block</button>
+        </div>
+        <div id="db-result"></div>
+      </div>
+    </section>
+
+    <!-- MODULE E: DES SUBKEYS -->
+    <section id="page-des-keys" class="page">
+      <div class="page-header">
+        <h2>Module E &mdash; DES Sub-key Generation (16 Rounds)</h2>
+        <p>Applies PC-1, splits into C0/D0, performs circular left shifts, and compresses via PC-2.</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label>64-bit Key (16 hex digits or 64 binary bits)</label>
+            <input type="text" id="dk-key" class="mono" value="133457799BBCDFF1">
+          </div>
+          <button class="btn btn-primary" onclick="runDesSubkeys()">Generate 16 Sub-keys</button>
+        </div>
+        <div id="dk-err"></div>
+      </div>
+      <div id="dk-result" class="card hidden"></div>
+    </section>
+
+    <!-- MODULE F: DIFFIE-HELLMAN -->
+    <section id="page-dh" class="page">
+      <div class="page-header">
+        <h2>Module F &mdash; Diffie-Hellman Key Exchange</h2>
+        <p>Compare small-number textbook exchanges, 2048-bit RFC 3526 groups, and the MITM attack.</p>
+      </div>
+      <div class="card">
+        <div class="tabs" data-scope="dh">
+          <button class="active" data-tab="dh-small">Small Numbers</button>
+          <button data-tab="dh-2048">RFC 3526 (2048-bit)</button>
+          <button data-tab="dh-mitm">MITM Attack</button>
+        </div>
+
+        <div id="dh-small" class="tab-panel active">
+          <div class="grid-4">
+            <div><label>Prime (p)</label><input type="text" id="dh-p" class="mono" value="23"></div>
+            <div><label>Generator (&alpha;)</label><input type="text" id="dh-g" class="mono" value="5"></div>
+            <div><label>Alice Private (a)</label><input type="text" id="dh-a" class="mono" value="6"></div>
+            <div><label>Bob Private (b)</label><input type="text" id="dh-b" class="mono" value="15"></div>
+          </div>
+          <button class="btn btn-primary mt-12" onclick="runDhCustom()">Compute Shared Secret</button>
+        </div>
+
+        <div id="dh-2048" class="tab-panel">
+          <p class="muted" style="margin-top:0">Uses the standard 2048-bit MODP Group 14 prime (RFC 3526) with generator 2 and cryptographically random private keys generated in Python.</p>
+          <button class="btn btn-primary" onclick="runDh2048()">Generate 2048-bit Key Exchange</button>
+        </div>
+
+        <div id="dh-mitm" class="tab-panel">
+          <div class="grid-4" style="grid-template-columns: repeat(5, minmax(0,1fr));">
+            <div><label>Prime (p)</label><input type="text" id="dm-p" class="mono" value="23"></div>
+            <div><label>Generator (&alpha;)</label><input type="text" id="dm-g" class="mono" value="5"></div>
+            <div><label>Alice (a)</label><input type="text" id="dm-a" class="mono" value="6"></div>
+            <div><label>Bob (b)</label><input type="text" id="dm-b" class="mono" value="15"></div>
+            <div><label>Mallory (m)</label><input type="text" id="dm-m" class="mono" value="13"></div>
+          </div>
+          <button class="btn btn-primary mt-12" onclick="runDhMitm()">Simulate MITM Attack</button>
+        </div>
+
+        <div id="dh-err"></div>
+      </div>
+
+      <div id="dh-result" class="card hidden"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showErr(elId, msg) {
+  $(elId).innerHTML = msg ? `<div class="alert alert-err">${esc(msg)}</div>` : "";
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const s = String(reader.result);
+      resolve(s.includes(",") ? s.split(",")[1] : s);
+    };
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function groupBits(bits, size) {
+  const out = [];
+  for (let i = 0; i < bits.length; i += size) out.push(bits.slice(i, i + size));
+  return out.join(" ");
+}
+
+/* Navigation */
+function goPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.remove("active"));
+  const page = $("page-" + name);
+  const btn = document.querySelector(`#nav button[data-page="${name}"]`);
+  if (page) page.classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (name === "wireshark" && !wsLoaded) wsLoadState();
+  if (name === "hashing" && !samplesLoaded) loadSampleFilesList();
+}
+
+document.querySelectorAll("#nav button[data-page]").forEach(btn => {
+  btn.addEventListener("click", () => goPage(btn.dataset.page));
+});
+
+/* Tabs */
+document.querySelectorAll(".tabs").forEach(bar => {
+  bar.querySelectorAll("button[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const card = bar.closest(".card");
+      bar.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      card.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      $(btn.dataset.tab).classList.add("active");
+    });
+  });
+});
+
+async function shutdownServer() {
+  if (!confirm("Stop the local server and close this app?")) return;
+  try { await api("/api/shutdown", { method: "POST", body: "{}" }); } catch {}
+  document.body.innerHTML = `<div style="max-width:480px;margin:80px auto;text-align:center;font-family:system-ui;padding:24px;background:#fff;border-radius:12px;border:1px solid #e2e8f0">
+    <h2>App Stopped</h2><p style="color:#64748b">You can close this browser tab. To start again, double-click <code>Start_Frontend.bat</code>.</p>
+  </div>`;
+}
+
+/* HOME: Tests & Demo */
+async function runUnitTests() {
+  $("home-status").textContent = "Running automated tests...";
+  $("home-summary").innerHTML = "";
+  $("home-console").classList.add("hidden");
+  try {
+    const r = await api("/api/tests");
+    $("home-status").textContent = "";
+    const cls = r.ok ? "alert-ok" : "alert-err";
+    $("home-summary").innerHTML = `<div class="alert ${cls}">
+      <strong>${r.ok ? "ALL TESTS PASSED" : "SOME TESTS FAILED"}</strong> &mdash;
+      Ran ${r.total} test(s): ${r.failures} failure(s), ${r.errors} error(s), ${r.skipped} skipped.
+    </div>`;
+    $("home-console").textContent = r.output;
+    $("home-console").classList.remove("hidden");
+  } catch (e) {
+    $("home-status").textContent = "";
+    $("home-summary").innerHTML = `<div class="alert alert-err">${esc(e.message)}</div>`;
+  }
+}
+
+async function runFullDemo() {
+  $("home-status").textContent = "Running full demonstration...";
+  $("home-summary").innerHTML = "";
+  $("home-console").classList.add("hidden");
+  try {
+    const r = await api("/api/demo");
+    $("home-status").textContent = "Demo finished.";
+    $("home-console").textContent = r.output;
+    $("home-console").classList.remove("hidden");
+  } catch (e) {
+    $("home-status").textContent = "";
+    $("home-summary").innerHTML = `<div class="alert alert-err">${esc(e.message)}</div>`;
+  }
+}
+
+/* MODULE A: WIRESHARK */
+let wsLoaded = false;
+let wsPackets = [];
+let wsDemoFilters = [];
+let wsTotal = 0;
+
+function renderWsState(data) {
+  wsLoaded = true;
+  wsPackets = data.packets;
+  wsDemoFilters = data.demo_filters;
+  wsTotal = data.count;
+  $("ws-capture-info").textContent = `${data.filename}  (${data.count} packets${data.is_sample ? " • synthetic sample" : " • uploaded"})`;
+  $("ws-filter").value = "";
+  $("ws-filter-msg").textContent = `Showing all ${data.count} packets.`;
+  $("ws-detail").innerHTML = `<span class="muted">Click any packet row below to view decoded fields.</span>`;
+
+  // Recommended filter pills
+  $("ws-pills").innerHTML = `<span class="muted" style="margin-right:4px">Quick filters:</span>` +
+    data.demo_filters.map((f, i) =>
+      `<span class="pill" title="${esc(f.meaning)}" onclick="wsQuickFilter(${i})">${esc(f.expr)}</span>`
+    ).join("");
+
+  // Stats
+  const entries = Object.entries(data.stats);
+  const maxVal = entries.length ? Math.max(...entries.map(e => e[1])) : 1;
+  $("ws-stats").innerHTML = entries.map(([proto, n]) => {
+    const pct = data.count ? ((100 * n) / data.count).toFixed(1) : "0.0";
+    const w = Math.max(4, (100 * n) / maxVal);
+    return `<div class="bar-row">
+      <div class="bar-label">${esc(proto)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div>
+      <div class="bar-val">${n} (${pct}%)</div>
+    </div>`;
+  }).join("") || `<span class="muted">No packets.</span>`;
+
+  renderWsTable(data.packets);
+}
+
+function renderWsTable(packets) {
+  const tbody = $("ws-tbody");
+  if (!packets.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px">No matching packets.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = packets.map((p, idx) => `
+    <tr class="clickable proto-${esc(p.protocol)}" data-idx="${idx}" onclick="wsSelectPacket(${idx})">
+      <td class="mono">${p.no}</td>
+      <td class="mono">${p.time.toFixed(6)}</td>
+      <td class="mono">${esc(p.src)}</td>
+      <td class="mono">${esc(p.dst)}</td>
+      <td><strong>${esc(p.protocol)}</strong></td>
+      <td class="mono">${p.length}</td>
+      <td class="mono" style="white-space:normal;word-break:break-word">${esc(p.info)}</td>
+    </tr>
+  `).join("");
+}
+
+function wsSelectPacket(idx) {
+  const p = wsPackets[idx];
+  if (!p) return;
+  document.querySelectorAll("#ws-tbody tr").forEach(r => r.classList.remove("selected"));
+  const row = document.querySelector(`#ws-tbody tr[data-idx="${idx}"]`);
+  if (row) row.classList.add("selected");
+  const fields = Object.entries(p.fields)
+    .filter(([, v]) => v !== true)
+    .map(([k, v]) => `<tr><td class="mono" style="color:#475569">${esc(k)}</td><td class="mono">${esc(Array.isArray(v) ? v.join(", ") : v)}</td></tr>`)
+    .join("");
+  $("ws-detail").innerHTML = `
+    <div style="margin-bottom:8px"><strong>Frame ${p.no}</strong> &bull; ${p.length} bytes &bull; ${p.time.toFixed(6)}s &bull; <span class="status status-info">${esc(p.protocol)}</span></div>
+    <div class="table-wrap" style="max-height:220px;overflow-y:auto"><table><tbody>${fields}</tbody></table></div>
+  `;
+}
+
+async function wsLoadState() {
+  showErr("ws-err", "");
+  try { renderWsState(await api("/api/wireshark/state")); }
+  catch (e) { showErr("ws-err", e.message); }
+}
+
+async function wsLoadSample() {
+  showErr("ws-err", "");
+  try { renderWsState(await api("/api/wireshark/load_sample", { method: "POST", body: "{}" })); }
+  catch (e) { showErr("ws-err", e.message); }
+}
+
+async function wsUploadFile() {
+  const f = $("ws-file").files[0];
+  if (!f) return;
+  showErr("ws-err", "");
+  try {
+    const content_b64 = await fileToBase64(f);
+    const data = await api("/api/wireshark/upload", {
+      method: "POST",
+      body: JSON.stringify({ filename: f.name, content_b64 }),
+    });
+    renderWsState(data);
+  } catch (e) { showErr("ws-err", e.message); }
+  $("ws-file").value = "";
+}
+
+function wsQuickFilter(index) {
+  const f = wsDemoFilters[index];
+  if (!f) return;
+  $("ws-filter").value = f.expr;
+  wsApplyFilter();
+}
+
+async function wsApplyFilter() {
+  showErr("ws-err", "");
+  const expr = $("ws-filter").value.trim();
+  try {
+    const r = await api("/api/wireshark/filter", { method: "POST", body: JSON.stringify({ expr }) });
+    wsPackets = r.packets;
+    $("ws-filter-msg").textContent = expr
+      ? `${r.count} of ${r.total} packets match '${r.expr}'.`
+      : `Showing all ${r.total} packets.`;
+    renderWsTable(r.packets);
+  } catch (e) { showErr("ws-err", e.message); }
+}
+
+/* MODULE B: HASHING */
+let samplesLoaded = false;
+
+async function loadSampleFilesList() {
+  try {
+    const r = await api("/api/hashing/samples");
+    samplesLoaded = true;
+    const opts = r.files.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+    $("h-sf1").innerHTML = opts;
+    $("h-sf2").innerHTML = opts;
+    if (r.files.includes("student_record.txt")) $("h-sf1").value = "student_record.txt";
+    if (r.files.includes("student_record_modified.txt")) $("h-sf2").value = "student_record_modified.txt";
+  } catch (e) { showErr("hash-err", e.message); }
+}
+
+function renderHashResult(data, title) {
+  const el = $("hash-result");
+  const badge = data.overall_match
+    ? `<span class="status status-ok">MATCH &mdash; UNCHANGED</span>`
+    : `<span class="status status-bad">NOT MATCH &mdash; MODIFIED</span>`;
+  const rows = data.comparison.map(c => `
+    <tr>
+      <td><strong>${esc(c.alg)}</strong></td>
+      <td><span class="status ${c.status === "MATCH" ? "status-ok" : "status-bad"}">${esc(c.status)}</span></td>
+      <td style="min-width:160px">
+        <div class="bar-row" style="margin:0">
+          <div class="bar-track"><div class="bar-fill" style="width:${c.percent_changed}%; background:${c.status==='MATCH'?'#15803d':'#b91c1c'}"></div></div>
+          <span class="mono" style="font-size:11.5px;min-width:96px;text-align:right">${c.bits_changed}/${c.bits_total} (${c.percent_changed}%)</span>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3" class="mono" style="background:#f8fafc;word-break:break-all;font-size:11.5px">
+        <div><strong>1:</strong> ${esc(c.hash1)}</div>
+        <div><strong>2:</strong> ${esc(c.hash2)}</div>
+      </td>
+    </tr>
+  `).join("");
+  el.innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">${esc(title)}</h3>
+      ${badge}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Algorithm</th><th>Result</th><th>Bit Difference (Avalanche)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  el.classList.remove("hidden");
+}
+
+async function hashCompareText() {
+  showErr("hash-err", "");
+  try {
+    const r = await api("/api/hashing/text", {
+      method: "POST",
+      body: JSON.stringify({ text1: $("h-m1").value, text2: $("h-m2").value }),
+    });
+    renderHashResult(r, `${r.label1} vs ${r.label2}`);
+  } catch (e) { showErr("hash-err", e.message); }
+}
+
+async function hashCompareSamples() {
+  showErr("hash-err", "");
+  try {
+    const r = await api("/api/hashing/sample_files", {
+      method: "POST",
+      body: JSON.stringify({ file1: $("h-sf1").value, file2: $("h-sf2").value }),
+    });
+    renderHashResult(r, `${r.label1} vs ${r.label2}`);
+  } catch (e) { showErr("hash-err", e.message); }
+}
+
+async function hashCompareUploads() {
+  showErr("hash-err", "");
+  const f1 = $("h-f1").files[0], f2 = $("h-f2").files[0];
+  if (!f1 || !f2) { showErr("hash-err", "Please select both files to compare."); return; }
+  try {
+    const [b1, b2] = await Promise.all([fileToBase64(f1), fileToBase64(f2)]);
+    const r = await api("/api/hashing/bytes", {
+      method: "POST",
+      body: JSON.stringify({ name1: f1.name, data1_b64: b1, name2: f2.name, data2_b64: b2 }),
+    });
+    renderHashResult(r, `${r.label1} vs ${r.label2}`);
+  } catch (e) { showErr("hash-err", e.message); }
+}
+
+async function hashAvalanche() {
+  showErr("hash-err", "");
+  try {
+    const r = await api("/api/hashing/avalanche", {
+      method: "POST",
+      body: JSON.stringify({ text1: $("h-a1").value, text2: $("h-a2").value }),
+    });
+    renderHashResult(r, `Avalanche: "${r.text1}" vs "${r.text2}"`);
+  } catch (e) { showErr("hash-err", e.message); }
+}
+
+/* MODULE C1: CAESAR */
+async function runCaesar(mode) {
+  showErr("ca-err", "");
+  try {
+    const r = await api("/api/caesar", {
+      method: "POST",
+      body: JSON.stringify({
+        mode,
+        text: $("ca-text").value,
+        shift: $("ca-shift").value,
+        brute_force: $("ca-bf").checked,
+      }),
+    });
+    const stepsHtml = r.steps.map(s =>
+      `<tr><td class="mono"><strong>${esc(s.in)}</strong></td><td class="mono">${s.p}</td><td class="mono">${esc(s.op)}</td><td class="mono"><strong>${esc(s.out)}</strong></td></tr>`
+    ).join("");
+    const bfHtml = r.brute_force.length ? `
+      <h4>Brute-Force Attack (All 26 Shifts)</h4>
+      <div class="table-wrap" style="max-height:260px;overflow-y:auto"><table>
+        <thead><tr><th>Shift</th><th>Candidate Plaintext</th></tr></thead>
+        <tbody>${r.brute_force.map(b =>
+          `<tr class="${b.shift === r.shift ? "selected" : ""}"><td class="mono">${b.shift}</td><td class="mono">${esc(b.text)}</td></tr>`
+        ).join("")}</tbody>
+      </table></div>
+    ` : "";
+    $("ca-result").innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h3 style="margin:0">${r.mode === "encrypt" ? "Ciphertext" : "Decrypted Plaintext"} (shift = ${r.shift})</h3>
+        <span class="status ${r.roundtrip ? "status-ok" : "status-bad"}">Round-trip: ${r.roundtrip ? "SUCCESS" : "FAILED"}</span>
+      </div>
+      <div class="out-box" style="font-size:15px;font-weight:700">${esc(r.output)}</div>
+      <h4>Letter Arithmetic (showing ${r.steps.length} of ${r.total_letters} letters)</h4>
+      <div class="table-wrap" style="max-height:220px;overflow-y:auto"><table>
+        <thead><tr><th>Input</th><th>Index</th><th>Calculation</th><th>Output</th></tr></thead>
+        <tbody>${stepsHtml}</tbody>
+      </table></div>
+      ${bfHtml}
+    `;
+    $("ca-result").classList.remove("hidden");
+  } catch (e) { showErr("ca-err", e.message); }
+}
+
+/* MODULE C2: COLUMNAR */
+async function runColumnar(mode) {
+  showErr("co-err", "");
+  try {
+    const r = await api("/api/columnar", {
+      method: "POST",
+      body: JSON.stringify({
+        mode,
+        text: $("co-text").value,
+        key: $("co-key").value,
+        pad_len: $("co-pad").value,
+      }),
+    });
+    const cols = r.key.length;
+    const head = r.key.split("").map(ch => `<div class="cell cell-head">${esc(ch)}</div>`).join("");
+    const ranks = r.ranks.map(n => `<div class="cell cell-rank">${n}</div>`).join("");
+    const cells = r.matrix.flat().map(ch => `<div class="cell">${esc(ch)}</div>`).join("");
+    const orderText = r.column_order.map(o => `${o.letter}(${o.col})`).join(", ");
+    $("co-result").innerHTML = `
+      <h3>${r.mode === "encrypt" ? "Ciphertext" : "Decrypted Plaintext"}</h3>
+      <div class="out-box" style="font-size:15px;font-weight:700">${esc(r.output)}</div>
+      <div class="mt-8 muted">
+        Prepared: <code class="mono">${esc(r.prepared)}</code> &bull;
+        Padding: <strong>${r.pad_len === null ? "auto-stripped" : r.pad_len + " x X"}</strong> &bull;
+        Column read order: <strong>${esc(orderText)}</strong>
+      </div>
+      <h4>Transposition Matrix</h4>
+      <div class="matrix" style="grid-template-columns: repeat(${cols}, minmax(40px, 46px));">${head}${ranks}${cells}</div>
+    `;
+    $("co-result").classList.remove("hidden");
+  } catch (e) { showErr("co-err", e.message); }
+}
+
+/* MODULE C3: PLAYFAIR */
+async function runPlayfair(mode) {
+  showErr("pf-err", "");
+  try {
+    const r = await api("/api/playfair", {
+      method: "POST",
+      body: JSON.stringify({ mode, text: $("pf-text").value, key: $("pf-key").value }),
+    });
+    const square = r.square.flat().map(ch =>
+      `<div class="cell">${ch === "I" ? "I/J" : esc(ch)}</div>`
+    ).join("");
+    const stepsHtml = r.steps.map((s, i) => `
+      <tr>
+        <td class="mono">${i + 1}</td>
+        <td class="mono"><strong>${esc(s.in)}</strong></td>
+        <td><span class="status status-info">${esc(s.rule)}</span></td>
+        <td class="mono"><strong>${esc(s.out)}</strong></td>
+      </tr>
+    `).join("");
+    $("pf-result").innerHTML = `
+      <h3>${r.mode === "encrypt" ? "Ciphertext" : "Decrypted Text (Prepared)"}</h3>
+      <div class="out-box" style="font-size:15px;font-weight:700">${esc(r.output)}</div>
+      ${r.fillers_removed !== undefined ? `<div class="mt-8">Fillers removed (best effort): <strong class="mono">${esc(r.fillers_removed)}</strong></div>` : ""}
+      <div class="grid-2 mt-12">
+        <div>
+          <h4 style="margin-top:0">5&times;5 Key Square</h4>
+          <div class="matrix" style="grid-template-columns: repeat(5, 48px);">${square}</div>
+        </div>
+        <div>
+          <h4 style="margin-top:0">Digraph Steps (${r.steps.length})</h4>
+          <div class="table-wrap" style="max-height:240px;overflow-y:auto"><table>
+            <thead><tr><th>#</th><th>Pair</th><th>Rule</th><th>Out</th></tr></thead>
+            <tbody>${stepsHtml}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+    $("pf-result").classList.remove("hidden");
+  } catch (e) { showErr("pf-err", e.message); }
+}
+
+/* MODULE D: DES ROUND */
+async function runDesRound() {
+  showErr("dr-err", "");
+  try {
+    const r = await api("/api/des/round", {
+      method: "POST",
+      body: JSON.stringify({ r: $("dr-r").value, k: $("dr-k").value }),
+    });
+    const lens = r.stage_lengths;
+    const srows = r.sboxes.map(s => `
+      <tr>
+        <td><strong>S${s.box}</strong></td>
+        <td class="mono">${s.input}</td>
+        <td class="mono">${s.row}</td>
+        <td class="mono">${s.col}</td>
+        <td class="mono">${s.value}</td>
+        <td class="mono"><strong>${s.output}</strong></td>
+      </tr>
+    `).join("");
+    $("dr-result").innerHTML = `
+      <h3>Round Function Result: f(R, K) = <span class="mono" style="color:var(--accent)">${r.output_hex}</span></h3>
+      <div class="pipeline">
+        <span class="stage-chip">R (${lens[0]}b)</span><span class="stage-arrow">&rarr;</span>
+        <span class="stage-chip">E(R) (${lens[1]}b)</span><span class="stage-arrow">&rarr;</span>
+        <span class="stage-chip">XOR K (${lens[2]}b)</span><span class="stage-arrow">&rarr;</span>
+        <span class="stage-chip">S-boxes (${lens[3]}b)</span><span class="stage-arrow">&rarr;</span>
+        <span class="stage-chip">P (${lens[4]}b)</span>
+      </div>
+      <div class="out-box">
+<strong>R        (hex ${r.R_hex}):</strong> ${groupBits(r.R_bin, 4)}
+<strong>K        (hex ${r.K_hex}):</strong> ${groupBits(r.K_bin, 6)}
+<strong>E(R)     (hex ${r.expanded_hex}):</strong> ${groupBits(r.expanded_bin, 6)}
+<strong>E(R)^K   (hex ${r.xored_hex}):</strong> ${groupBits(r.xored_bin, 6)}
+<strong>S-box    (hex ${r.sbox_output_hex}):</strong> ${groupBits(r.sbox_output_bin, 4)}
+<strong>f(R,K)   (hex ${r.output_hex}):</strong> ${groupBits(r.output_bin, 4)}</div>
+      <h4>S-box Substitutions (S1 &ndash; S8)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Box</th><th>6-bit Input</th><th>Row</th><th>Col</th><th>Decimal</th><th>4-bit Output</th></tr></thead>
+        <tbody>${srows}</tbody>
+      </table></div>
+    `;
+    $("dr-result").classList.remove("hidden");
+  } catch (e) { showErr("dr-err", e.message); }
+}
+
+async function runDesVerify() {
+  showErr("dr-err", "");
+  try {
+    const r = await api("/api/des/verify");
+    const rows = r.vectors.map(v => `
+      <tr>
+        <td class="mono">${v.key}</td>
+        <td class="mono">${v.plaintext}</td>
+        <td class="mono">${v.ciphertext}</td>
+        <td class="mono">${v.expected}</td>
+        <td class="mono">${v.decrypted}</td>
+        <td><span class="status ${v.pass ? "status-ok" : "status-bad"}">${v.pass ? "PASS" : "FAIL"}</span></td>
+      </tr>
+    `).join("");
+    $("dr-result").innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">Standard 16-Round DES Test Vectors</h3>
+        <span class="status ${r.all_pass ? "status-ok" : "status-bad"}">${r.all_pass ? "ALL PASS" : "FAILED"}</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Key</th><th>Plaintext</th><th>Got Cipher</th><th>Expected</th><th>Decrypted</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    `;
+    $("dr-result").classList.remove("hidden");
+  } catch (e) { showErr("dr-err", e.message); }
+}
+
+async function runDesBlock(mode) {
+  $("db-result").innerHTML = "";
+  try {
+    const r = await api("/api/des/block", {
+      method: "POST",
+      body: JSON.stringify({ mode, block: $("db-block").value, key: $("db-key").value }),
+    });
+    $("db-result").innerHTML = `<div class="out-box mt-12"><strong>${mode === "encrypt" ? "Ciphertext" : "Plaintext"} (64-bit hex):</strong> <span style="font-size:15px;font-weight:700">${r.output}</span></div>`;
+  } catch (e) {
+    $("db-result").innerHTML = `<div class="alert alert-err mt-12">${esc(e.message)}</div>`;
+  }
+}
+
+/* MODULE E: DES SUBKEYS */
+async function runDesSubkeys() {
+  showErr("dk-err", "");
+  try {
+    const r = await api("/api/des/subkeys", {
+      method: "POST",
+      body: JSON.stringify({ key: $("dk-key").value }),
+    });
+    const rows = r.rounds.map(x => `
+      <tr>
+        <td class="mono"><strong>K${x.round}</strong></td>
+        <td class="mono">${x.shift}</td>
+        <td class="mono" style="font-size:11px">${x.C}</td>
+        <td class="mono" style="font-size:11px">${x.D}</td>
+        <td class="mono"><strong>${x.K_hex}</strong></td>
+        <td class="mono" style="font-size:11px">${groupBits(x.K, 6)}</td>
+      </tr>
+    `).join("");
+    $("dk-result").innerHTML = `
+      <h3>Key Schedule for <code>${r.key_hex}</code></h3>
+      <div class="out-box">
+<strong>64-bit key (bin):</strong> ${groupBits(r.key_bin, 8)}
+<strong>After PC-1 (56b):</strong> ${groupBits(r.pc1, 7)}
+<strong>C0 (28 bits)    :</strong> ${groupBits(r.C0, 7)}
+<strong>D0 (28 bits)    :</strong> ${groupBits(r.D0, 7)}
+<strong>Total shifts    :</strong> ${r.total_shifts} (C16 = C0 and D16 = D0)</div>
+      <h4>All 16 Round Sub-keys</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Round</th><th>Shift</th><th>C (28 bits)</th><th>D (28 bits)</th><th>K (Hex)</th><th>K (48 bits)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    `;
+    $("dk-result").classList.remove("hidden");
+  } catch (e) { showErr("dk-err", e.message); }
+}
+
+/* MODULE F: DIFFIE-HELLMAN */
+async function runDhCustom() {
+  showErr("dh-err", "");
+  try {
+    const r = await api("/api/dh/exchange", {
+      method: "POST",
+      body: JSON.stringify({
+        mode: "custom",
+        p: $("dh-p").value,
+        g: $("dh-g").value,
+        a: $("dh-a").value,
+        b: $("dh-b").value,
+      }),
+    });
+    renderDhExchange(r);
+  } catch (e) { showErr("dh-err", e.message); }
+}
+
+async function runDh2048() {
+  showErr("dh-err", "");
+  try {
+    const r = await api("/api/dh/exchange", { method: "POST", body: JSON.stringify({ mode: "rfc3526" }) });
+    renderDhExchange(r);
+  } catch (e) { showErr("dh-err", e.message); }
+}
+
+function renderDhExchange(r) {
+  $("dh-result").innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">Key Exchange Result (${r.p_bits}-bit prime)</h3>
+      <span class="status ${r.match ? "status-ok" : "status-bad"}">${r.match ? "SHARED SECRET MATCH" : "MISMATCH"}</span>
+    </div>
+    <div class="out-box" style="margin-top:0;margin-bottom:12px"><strong>Public parameters:</strong> p = ${esc(r.p_short)} (${r.p_bits} bits), &alpha; = ${esc(r.g)}</div>
+    <div class="grid-2">
+      <div class="actor-box">
+        <h4>Alice (Participant A)</h4>
+        <div class="kv"><span>Private a:</span> ${esc(r.a_short)}</div>
+        <div class="kv"><span>Public A = &alpha;<sup>a</sup> mod p:</span> ${esc(r.A_short)}</div>
+        <div class="kv" style="margin-top:8px"><span>Shared S = B<sup>a</sup> mod p:</span> <strong style="color:var(--ok)">${esc(r.secret_A_short)}</strong></div>
+      </div>
+      <div class="actor-box">
+        <h4>Bob (Participant B)</h4>
+        <div class="kv"><span>Private b:</span> ${esc(r.b_short)}</div>
+        <div class="kv"><span>Public B = &alpha;<sup>b</sup> mod p:</span> ${esc(r.B_short)}</div>
+        <div class="kv" style="margin-top:8px"><span>Shared S = A<sup>b</sup> mod p:</span> <strong style="color:var(--ok)">${esc(r.secret_B_short)}</strong></div>
+      </div>
+    </div>
+    ${r.p_bits > 128 ? `<details class="mt-12"><summary style="cursor:pointer;font-weight:600;color:var(--accent)">Show full ${r.p_bits}-bit decimal values</summary>
+      <div class="out-box" style="font-size:11px"><strong>p:</strong> ${esc(r.p)}\n\n<strong>Shared Secret:</strong> ${esc(r.secret_A)}</div>
+    </details>` : ""}
+  `;
+  $("dh-result").classList.remove("hidden");
+}
+
+async function runDhMitm() {
+  showErr("dh-err", "");
+  try {
+    const r = await api("/api/dh/mitm", {
+      method: "POST",
+      body: JSON.stringify({
+        p: $("dm-p").value,
+        g: $("dm-g").value,
+        a: $("dm-a").value,
+        b: $("dm-b").value,
+        m: $("dm-m").value,
+      }),
+    });
+    $("dh-result").innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">Man-in-the-Middle Attack Simulation</h3>
+        <span class="status ${r.alice_bob_match ? "status-ok" : "status-bad"}">Alice &amp; Bob share same key? ${r.alice_bob_match ? "YES" : "NO"}</span>
+      </div>
+      <div class="grid-3">
+        <div class="actor-box">
+          <h4>Alice</h4>
+          <div class="kv"><span>Private a:</span> ${esc(r.a)}</div>
+          <div class="kv"><span>Sent A:</span> ${esc(r.A)}</div>
+          <div class="kv"><span>Received M:</span> ${esc(r.M)}</div>
+          <div class="kv" style="margin-top:8px"><span>Alice's Key (M<sup>a</sup> mod p):</span> <strong style="color:var(--bad)">${esc(r.alice_key)}</strong></div>
+        </div>
+        <div class="actor-box mallory">
+          <h4>Mallory (Attacker)</h4>
+          <div class="kv"><span>Private m:</span> ${esc(r.m)}</div>
+          <div class="kv"><span>Injected M:</span> ${esc(r.M)}</div>
+          <div class="kv" style="margin-top:8px"><span>Key w/ Alice (A<sup>m</sup>):</span> <strong>${esc(r.mallory_alice)}</strong></div>
+          <div class="kv"><span>Key w/ Bob (B<sup>m</sup>):</span> <strong>${esc(r.mallory_bob)}</strong></div>
+        </div>
+        <div class="actor-box">
+          <h4>Bob</h4>
+          <div class="kv"><span>Private b:</span> ${esc(r.b)}</div>
+          <div class="kv"><span>Sent B:</span> ${esc(r.B)}</div>
+          <div class="kv"><span>Received M:</span> ${esc(r.M)}</div>
+          <div class="kv" style="margin-top:8px"><span>Bob's Key (M<sup>b</sup> mod p):</span> <strong style="color:var(--bad)">${esc(r.bob_key)}</strong></div>
+        </div>
+      </div>
+      <div class="alert alert-warn mt-12">
+        Unauthenticated Diffie-Hellman allows Mallory to establish separate keys with Alice and Bob, decrypting and re-encrypting every message. Real systems prevent this with digital signatures / certificates (e.g. TLS).
+      </div>
+    `;
+    $("dh-result").classList.remove("hidden");
+  } catch (e) { showErr("dh-err", e.message); }
+}
+</script>
+</body>
+</html>
