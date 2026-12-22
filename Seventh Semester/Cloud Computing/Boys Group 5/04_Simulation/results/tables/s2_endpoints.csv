@@ -1,0 +1,7 @@
+method,path,roles,success,error_codes,purpose
+GET,/healthz,none (public probe),200,-,"liveness and readiness: models loaded, current serving aliases"
+GET,/v1/models,"advisor, admin",200,"401, 403",registered versions with test metrics and gate results; registry and serving aliases; alias history
+POST,/v1/earlyalert/predict,"advisor, admin",200,"401, 403, 422","one student -> risk probability, risk band, top 3 factors; 90/10 champion/challenger split by request-id hash; X-Model-Version pins a version (admin only)"
+POST,/v1/earlyalert/predict:batch,"advisor, admin",200,"401, 403, 422",1 to 1000 students in one call; always the champion unless pinned
+POST,/admin/promote,admin,200,"401, 403, 409, 422",point the serving champion alias at another version (demo addition so rollback has a previous version)
+POST,/admin/rollback,admin,200,"401, 403, 409",move the serving champion alias back to the previous version; effective on the next request

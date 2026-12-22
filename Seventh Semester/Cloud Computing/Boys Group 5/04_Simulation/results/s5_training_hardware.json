@@ -1,0 +1,1720 @@
+{
+  "title": "S5 - Training hardware: CPU vs GPU vs TPU, Spot capacity and sizing",
+  "question": "Which compute should we rent to (re)train LibraryVision and EarlyAlert, is Spot capacity worth the interruption risk, and how much GPU memory does the TUF Assist 8B LLM need?",
+  "setup": {
+    "assumptions_file": "config/assumptions.json (read at run time)",
+    "assumptions_sha256_12": "ae1606b9733d",
+    "training": {
+      "libraryvision_images": {
+        "value": 120000,
+        "unit": "labelled images",
+        "status": "assumption"
+      },
+      "libraryvision_epochs": {
+        "value": 12,
+        "unit": "epochs",
+        "status": "assumption"
+      },
+      "throughput_img_per_s": {
+        "value": {
+          "cpu_16vcpu": 45,
+          "t4": 520,
+          "l4": 900,
+          "a100_40gb": 2300,
+          "h100_80gb": 4200,
+          "tpu_v5e_4chips": 3400
+        },
+        "status": "illustrative",
+        "note": "EfficientNet-B0-class fine-tuning, mixed precision; vendor-published / community benchmark magnitudes"
+      },
+      "startup_overhead_min": {
+        "value": {
+          "cpu_16vcpu": 3,
+          "t4": 6,
+          "l4": 6,
+          "a100_40gb": 8,
+          "h100_80gb": 9,
+          "tpu_v5e_4chips": 10
+        },
+        "status": "assumption",
+        "note": "provisioning + image pull + data staging"
+      },
+      "spot_preemptions_per_hour": {
+        "value": 0.15,
+        "unit": "mean interruptions per hour",
+        "status": "assumption"
+      },
+      "checkpoint_interval_min": {
+        "value": 10,
+        "unit": "min",
+        "status": "assumption"
+      },
+      "restart_overhead_min": {
+        "value": 4,
+        "unit": "min per interruption",
+        "status": "assumption"
+      }
+    },
+    "prices": {
+      "gpu_hour": {
+        "cpu_16vcpu": {
+          "value": 0.776,
+          "unit": "USD/h (GCP n2-standard-16 = 4 x n2-standard-4 at $0.194)",
+          "status": "illustrative",
+          "source": "Google Compute pricing page could not be fetched; figure from search snippet"
+        },
+        "t4": {
+          "value": 0.526,
+          "unit": "USD/h (1x T4; AWS g4dn.xlarge and Azure NC4as_T4_v3 both list this)",
+          "status": "verified",
+          "source": "AWS EC2 price-list feed (us-east-1); Azure Retail Prices API (East US)"
+        },
+        "l4": {
+          "value": 0.7068,
+          "unit": "USD/h (GCP g2-standard-4: 1x L4, 4 vCPU, 16 GiB)",
+          "status": "verified",
+          "source": "Google Cloud Compute Engine GPU pricing (us-central1), localized official page"
+        },
+        "a100_40gb": {
+          "value": 3.6734,
+          "unit": "USD/h (GCP a2-highgpu-1g)",
+          "status": "verified",
+          "source": "Google Cloud Compute Engine pricing (us-central1)"
+        },
+        "h100_80gb": {
+          "value": 11.06,
+          "unit": "USD per GPU-hour (GCP a3-highgpu-8g $88.49 / 8)",
+          "status": "verified",
+          "source": "Google Cloud Compute Engine pricing (us-central1)"
+        },
+        "tpu_v5e_4chips": {
+          "value": 4.8,
+          "unit": "USD/h (4 chips x $1.20 per chip-hour)",
+          "status": "verified",
+          "source": "Cloud TPU pricing (us-central1), localized official page"
+        }
+      },
+      "spot_discount": {
+        "value": 0.4,
+        "unit": "fraction off on-demand (GCP Spot column for g2/a2/a3; prices change up to daily)",
+        "status": "illustrative"
+      },
+      "spot_hour": {
+        "cpu_16vcpu": {
+          "value": 0.326,
+          "status": "illustrative",
+          "note": "4 x AWS m7i.xlarge Spot snapshot $0.0815"
+        },
+        "t4": {
+          "value": 0.2388,
+          "status": "verified",
+          "note": "AWS g4dn.xlarge Spot snapshot, us-east-1"
+        },
+        "l4": {
+          "value": 0.423,
+          "status": "illustrative",
+          "note": "GCP g2-standard-4 Spot column (not verified)"
+        },
+        "a100_40gb": {
+          "value": 2.204,
+          "status": "illustrative",
+          "note": "GCP a2-highgpu-1g Spot column (not verified)"
+        },
+        "h100_80gb": {
+          "value": 6.588,
+          "status": "illustrative",
+          "note": "GCP a3-highgpu-8g Spot $52.70 / 8 (not verified)"
+        },
+        "tpu_v5e_4chips": {
+          "value": 0.96,
+          "status": "illustrative",
+          "note": "4 x $0.24 per chip-hour (not on an opened page)"
+        }
+      },
+      "cpu_serving_hour": {
+        "value": 0.097,
+        "unit": "USD/h (n2-standard-2 class = half of n2-standard-4 $0.194)",
+        "status": "illustrative"
+      },
+      "note": "Prices updated 2026-12-10 from official sources gathered in our research step; unverified figures are labelled illustrative."
+    },
+    "formulas": {
+      "compute_hours": "images x epochs / throughput / 3600",
+      "on_demand_hours": "compute_hours + startup_overhead_min / 60",
+      "on_demand_cost": "on_demand_hours x price",
+      "spot_price": "price x (1 - spot_discount)  [alternative: prices.spot_hour per hardware]",
+      "spot_hours": "event-driven Monte Carlo: Poisson interruptions, lost work since last checkpoint, restart overhead per interruption",
+      "spot_cost": "spot_hours x spot_price",
+      "earlyalert_cost_per_run": "(startup_min + fit_s / 60) / 60 x price",
+      "llm_total": "(params x bytes_per_weight + layers x 2 x kv_heads x head_dim x 2 B x streams x tokens) x 1.10"
+    },
+    "task_brief_constants": {
+      "monte_carlo_runs_per_option": 2000,
+      "torch_anchor": {
+        "model": "mobilenet_v3_small (weights=None)",
+        "batch": 32,
+        "image": "224x224",
+        "warmup_steps": 3,
+        "measured_steps": 20,
+        "threads": 4,
+        "time_guard_s": 90.0
+      },
+      "earlyalert_fallback_rows": 6000,
+      "earlyalert_s1_key_path": "results.registry.champion_train_time_s",
+      "earlyalert_term_scale_rows": 192000,
+      "hgb_params": {
+        "max_iter": 200,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "early_stopping": false
+      },
+      "llm": {
+        "params": 8000000000.0,
+        "layers": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "streams": 16,
+        "tokens_per_stream": 2000,
+        "runtime_overhead": 0.1,
+        "kv_bytes_per_value": 2,
+        "status": "task brief (Llama-3-8B-like config)"
+      },
+      "gpu_memory_gb": {
+        "l4": {
+          "label": "L4 24 GB",
+          "capacity_gb": 24.0,
+          "status": "nominal product memory size"
+        },
+        "a100_40gb": {
+          "label": "A100 40 GB",
+          "capacity_gb": 40.0,
+          "status": "nominal product memory size"
+        },
+        "h100_80gb": {
+          "label": "H100 80 GB",
+          "capacity_gb": 80.0,
+          "status": "nominal product memory size"
+        }
+      }
+    },
+    "rng_streams": [
+      "s5_spot_cpu_16vcpu",
+      "s5_spot_t4",
+      "s5_spot_l4",
+      "s5_spot_a100_40gb",
+      "s5_spot_h100_80gb",
+      "s5_spot_tpu_v5e_4chips",
+      "s5_spot_sens_<hw>_<checkpoint>_<rate>",
+      "s5_torch_anchor",
+      "s5_earlyalert_6k",
+      "s5_earlyalert_term"
+    ],
+    "extra_assumptions": [
+      {
+        "name": "spot_price_basis",
+        "status": "task brief",
+        "value": "Spot price = on-demand x (1 - prices.spot_discount) for every option",
+        "note": "prices.spot_hour (per-hardware snapshots, mixed sources) is reported as an alternative on the same simulated hours and does not drive the recommendation."
+      },
+      {
+        "name": "spot_preemption_process",
+        "status": "assumption (S5 model)",
+        "value": "Poisson in wall-clock time while the VM runs (startup, compute and restart phases)",
+        "note": "A preemption inside startup or restart restarts that phase; inside compute it loses the work since the last checkpoint and then pays restart_overhead_min."
+      },
+      {
+        "name": "checkpoint_mechanics",
+        "status": "assumption (S5 model)",
+        "value": "checkpoint every checkpoint_interval_min of compute progress; save time ~0",
+        "note": "A ~20 MB CNN checkpoint saves in seconds."
+      },
+      {
+        "name": "spot_billing_and_capacity",
+        "status": "assumption (S5 model)",
+        "value": "all wall-clock hours billed at the Spot price; capacity available again within restart_overhead_min (no stockouts)"
+      },
+      {
+        "name": "recommendation_rule",
+        "status": "assumption (S5 decision rule)",
+        "value": "lowest mean cost per run among all 12 options; ties -> lower p90 cost -> fewer hours",
+        "note": "No deadline is imposed; time differences are reported alongside."
+      },
+      {
+        "name": "torch_anchor_num_classes",
+        "value": 10,
+        "status": "illustrative",
+        "note": "Number of LibraryVision categories; only changes the final layer."
+      },
+      {
+        "name": "hgb_openmp_threads",
+        "value": 4,
+        "status": "assumption (measurement setting)",
+        "note": "On this M2 all 8 cores (incl. efficiency cores) fit HGB slower than 4 threads."
+      },
+      {
+        "name": "earlyalert_synthetic_data",
+        "status": "assumption (synthetic)",
+        "value": "11 engagement/academic features + latent engagement factor; used only to time the fit"
+      },
+      {
+        "name": "earlyalert_cloud_fit_time",
+        "status": "assumption",
+        "value": "a cloud CPU VM fits the model about as fast as the laptop",
+        "note": "GPU rows also show the best case fit = 0 s, which needs no speed-up assumption."
+      },
+      {
+        "name": "n2_standard_2_startup_min",
+        "value": 3,
+        "status": "assumption",
+        "note": "Startup of the small CPU VM taken equal to cpu_16vcpu startup."
+      },
+      {
+        "name": "llm_kv_cache_precision",
+        "value": "FP16 (2 bytes) for all weight precisions",
+        "status": "assumption",
+        "note": "Serving engines keep the KV cache in 16-bit unless FP8 KV is enabled; FP8 shown as a variant."
+      },
+      {
+        "name": "llm_query_heads",
+        "value": 32,
+        "status": "assumption (Llama-3-8B-like)",
+        "note": "Only used for the 'without GQA' comparison."
+      },
+      {
+        "name": "llm_vocab_hidden_for_awq_refinement",
+        "value": {
+          "vocab": 128256,
+          "hidden": 4096,
+          "awq_group": 128
+        },
+        "status": "assumption (Llama-3-8B-like)",
+        "note": "Only used for the realistic 4-bit footprint note (embedding + LM head kept FP16)."
+      },
+      {
+        "name": "fit_label_thresholds",
+        "value": "fits if <= 100 % of nominal memory; 'tight' if > 90 %",
+        "status": "assumption (labelling only)"
+      }
+    ]
+  },
+  "results": {
+    "libraryvision": {
+      "job": {
+        "images": 120000,
+        "epochs": 12,
+        "image_passes": 1440000
+      },
+      "spot_model": {
+        "preemptions_per_hour": 0.15,
+        "checkpoint_interval_min": 10.0,
+        "restart_overhead_min": 4.0,
+        "spot_discount": 0.4,
+        "runs_per_option": 2000
+      },
+      "spot_price_basis": {
+        "primary": "uniform: on-demand x (1 - prices.spot_discount) (task brief)",
+        "alternative": "per-hardware prices.spot_hour snapshots (reported only)"
+      },
+      "options": {
+        "cpu_16vcpu": {
+          "label": "CPU 16 vCPU",
+          "throughput_img_s": 45,
+          "compute_h": 8.88888888888889,
+          "startup_min": 3,
+          "price_status": "illustrative",
+          "price_unit": "USD/h (GCP n2-standard-16 = 4 x n2-standard-4 at $0.194)",
+          "price_source": "Google Compute pricing page could not be fetched; figure from search snippet",
+          "on_demand": {
+            "price_usd_per_h": 0.776,
+            "hours": 8.93888888888889,
+            "cost_usd": 6.936577777777779
+          },
+          "spot": {
+            "price_usd_per_h": 0.4656,
+            "price_status": "illustrative (derived: on-demand illustrative x (1 - spot_discount illustrative))",
+            "mean_hours": 9.143179256634717,
+            "p50_hours": 9.11284125699047,
+            "p90_hours": 9.392038283842382,
+            "p99_hours": 9.672026048689208,
+            "max_hours": 9.90168768574243,
+            "mean_cost_usd": 4.2570642618891235,
+            "p50_cost_usd": 4.242938889254763,
+            "p90_cost_usd": 4.372933024957012,
+            "p99_cost_usd": 4.5032953282696955,
+            "max_cost_usd": 4.610225786481676,
+            "mean_interruptions": 1.385,
+            "p_any_interruption": 0.7525,
+            "mean_extra_min": 12.257422064749601,
+            "mean_lost_compute_min": 6.769042702421759,
+            "mean_restart_and_lost_phase_min": 5.4883793623278825,
+            "check_interruptions_vs_rate_x_hours": 1.3714768884952075,
+            "snapshot_price": {
+              "price_usd_per_h": 0.326,
+              "status": "illustrative",
+              "note": "4 x AWS m7i.xlarge Spot snapshot $0.0815",
+              "implied_discount": 0.5798969072164948,
+              "mean_cost_usd": 2.9806764376629182,
+              "p90_cost_usd": 3.0618044805326163,
+              "max_cost_usd": 3.2279501855520327
+            }
+          },
+          "images_per_usd_on_demand": 207595.16380155436,
+          "images_per_usd_spot_mean": 338261.27852741943
+        },
+        "t4": {
+          "label": "T4",
+          "throughput_img_s": 520,
+          "compute_h": 0.7692307692307692,
+          "startup_min": 6,
+          "price_status": "verified",
+          "price_unit": "USD/h (1x T4; AWS g4dn.xlarge and Azure NC4as_T4_v3 both list this)",
+          "price_source": "AWS EC2 price-list feed (us-east-1); Azure Retail Prices API (East US)",
+          "on_demand": {
+            "price_usd_per_h": 0.526,
+            "hours": 0.8692307692307691,
+            "cost_usd": 0.4572153846153846
+          },
+          "spot": {
+            "price_usd_per_h": 0.3156,
+            "price_status": "illustrative (derived: on-demand verified x (1 - spot_discount illustrative))",
+            "mean_hours": 0.8878478959302666,
+            "p50_hours": 0.8692307692307691,
+            "p90_hours": 0.9586005134232106,
+            "p99_hours": 1.0957779644954522,
+            "max_hours": 1.2677020406659492,
+            "mean_cost_usd": 0.28020479595559206,
+            "p50_cost_usd": 0.2743292307692307,
+            "p90_cost_usd": 0.30253432203636527,
+            "p99_cost_usd": 0.3458275255947647,
+            "max_cost_usd": 0.40008676403417354,
+            "mean_interruptions": 0.141,
+            "p_any_interruption": 0.1295,
+            "mean_extra_min": 1.1170276019698326,
+            "mean_lost_compute_min": 0.5724020565018698,
+            "mean_restart_and_lost_phase_min": 0.5446255454679626,
+            "check_interruptions_vs_rate_x_hours": 0.13317718438954,
+            "snapshot_price": {
+              "price_usd_per_h": 0.2388,
+              "status": "verified",
+              "note": "AWS g4dn.xlarge Spot snapshot, us-east-1",
+              "implied_discount": 0.5460076045627376,
+              "mean_cost_usd": 0.21201807754814755,
+              "p90_cost_usd": 0.2289138026054627,
+              "max_cost_usd": 0.3027272473110287
+            }
+          },
+          "images_per_usd_on_demand": 3149500.3196608233,
+          "images_per_usd_spot_mean": 5139098.333735218
+        },
+        "l4": {
+          "label": "L4",
+          "throughput_img_s": 900,
+          "compute_h": 0.4444444444444444,
+          "startup_min": 6,
+          "price_status": "verified",
+          "price_unit": "USD/h (GCP g2-standard-4: 1x L4, 4 vCPU, 16 GiB)",
+          "price_source": "Google Cloud Compute Engine GPU pricing (us-central1), localized official page",
+          "on_demand": {
+            "price_usd_per_h": 0.7068,
+            "hours": 0.5444444444444444,
+            "cost_usd": 0.3848133333333333
+          },
+          "spot": {
+            "price_usd_per_h": 0.42407999999999996,
+            "price_status": "illustrative (derived: on-demand verified x (1 - spot_discount illustrative))",
+            "mean_hours": 0.5544776714422496,
+            "p50_hours": 0.5444444444444444,
+            "p90_hours": 0.5444444444444444,
+            "p99_hours": 0.7437086261342881,
+            "max_hours": 0.8831127014162141,
+            "mean_cost_usd": 0.23514289090522913,
+            "p50_cost_usd": 0.23088799999999995,
+            "p90_cost_usd": 0.23088799999999995,
+            "p99_cost_usd": 0.3153919541710289,
+            "max_cost_usd": 0.37451043441658805,
+            "mean_interruptions": 0.0835,
+            "p_any_interruption": 0.0775,
+            "mean_extra_min": 0.6019936198683137,
+            "mean_lost_compute_min": 0.29150854139390975,
+            "mean_restart_and_lost_phase_min": 0.31048507847440376,
+            "check_interruptions_vs_rate_x_hours": 0.08317165071633743,
+            "snapshot_price": {
+              "price_usd_per_h": 0.423,
+              "status": "illustrative",
+              "note": "GCP g2-standard-4 Spot column (not verified)",
+              "implied_discount": 0.4015280135823429,
+              "mean_cost_usd": 0.23454405502007164,
+              "p90_cost_usd": 0.23029999999999998,
+              "max_cost_usd": 0.37355667269905857
+            }
+          },
+          "images_per_usd_on_demand": 3742074.079207235,
+          "images_per_usd_spot_mean": 6123935.937235588
+        },
+        "a100_40gb": {
+          "label": "A100 40GB",
+          "throughput_img_s": 2300,
+          "compute_h": 0.17391304347826086,
+          "startup_min": 8,
+          "price_status": "verified",
+          "price_unit": "USD/h (GCP a2-highgpu-1g)",
+          "price_source": "Google Cloud Compute Engine pricing (us-central1)",
+          "on_demand": {
+            "price_usd_per_h": 3.6734,
+            "hours": 0.30724637681159417,
+            "cost_usd": 1.12863884057971
+          },
+          "spot": {
+            "price_usd_per_h": 2.20404,
+            "price_status": "illustrative (derived: on-demand verified x (1 - spot_discount illustrative))",
+            "mean_hours": 0.313232126852214,
+            "p50_hours": 0.30724637681159417,
+            "p90_hours": 0.30724637681159417,
+            "p99_hours": 0.4861829583063836,
+            "max_hours": 0.8062241494274757,
+            "mean_cost_usd": 0.690376136867354,
+            "p50_cost_usd": 0.677183304347826,
+            "p90_cost_usd": 0.677183304347826,
+            "p99_cost_usd": 1.0715666874256016,
+            "max_cost_usd": 1.7769502743041334,
+            "mean_interruptions": 0.0515,
+            "p_any_interruption": 0.0485,
+            "mean_extra_min": 0.3591450024371939,
+            "mean_lost_compute_min": 0.15763633843703787,
+            "mean_restart_and_lost_phase_min": 0.201508664000156,
+            "check_interruptions_vs_rate_x_hours": 0.0469848190278321,
+            "snapshot_price": {
+              "price_usd_per_h": 2.204,
+              "status": "illustrative",
+              "note": "GCP a2-highgpu-1g Spot column (not verified)",
+              "implied_discount": 0.4000108890945717,
+              "mean_cost_usd": 0.6903636075822797,
+              "p90_cost_usd": 0.6771710144927536,
+              "max_cost_usd": 1.7769180253381565
+            }
+          },
+          "images_per_usd_on_demand": 1275873.1564300617,
+          "images_per_usd_spot_mean": 2085819.4875247777
+        },
+        "h100_80gb": {
+          "label": "H100 80GB",
+          "throughput_img_s": 4200,
+          "compute_h": 0.09523809523809523,
+          "startup_min": 9,
+          "price_status": "verified",
+          "price_unit": "USD per GPU-hour (GCP a3-highgpu-8g $88.49 / 8)",
+          "price_source": "Google Cloud Compute Engine pricing (us-central1)",
+          "on_demand": {
+            "price_usd_per_h": 11.06,
+            "hours": 0.24523809523809523,
+            "cost_usd": 2.7123333333333335
+          },
+          "spot": {
+            "price_usd_per_h": 6.636,
+            "price_status": "illustrative (derived: on-demand verified x (1 - spot_discount illustrative))",
+            "mean_hours": 0.2481673372711515,
+            "p50_hours": 0.24523809523809523,
+            "p90_hours": 0.24523809523809523,
+            "p99_hours": 0.35735430986177685,
+            "max_hours": 0.40196536984072334,
+            "mean_cost_usd": 1.6468384501313618,
+            "p50_cost_usd": 1.6274,
+            "p90_cost_usd": 1.6274,
+            "p99_cost_usd": 2.371403200242751,
+            "max_cost_usd": 2.66744219426304,
+            "mean_interruptions": 0.036,
+            "p_any_interruption": 0.0345,
+            "mean_extra_min": 0.1757545219833748,
+            "mean_lost_compute_min": 0.027057547513911994,
+            "mean_restart_and_lost_phase_min": 0.1486969744694628,
+            "check_interruptions_vs_rate_x_hours": 0.03722510059067272,
+            "snapshot_price": {
+              "price_usd_per_h": 6.588,
+              "status": "illustrative",
+              "note": "GCP a3-highgpu-8g Spot $52.70 / 8 (not verified)",
+              "implied_discount": 0.4043399638336347,
+              "mean_cost_usd": 1.6349264179423466,
+              "p90_cost_usd": 1.6156285714285714,
+              "max_cost_usd": 2.6481478565106853
+            }
+          },
+          "images_per_usd_on_demand": 530908.1971242472,
+          "images_per_usd_spot_mean": 874402.7077368378
+        },
+        "tpu_v5e_4chips": {
+          "label": "TPU v5e x4",
+          "throughput_img_s": 3400,
+          "compute_h": 0.11764705882352941,
+          "startup_min": 10,
+          "price_status": "verified",
+          "price_unit": "USD/h (4 chips x $1.20 per chip-hour)",
+          "price_source": "Cloud TPU pricing (us-central1), localized official page",
+          "on_demand": {
+            "price_usd_per_h": 4.8,
+            "hours": 0.28431372549019607,
+            "cost_usd": 1.364705882352941
+          },
+          "spot": {
+            "price_usd_per_h": 2.88,
+            "price_status": "illustrative (derived: on-demand verified x (1 - spot_discount illustrative))",
+            "mean_hours": 0.28907229731356526,
+            "p50_hours": 0.28431372549019607,
+            "p90_hours": 0.28431372549019607,
+            "p99_hours": 0.42299010929327185,
+            "max_hours": 0.5680719459415982,
+            "mean_cost_usd": 0.8325282162630679,
+            "p50_cost_usd": 0.8188235294117646,
+            "p90_cost_usd": 0.8188235294117646,
+            "p99_cost_usd": 1.2182115147646229,
+            "max_cost_usd": 1.6360472043118026,
+            "mean_interruptions": 0.0475,
+            "p_any_interruption": 0.0455,
+            "mean_extra_min": 0.285514309402157,
+            "mean_lost_compute_min": 0.050359691025081234,
+            "mean_restart_and_lost_phase_min": 0.23515461837707569,
+            "check_interruptions_vs_rate_x_hours": 0.043360844597034785,
+            "snapshot_price": {
+              "price_usd_per_h": 0.96,
+              "status": "illustrative",
+              "note": "4 x $0.24 per chip-hour (not on an opened page)",
+              "implied_discount": 0.8,
+              "mean_cost_usd": 0.27750940542102276,
+              "p90_cost_usd": 0.2729411764705882,
+              "max_cost_usd": 0.5453490681039342
+            }
+          },
+          "images_per_usd_on_demand": 1055172.4137931035,
+          "images_per_usd_spot_mean": 1729671.1052793663
+        }
+      },
+      "pareto_set": [
+        "H100 80GB on-demand",
+        "H100 80GB Spot",
+        "TPU v5e x4 on-demand",
+        "TPU v5e x4 Spot",
+        "A100 40GB Spot",
+        "L4 on-demand",
+        "L4 Spot"
+      ],
+      "recommended": {
+        "hardware": "l4",
+        "pricing": "spot",
+        "label": "L4 Spot",
+        "rule": "lowest mean cost per run (all 12 options)",
+        "mean_cost_usd": 0.23514289090522913,
+        "p90_cost_usd": 0.23088799999999995,
+        "mean_hours": 0.5544776714422496,
+        "p90_hours": 0.5444444444444444,
+        "is_pareto_mean": true,
+        "is_pareto_p90": true,
+        "saving_vs_same_hw_on_demand_pct": 38.89429743289495,
+        "fastest_option": {
+          "label": "H100 80GB on-demand",
+          "mean_hours": 0.24523809523809523,
+          "mean_cost_usd": 2.7123333333333335
+        },
+        "fastest_cost_multiple": 11.53483025955694,
+        "minutes_slower_than_fastest": 18.55437457224926
+      },
+      "alternative_spot_price_basis": {
+        "basis": "prices.spot_hour per-hardware Spot snapshots (mixed sources and statuses; see setup.prices)",
+        "providers_in_snapshot_notes": [
+          "AWS",
+          "GCP"
+        ],
+        "cheapest": "T4 Spot",
+        "cheapest_hardware": "t4",
+        "cheapest_mean_cost_usd": 0.21201807754814755,
+        "cheapest_mean_hours": 0.8878478959302666,
+        "cheapest_snapshot_note": "AWS g4dn.xlarge Spot snapshot, us-east-1",
+        "cheapest_snapshot_status": "verified",
+        "recommended_mean_cost_usd_on_this_basis": 0.23454405502007164,
+        "ranking": [
+          {
+            "option": "T4 Spot",
+            "mean_cost_usd": 0.21201807754814755,
+            "mean_hours": 0.8878478959302666
+          },
+          {
+            "option": "L4 Spot",
+            "mean_cost_usd": 0.23454405502007164,
+            "mean_hours": 0.5544776714422496
+          },
+          {
+            "option": "TPU v5e x4 Spot",
+            "mean_cost_usd": 0.27750940542102276,
+            "mean_hours": 0.28907229731356526
+          },
+          {
+            "option": "L4 on-demand",
+            "mean_cost_usd": 0.3848133333333333,
+            "mean_hours": 0.5444444444444444
+          },
+          {
+            "option": "T4 on-demand",
+            "mean_cost_usd": 0.4572153846153846,
+            "mean_hours": 0.8692307692307691
+          },
+          {
+            "option": "A100 40GB Spot",
+            "mean_cost_usd": 0.6903636075822797,
+            "mean_hours": 0.313232126852214
+          },
+          {
+            "option": "A100 40GB on-demand",
+            "mean_cost_usd": 1.12863884057971,
+            "mean_hours": 0.30724637681159417
+          },
+          {
+            "option": "TPU v5e x4 on-demand",
+            "mean_cost_usd": 1.364705882352941,
+            "mean_hours": 0.28431372549019607
+          },
+          {
+            "option": "H100 80GB Spot",
+            "mean_cost_usd": 1.6349264179423466,
+            "mean_hours": 0.2481673372711515
+          },
+          {
+            "option": "H100 80GB on-demand",
+            "mean_cost_usd": 2.7123333333333335,
+            "mean_hours": 0.24523809523809523
+          },
+          {
+            "option": "CPU 16 vCPU Spot",
+            "mean_cost_usd": 2.9806764376629182,
+            "mean_hours": 9.143179256634717
+          },
+          {
+            "option": "CPU 16 vCPU on-demand",
+            "mean_cost_usd": 6.936577777777779,
+            "mean_hours": 8.93888888888889
+          }
+        ],
+        "pareto_set": [
+          "H100 80GB on-demand",
+          "H100 80GB Spot",
+          "TPU v5e x4 on-demand",
+          "TPU v5e x4 Spot",
+          "L4 Spot",
+          "T4 Spot"
+        ],
+        "recommended_is_pareto_on_this_basis": true,
+        "same_winner_as_primary": false
+      },
+      "sensitivity": {
+        "hardware": "l4",
+        "rates_per_h": [
+          0.05,
+          0.15,
+          0.3,
+          0.5,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "on_demand_cost_usd": 0.3848133333333333,
+        "runs_per_point": 2000,
+        "price_basis": "on-demand x (1 - spot_discount)",
+        "series": {
+          "checkpoint_10min": {
+            "mean_cost_usd": [
+              0.23198837451149643,
+              0.23550365890102343,
+              0.23978285228122354,
+              0.24602485514002245,
+              0.2614229621716761,
+              0.30022834444865787,
+              0.3405746093178716,
+              0.39330910609173,
+              0.4506898775170038,
+              0.5245273191408663
+            ],
+            "p90_cost_usd": [
+              0.23088799999999995,
+              0.23088799999999995,
+              0.2732896051942184,
+              0.2957978841468408,
+              0.32718446494195913,
+              0.41096484289496654,
+              0.47615277946801354,
+              0.5796807197575159,
+              0.688697992840883,
+              0.8234380786081735
+            ],
+            "skipped_rates": [],
+            "break_even_rate_per_h": 3.8388953478625356,
+            "break_even_note": null
+          },
+          "no_checkpoint": {
+            "mean_cost_usd": [
+              0.2349974081598867,
+              0.23934112803802918,
+              0.24917152518896837,
+              0.26204112113803124,
+              0.3050448011958263,
+              0.39622693784358193,
+              0.5439809198050773,
+              0.7545768533344555,
+              0.9987740498963192,
+              1.4346189481306024
+            ],
+            "p90_cost_usd": [
+              0.23088799999999995,
+              0.23088799999999995,
+              0.30390641218479136,
+              0.3711664701808294,
+              0.45855473505081035,
+              0.6824918236446459,
+              1.012820503032566,
+              1.4715597011198729,
+              2.0710246606645373,
+              3.102780336886246
+            ],
+            "skipped_rates": [],
+            "break_even_rate_per_h": 1.8748263099565174,
+            "break_even_note": null
+          }
+        }
+      }
+    },
+    "laptop_anchor": {
+      "model": "torchvision mobilenet_v3_small (weights=None, random init)",
+      "params": 1528106,
+      "num_classes": 10,
+      "batch": 32,
+      "input": "random 3x224x224 float32",
+      "threads": 4,
+      "warmup_steps": 3,
+      "steps_measured": 20,
+      "steps_planned": 20,
+      "stopped_early_by_time_guard": false,
+      "throughput_img_s": 14.179429569664112,
+      "median_step_s": 2.236506666507921,
+      "p10_step_s": 2.222760137799196,
+      "p90_step_s": 2.3123166128076265,
+      "step_times_s": [
+        2.2188,
+        2.2209,
+        2.2269,
+        2.2397,
+        2.223,
+        2.2331,
+        2.2635,
+        2.2373,
+        2.2245,
+        2.3558,
+        2.2277,
+        2.2291,
+        2.3064,
+        2.2804,
+        2.2526,
+        2.2357,
+        2.3122,
+        2.233,
+        2.3136,
+        2.3017
+      ],
+      "warmup_step_times_s": [
+        2.2635,
+        2.2528,
+        2.2296
+      ],
+      "load_avg_1_5_15_before": [
+        3.54,
+        5.0,
+        4.61
+      ],
+      "load_avg_1_5_15_after": [
+        3.37,
+        4.74,
+        4.54
+      ],
+      "torch_version": "2.14.0",
+      "torchvision_version": "0.29.0",
+      "implied_laptop_hours_for_libraryvision_job": 28.209879532514606,
+      "label": "measured on a MacBook Air M2 laptop (local)",
+      "interpretation": "Sanity anchor only. It uses a lighter network than the EfficientNet-B0-class throughputs in assumptions.json, a different CPU and a different software stack (PyTorch on Apple ARM), so it does not validate the assumed cloud CPU number."
+    },
+    "earlyalert_training": {
+      "fit_time_used_s": 0.1924296250072075,
+      "fit_time_source": "own HistGradientBoosting fit, 6,000 synthetic rows, 4 threads (median of 5)",
+      "fit_time_label": "measured on a MacBook Air M2 laptop (local)",
+      "finding_subject": "a HistGradientBoosting fit on 6,000 synthetic rows takes",
+      "s1_status": "S1 promoted no champion (no version passed all gates); used our own measurement",
+      "s1_match": null,
+      "s1_context": {
+        "s1_generated": "2026-12-10 16:55:14",
+        "champion": null,
+        "versions": {
+          "v1": {
+            "stage": "challenger",
+            "train_time_s": 0.0227
+          },
+          "v2": {
+            "stage": "not promoted",
+            "train_time_s": 0.7094
+          },
+          "v3": {
+            "stage": "not promoted",
+            "train_time_s": 0.288
+          }
+        },
+        "min_train_time_s": 0.0227,
+        "max_train_time_s": 0.7094,
+        "label": "from S1, measured on a MacBook Air M2 laptop (local); context only"
+      },
+      "own_measurement_6k_rows": {
+        "rows": 6000,
+        "features": 11,
+        "positive_rate": 0.17966666666666667,
+        "fit_times_s": [
+          0.2061,
+          0.1924,
+          0.1908,
+          0.1911,
+          0.2256
+        ],
+        "median_fit_s": 0.1924296250072075,
+        "threads": 4,
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "early_stopping": false
+        },
+        "label": "measured on a MacBook Air M2 laptop (local)"
+      },
+      "own_measurement_term_scale": {
+        "rows": 192000,
+        "features": 11,
+        "positive_rate": 0.18202604166666667,
+        "fit_times_s": [
+          0.8576,
+          0.8215,
+          0.8726
+        ],
+        "median_fit_s": 0.8575560000026599,
+        "threads": 4,
+        "params": {
+          "max_iter": 200,
+          "learning_rate": 0.05,
+          "max_leaf_nodes": 31,
+          "early_stopping": false
+        },
+        "label": "measured on a MacBook Air M2 laptop (local)"
+      },
+      "options": [
+        {
+          "option": "cpu_n2_standard_2",
+          "label": "CPU job, 2 vCPU (n2-standard-2 class)",
+          "kind": "cpu",
+          "price_usd_per_h": 0.097,
+          "price_status": "illustrative",
+          "startup_min": 3,
+          "fit_s": 0.1924296250072075,
+          "billed_min": 3.0032071604167867,
+          "cost_per_run_usd": 0.004855184909340472,
+          "provisioning_share": 0.9989320881825743,
+          "cost_per_run_usd_term_scale": 0.004873106370000072,
+          "billed_min_term_scale": 3.0142926000000445
+        },
+        {
+          "option": "cpu_16vcpu",
+          "label": "CPU job, 16 vCPU (n2-standard-16 class)",
+          "kind": "cpu",
+          "price_usd_per_h": 0.776,
+          "price_status": "illustrative",
+          "startup_min": 3,
+          "fit_s": 0.1924296250072075,
+          "billed_min": 3.0032071604167867,
+          "cost_per_run_usd": 0.03884147927472378,
+          "provisioning_share": 0.9989320881825743,
+          "cost_per_run_usd_term_scale": 0.038984850960000574,
+          "billed_min_term_scale": 3.0142926000000445
+        },
+        {
+          "option": "t4",
+          "label": "GPU instance, 1x T4 + 4 vCPU",
+          "kind": "gpu",
+          "price_usd_per_h": 0.526,
+          "price_status": "verified",
+          "startup_min": 6,
+          "fit_s": 0.1924296250072075,
+          "billed_min": 6.003207160416787,
+          "cost_per_run_usd": 0.052628116106320504,
+          "provisioning_share": 0.9994657588300577,
+          "cost_per_run_usd_term_scale": 0.052725298460000396,
+          "billed_min_term_scale": 6.0142926000000445,
+          "cost_per_run_usd_gpu_fit0": 0.05260000000000001,
+          "note": "scikit-learn HGB runs on CPU only, so the GPU would sit idle"
+        },
+        {
+          "option": "l4",
+          "label": "GPU instance, 1x L4 (g2-standard-4)",
+          "kind": "gpu",
+          "price_usd_per_h": 0.7068,
+          "price_status": "verified",
+          "startup_min": 6,
+          "fit_s": 0.1924296250072075,
+          "billed_min": 6.003207160416787,
+          "cost_per_run_usd": 0.07071778034970976,
+          "provisioning_share": 0.9994657588300577,
+          "cost_per_run_usd_term_scale": 0.07084836682800053,
+          "billed_min_term_scale": 6.0142926000000445,
+          "cost_per_run_usd_gpu_fit0": 0.07068,
+          "note": "scikit-learn HGB runs on CPU only, so the GPU would sit idle"
+        }
+      ],
+      "cheapest_option": "CPU job, 2 vCPU (n2-standard-2 class)",
+      "price_statuses": {
+        "CPU job, 2 vCPU (n2-standard-2 class)": "illustrative",
+        "CPU job, 16 vCPU (n2-standard-16 class)": "illustrative",
+        "GPU instance, 1x T4 + 4 vCPU": "verified",
+        "GPU instance, 1x L4 (g2-standard-4)": "verified"
+      },
+      "cpu16_vs_cheapest_gpu_best_case": {
+        "cpu16_cost_usd": 0.03884147927472378,
+        "gpu_label": "GPU instance, 1x T4 + 4 vCPU",
+        "gpu_short": "T4",
+        "gpu_cost_fit0_usd": 0.05260000000000001,
+        "cpu16_saving_pct": 26.156883508129713,
+        "cpu16_provisioning_share": 0.9989320881825743
+      }
+    },
+    "llm_memory_sizing": {
+      "units": "GB = 10^9 bytes; GPU capacities are nominal product sizes",
+      "model": {
+        "params": 8000000000.0,
+        "layers": 32,
+        "kv_heads": 8,
+        "head_dim": 128
+      },
+      "workload": {
+        "concurrent_streams": 16,
+        "tokens_per_stream": 2000,
+        "tokens_in_cache": 32000
+      },
+      "runtime_overhead_applies_to": "weights + KV cache",
+      "kv_cache_bytes_per_token": 131072,
+      "kv_cache_gb_per_stream": 0.262144,
+      "kv_cache_gb_total": 4.194304,
+      "steps": [
+        {
+          "step": 1,
+          "what": "Weight memory = parameters x bytes per weight",
+          "formula": "8.0e9 x {2, 1, 0.5} B",
+          "values_gb": {
+            "FP16": 16.0,
+            "INT8": 8.0,
+            "INT4": 4.0
+          }
+        },
+        {
+          "step": 2,
+          "what": "KV-cache bytes per token = layers x 2 (K and V) x KV heads x head_dim x bytes",
+          "formula": "32 x 2 x 8 x 128 x 2 B",
+          "value_bytes": 131072,
+          "value_kib": 128.0
+        },
+        {
+          "step": 3,
+          "what": "KV cache per stream = bytes per token x tokens per stream",
+          "formula": "131,072 B x 2,000",
+          "value_gb": 0.262144
+        },
+        {
+          "step": 4,
+          "what": "KV cache for all streams",
+          "formula": "0.262 GB x 16",
+          "value_gb": 4.194304,
+          "tokens_in_cache": 32000
+        },
+        {
+          "step": 5,
+          "what": "Subtotal = weights + KV cache",
+          "values_gb": {
+            "FP16": 20.194304,
+            "INT8": 12.194304,
+            "INT4": 8.194304
+          }
+        },
+        {
+          "step": 6,
+          "what": "Runtime overhead = 10% of the subtotal (CUDA context, activations, fragmentation)",
+          "values_gb": {
+            "FP16": 2.0194304,
+            "INT8": 1.2194304,
+            "INT4": 0.8194304
+          }
+        },
+        {
+          "step": 7,
+          "what": "Total = subtotal x 1.10",
+          "values_gb": {
+            "FP16": 22.2137344,
+            "INT8": 13.4137344,
+            "INT4": 9.0137344
+          }
+        },
+        {
+          "step": 8,
+          "what": "Fit check against nominal GPU memory (utilisation %)",
+          "values_pct": {
+            "FP16": {
+              "l4": 92.55722666666666,
+              "a100_40gb": 55.534335999999996,
+              "h100_80gb": 27.767167999999998
+            },
+            "INT8": {
+              "l4": 55.89056,
+              "a100_40gb": 33.534335999999996,
+              "h100_80gb": 16.767167999999998
+            },
+            "INT4": {
+              "l4": 37.557226666666665,
+              "a100_40gb": 22.534336,
+              "h100_80gb": 11.267168
+            }
+          }
+        },
+        {
+          "step": 9,
+          "what": "Max concurrent 2,000-token streams = (capacity / 1.10 - weights) / KV per stream",
+          "values": {
+            "FP16": {
+              "l4": 22,
+              "a100_40gb": 77,
+              "h100_80gb": 216
+            },
+            "INT8": {
+              "l4": 52,
+              "a100_40gb": 108,
+              "h100_80gb": 246
+            },
+            "INT4": {
+              "l4": 67,
+              "a100_40gb": 123,
+              "h100_80gb": 262
+            }
+          }
+        }
+      ],
+      "per_precision": {
+        "FP16": {
+          "bytes_per_weight": 2.0,
+          "weights_gb": 16.0,
+          "kv_cache_gb": 4.194304,
+          "subtotal_gb": 20.194304,
+          "overhead_gb": 2.0194304,
+          "total_gb": 22.2137344,
+          "total_gib": 20.688152313232422,
+          "fit": {
+            "l4": {
+              "gpu": "L4 24 GB",
+              "capacity_gb": 24.0,
+              "fits": true,
+              "status": "fits (tight)",
+              "utilisation_pct": 92.55722666666666,
+              "headroom_gb": 1.7862656000000001,
+              "max_streams_at_2000_tokens": 22
+            },
+            "a100_40gb": {
+              "gpu": "A100 40 GB",
+              "capacity_gb": 40.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 55.534335999999996,
+              "headroom_gb": 17.7862656,
+              "max_streams_at_2000_tokens": 77
+            },
+            "h100_80gb": {
+              "gpu": "H100 80 GB",
+              "capacity_gb": 80.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 27.767167999999998,
+              "headroom_gb": 57.7862656,
+              "max_streams_at_2000_tokens": 216
+            }
+          }
+        },
+        "INT8": {
+          "bytes_per_weight": 1.0,
+          "weights_gb": 8.0,
+          "kv_cache_gb": 4.194304,
+          "subtotal_gb": 12.194304,
+          "overhead_gb": 1.2194304,
+          "total_gb": 13.4137344,
+          "total_gib": 12.492513656616211,
+          "fit": {
+            "l4": {
+              "gpu": "L4 24 GB",
+              "capacity_gb": 24.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 55.89056,
+              "headroom_gb": 10.5862656,
+              "max_streams_at_2000_tokens": 52
+            },
+            "a100_40gb": {
+              "gpu": "A100 40 GB",
+              "capacity_gb": 40.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 33.534335999999996,
+              "headroom_gb": 26.5862656,
+              "max_streams_at_2000_tokens": 108
+            },
+            "h100_80gb": {
+              "gpu": "H100 80 GB",
+              "capacity_gb": 80.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 16.767167999999998,
+              "headroom_gb": 66.5862656,
+              "max_streams_at_2000_tokens": 246
+            }
+          }
+        },
+        "INT4": {
+          "bytes_per_weight": 0.5,
+          "weights_gb": 4.0,
+          "kv_cache_gb": 4.194304,
+          "subtotal_gb": 8.194304,
+          "overhead_gb": 0.8194304,
+          "total_gb": 9.0137344,
+          "total_gib": 8.394694328308105,
+          "fit": {
+            "l4": {
+              "gpu": "L4 24 GB",
+              "capacity_gb": 24.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 37.557226666666665,
+              "headroom_gb": 14.9862656,
+              "max_streams_at_2000_tokens": 67
+            },
+            "a100_40gb": {
+              "gpu": "A100 40 GB",
+              "capacity_gb": 40.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 22.534336,
+              "headroom_gb": 30.9862656,
+              "max_streams_at_2000_tokens": 123
+            },
+            "h100_80gb": {
+              "gpu": "H100 80 GB",
+              "capacity_gb": 80.0,
+              "fits": true,
+              "status": "fits",
+              "utilisation_pct": 11.267168,
+              "headroom_gb": 70.9862656,
+              "max_streams_at_2000_tokens": 262
+            }
+          }
+        }
+      },
+      "design_check": {
+        "precision": "INT4",
+        "gpu": "L4 24 GB",
+        "capacity_gb": 24.0,
+        "fits": true,
+        "status": "fits",
+        "utilisation_pct": 37.557226666666665,
+        "headroom_gb": 14.9862656,
+        "max_streams_at_2000_tokens": 67,
+        "source": "frozen architecture decision (SPEC section 3), checked here"
+      },
+      "without_gqa": {
+        "kv_bytes_per_token_mha_32_heads": 524288,
+        "kv_cache_gb_total": 16.777216,
+        "gqa_saving_factor": 4.0
+      },
+      "fp8_kv_variant": {
+        "kv_cache_gb_total": 2.097152,
+        "int4_total_gb": 6.706867200000001
+      },
+      "realistic_awq_int4_note": {
+        "assumption": "embedding + LM head (vocab 128,256 x hidden 4,096, untied) kept in FP16; other weights 4-bit with an FP16 scale and 4-bit zero per group of 128",
+        "weights_gb": 5.711738768,
+        "total_gb": 10.896647044800002,
+        "design_gpu_utilisation_pct": 45.40269602000001,
+        "label": "modelled approximation, not a measured checkpoint size"
+      }
+    },
+    "machine": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.11.9",
+      "processor": "arm",
+      "cpu": "Apple M2",
+      "cores": 8,
+      "ram_gb": 24,
+      "label": "MacBook Air (Apple M2) laptop \u2014 local measurement, not a cloud machine"
+    },
+    "runtime": {
+      "monte_carlo_s": 0.12,
+      "earlyalert_s": 5.02,
+      "torch_anchor_s": 53.24,
+      "total_before_save_s": 59.15
+    }
+  },
+  "chart_data": {
+    "s5_time_vs_cost": {
+      "x": "mean hours per run (log scale)",
+      "y": "mean cost per run, USD (log scale)",
+      "points": [
+        {
+          "hardware": "cpu_16vcpu",
+          "label": "CPU 16 vCPU",
+          "pricing": "on-demand",
+          "mean_hours": 8.93889,
+          "p90_hours": 8.93889,
+          "mean_cost": 6.93658,
+          "p90_cost": 6.93658,
+          "price_usd_per_h": 0.776,
+          "pareto": false,
+          "recommended": false
+        },
+        {
+          "hardware": "cpu_16vcpu",
+          "label": "CPU 16 vCPU",
+          "pricing": "spot",
+          "mean_hours": 9.14318,
+          "p90_hours": 9.39204,
+          "mean_cost": 4.25706,
+          "p90_cost": 4.37293,
+          "price_usd_per_h": 0.4656,
+          "pareto": false,
+          "recommended": false,
+          "alt_snapshot_mean_cost": 2.98068
+        },
+        {
+          "hardware": "t4",
+          "label": "T4",
+          "pricing": "on-demand",
+          "mean_hours": 0.86923,
+          "p90_hours": 0.86923,
+          "mean_cost": 0.45722,
+          "p90_cost": 0.45722,
+          "price_usd_per_h": 0.526,
+          "pareto": false,
+          "recommended": false
+        },
+        {
+          "hardware": "t4",
+          "label": "T4",
+          "pricing": "spot",
+          "mean_hours": 0.88785,
+          "p90_hours": 0.9586,
+          "mean_cost": 0.2802,
+          "p90_cost": 0.30253,
+          "price_usd_per_h": 0.3156,
+          "pareto": false,
+          "recommended": false,
+          "alt_snapshot_mean_cost": 0.21202
+        },
+        {
+          "hardware": "l4",
+          "label": "L4",
+          "pricing": "on-demand",
+          "mean_hours": 0.54444,
+          "p90_hours": 0.54444,
+          "mean_cost": 0.38481,
+          "p90_cost": 0.38481,
+          "price_usd_per_h": 0.7068,
+          "pareto": true,
+          "recommended": false
+        },
+        {
+          "hardware": "l4",
+          "label": "L4",
+          "pricing": "spot",
+          "mean_hours": 0.55448,
+          "p90_hours": 0.54444,
+          "mean_cost": 0.23514,
+          "p90_cost": 0.23089,
+          "price_usd_per_h": 0.42408,
+          "pareto": true,
+          "recommended": true,
+          "alt_snapshot_mean_cost": 0.23454
+        },
+        {
+          "hardware": "a100_40gb",
+          "label": "A100 40GB",
+          "pricing": "on-demand",
+          "mean_hours": 0.30725,
+          "p90_hours": 0.30725,
+          "mean_cost": 1.12864,
+          "p90_cost": 1.12864,
+          "price_usd_per_h": 3.6734,
+          "pareto": false,
+          "recommended": false
+        },
+        {
+          "hardware": "a100_40gb",
+          "label": "A100 40GB",
+          "pricing": "spot",
+          "mean_hours": 0.31323,
+          "p90_hours": 0.30725,
+          "mean_cost": 0.69038,
+          "p90_cost": 0.67718,
+          "price_usd_per_h": 2.20404,
+          "pareto": true,
+          "recommended": false,
+          "alt_snapshot_mean_cost": 0.69036
+        },
+        {
+          "hardware": "h100_80gb",
+          "label": "H100 80GB",
+          "pricing": "on-demand",
+          "mean_hours": 0.24524,
+          "p90_hours": 0.24524,
+          "mean_cost": 2.71233,
+          "p90_cost": 2.71233,
+          "price_usd_per_h": 11.06,
+          "pareto": true,
+          "recommended": false
+        },
+        {
+          "hardware": "h100_80gb",
+          "label": "H100 80GB",
+          "pricing": "spot",
+          "mean_hours": 0.24817,
+          "p90_hours": 0.24524,
+          "mean_cost": 1.64684,
+          "p90_cost": 1.6274,
+          "price_usd_per_h": 6.636,
+          "pareto": true,
+          "recommended": false,
+          "alt_snapshot_mean_cost": 1.63493
+        },
+        {
+          "hardware": "tpu_v5e_4chips",
+          "label": "TPU v5e x4",
+          "pricing": "on-demand",
+          "mean_hours": 0.28431,
+          "p90_hours": 0.28431,
+          "mean_cost": 1.36471,
+          "p90_cost": 1.36471,
+          "price_usd_per_h": 4.8,
+          "pareto": true,
+          "recommended": false
+        },
+        {
+          "hardware": "tpu_v5e_4chips",
+          "label": "TPU v5e x4",
+          "pricing": "spot",
+          "mean_hours": 0.28907,
+          "p90_hours": 0.28431,
+          "mean_cost": 0.83253,
+          "p90_cost": 0.81882,
+          "price_usd_per_h": 2.88,
+          "pareto": true,
+          "recommended": false,
+          "alt_snapshot_mean_cost": 0.27751
+        }
+      ],
+      "pareto_line": {
+        "hours": [
+          0.24524,
+          0.24817,
+          0.28431,
+          0.28907,
+          0.31323,
+          0.54444,
+          0.55448
+        ],
+        "cost": [
+          2.71233,
+          1.64684,
+          1.36471,
+          0.83253,
+          0.69038,
+          0.38481,
+          0.23514
+        ],
+        "labels": [
+          "H100 80GB on-demand",
+          "H100 80GB Spot",
+          "TPU v5e x4 on-demand",
+          "TPU v5e x4 Spot",
+          "A100 40GB Spot",
+          "L4 on-demand",
+          "L4 Spot"
+        ]
+      },
+      "highlight": "L4 Spot",
+      "price_basis": "Spot = on-demand x (1 - spot_discount); alt_snapshot_mean_cost uses prices.spot_hour"
+    },
+    "s5_spot_distribution": {
+      "hardware": "l4",
+      "bin_edges_usd": [
+        0.23,
+        0.24,
+        0.25,
+        0.26,
+        0.27,
+        0.28,
+        0.29,
+        0.3,
+        0.31,
+        0.32,
+        0.33,
+        0.34,
+        0.35,
+        0.36,
+        0.37,
+        0.38
+      ],
+      "counts": [
+        1852,
+        7,
+        8,
+        23,
+        17,
+        30,
+        21,
+        12,
+        17,
+        9,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "percent": [
+        92.6,
+        0.35,
+        0.4,
+        1.15,
+        0.85,
+        1.5,
+        1.05,
+        0.6,
+        0.85,
+        0.45,
+        0.05,
+        0.05,
+        0.05,
+        0.0,
+        0.05
+      ],
+      "figure_y_axis": "broken (two panels) because one bin holds most runs",
+      "on_demand_cost_usd": 0.3848133333333333,
+      "spot_mean_usd": 0.23514289090522913,
+      "spot_p90_usd": 0.23088799999999995,
+      "spot_p99_usd": 0.3153919541710289,
+      "spot_max_usd": 0.37451043441658805,
+      "p_any_interruption": 0.0775
+    },
+    "s5_llm_memory": {
+      "categories": [
+        "FP16",
+        "INT8",
+        "INT4"
+      ],
+      "series": {
+        "Weights": [
+          16.0,
+          8.0,
+          4.0
+        ],
+        "KV cache": [
+          4.194,
+          4.194,
+          4.194
+        ],
+        "Runtime overhead": [
+          2.019,
+          1.219,
+          0.819
+        ]
+      },
+      "totals_gb": [
+        22.214,
+        13.414,
+        9.014
+      ],
+      "gpu_lines_gb": {
+        "L4 24 GB": 24.0,
+        "A100 40 GB": 40.0,
+        "H100 80 GB": 80.0
+      },
+      "highlight": {
+        "precision": "INT4",
+        "gpu": "L4 24 GB"
+      },
+      "utilisation_pct_on_design_gpu": [
+        92.6,
+        55.9,
+        37.6
+      ],
+      "max_streams_on_design_gpu": [
+        22,
+        52,
+        67
+      ]
+    },
+    "spot_sensitivity": {
+      "hardware": "l4",
+      "rates_per_h": [
+        0.05,
+        0.15,
+        0.3,
+        0.5,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0
+      ],
+      "on_demand_cost_usd": 0.3848133333333333,
+      "series_mean_cost_usd": {
+        "checkpoint_10min": [
+          0.23198837451149643,
+          0.23550365890102343,
+          0.23978285228122354,
+          0.24602485514002245,
+          0.2614229621716761,
+          0.30022834444865787,
+          0.3405746093178716,
+          0.39330910609173,
+          0.4506898775170038,
+          0.5245273191408663
+        ],
+        "no_checkpoint": [
+          0.2349974081598867,
+          0.23934112803802918,
+          0.24917152518896837,
+          0.26204112113803124,
+          0.3050448011958263,
+          0.39622693784358193,
+          0.5439809198050773,
+          0.7545768533344555,
+          0.9987740498963192,
+          1.4346189481306024
+        ]
+      },
+      "break_even_rate_per_h": {
+        "checkpoint_10min": 3.8388953478625356,
+        "no_checkpoint": 1.8748263099565174
+      }
+    },
+    "earlyalert_cost_per_run": {
+      "categories": [
+        "CPU job, 2 vCPU (n2-standard-2 class)",
+        "CPU job, 16 vCPU (n2-standard-16 class)",
+        "GPU instance, 1x T4 + 4 vCPU",
+        "GPU instance, 1x L4 (g2-standard-4)"
+      ],
+      "cost_per_run_usd": [
+        0.00486,
+        0.03884,
+        0.05263,
+        0.07072
+      ],
+      "gpu_best_case_fit0_usd": [
+        null,
+        null,
+        0.0526,
+        0.07068
+      ],
+      "billed_min": [
+        3.003,
+        3.003,
+        6.003,
+        6.003
+      ],
+      "fit_s": 0.1924,
+      "fit_source": "own HistGradientBoosting fit, 6,000 synthetic rows, 4 threads (median of 5)"
+    },
+    "laptop_anchor": {
+      "model": "MobileNetV3-Small",
+      "img_s": 14.18,
+      "step_times_s": [
+        2.2188,
+        2.2209,
+        2.2269,
+        2.2397,
+        2.223,
+        2.2331,
+        2.2635,
+        2.2373,
+        2.2245,
+        2.3558,
+        2.2277,
+        2.2291,
+        2.3064,
+        2.2804,
+        2.2526,
+        2.2357,
+        2.3122,
+        2.233,
+        2.3136,
+        2.3017
+      ]
+    }
+  },
+  "figures": [
+    "s5_time_vs_cost",
+    "s5_spot_distribution",
+    "s5_llm_memory"
+  ],
+  "tables": [
+    "s5_hardware.csv"
+  ],
+  "key_findings": [
+    "LibraryVision fine-tune (120,000 images x 12 epochs): L4 Spot is the cheapest of 12 options at $0.235 per run (0.55 h), vs $0.385 on L4 on-demand, $2.71 on the fastest (H100 80GB on-demand, 0.25 h) and $6.94 on a 16-vCPU CPU VM (8.9 h).",
+    "L4 Spot is Pareto-optimal under both price bases; using the per-hardware Spot snapshots in assumptions.json instead of a uniform 40% discount, T4 Spot (an AWS snapshot) is 10% cheaper at $0.212 but 20 min slower.",
+    "With 0.15 interruptions/h and 10-min checkpoints, 7.8% of L4 Spot runs were interrupted; the worst of 2,000 runs cost $0.375 vs $0.385 on-demand, and Spot stays cheaper on average up to about 3.8 interruptions/h.",
+    "EarlyAlert retraining: a HistGradientBoosting fit on 6,000 synthetic rows takes 0.2 s on the laptop (S1 versions: 0.02-0.71 s), so provisioning is 99.9% of billed time; a 16-vCPU CPU job costs $0.039 per run, 26% less than the cheapest GPU instance (T4) even with a zero-second fit.",
+    "TUF Assist 8B (16 streams x 2,000 tokens, +10% overhead) needs 22.2 GB at FP16, 13.4 GB at INT8 and 9.0 GB at INT4 (KV cache 4.2 GB): all fit one L4 24 GB, but INT4 uses 38% and leaves room for 67 streams vs 22 at FP16, so A100/H100 are not needed for memory.",
+    "Laptop anchor (measured, load average 3.5): PyTorch trained MobileNetV3-Small at 14 img/s on 4 M2 CPU threads (~28 h for the LibraryVision job), a sanity check only that does not validate the assumed cloud CPU throughput."
+  ],
+  "limitations": [
+    "Throughputs (illustrative), startup times (assumption) and the Spot discount (illustrative) are assumptions and on-demand prices are list prices checked 10 Dec 2026 except CPU 16 vCPU (illustrative); the per-hardware Spot snapshots mix AWS and GCP sources and Spot prices change daily, so costs are indicative, not quotes.",
+    "Spot interruptions are a Poisson process at a fixed rate with capacity always back after the restart overhead; real preemptions cluster and stockouts can delay a restart by hours (more time, not more cost).",
+    "The LLM sizing is arithmetic: it ignores activation peaks, CUDA graphs and paged-attention block rounding, and real 4-bit checkpoints keep the embedding and output layers in FP16 (about 1.7 GB more); the fit verdicts do not change.",
+    "Laptop timings come from a fanless MacBook Air M2 that other jobs may share (load average recorded) and use a different model and software stack from the cloud options; they are sanity anchors, not inputs.",
+    "EarlyAlert costs assume a cloud CPU fits the model about as fast as the laptop; a slower VM would add seconds against minutes of provisioning."
+  ],
+  "labels": {
+    "measured_on_laptop": "measured on a MacBook Air M2 laptop (local): laptop_anchor (PyTorch MobileNetV3-Small training img/s and step times), earlyalert_training.own_measurement_* (HistGradientBoosting fit seconds); earlyalert_training.s1_context (S1 per-version train times, laptop, context only)",
+    "modelled": "modelled (assumption): LibraryVision hours (throughputs + startup + simulated Spot interruptions), Spot sensitivity sweep, EarlyAlert cloud billed minutes, all LLM memory numbers (arithmetic, not measured on a GPU)",
+    "prices": "from assumptions.json with their status - on-demand list prices checked 10 Dec 2026 (except CPU 16 vCPU illustrative); Spot = on-demand x (1 - spot_discount, illustrative); EarlyAlert small CPU VM illustrative; per-hardware Spot snapshots reported as an alternative",
+    "price_statuses": {
+      "on_demand_gpu_hour": {
+        "cpu_16vcpu": "illustrative",
+        "t4": "verified",
+        "l4": "verified",
+        "a100_40gb": "verified",
+        "h100_80gb": "verified",
+        "tpu_v5e_4chips": "verified"
+      },
+      "spot_discount": "illustrative",
+      "spot_hour_snapshots": {
+        "cpu_16vcpu": "illustrative",
+        "t4": "verified",
+        "l4": "illustrative",
+        "a100_40gb": "illustrative",
+        "h100_80gb": "illustrative",
+        "tpu_v5e_4chips": "illustrative"
+      },
+      "cpu_serving_hour": "illustrative"
+    },
+    "nominal": "GPU memory capacities (24/40/80 GB) are nominal product sizes, not checked today",
+    "never": "no number in this result is a real cloud measurement"
+  },
+  "_meta": {
+    "key": "s5_training_hardware",
+    "generated": "2026-12-10 16:59:34",
+    "seed": 20261210
+  }
+}

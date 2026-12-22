@@ -1,0 +1,4018 @@
+{
+  "title": "S1 EarlyAlert: from synthetic data to a gated model registry",
+  "question": "Can a small CPU-only early-warning model pass quality, calibration, fairness and latency gates on an unseen term, and which version should the registry promote (champion / challenger)?",
+  "setup": {
+    "scenario_from_config": {
+      "students": {
+        "value": 12000,
+        "unit": "students",
+        "status": "assumption"
+      },
+      "advisors": {
+        "value": 150,
+        "unit": "advisors",
+        "status": "assumption"
+      }
+    },
+    "data": {
+      "generator": "sims/earlyalert_data.py",
+      "stream": "s1_earlyalert_cohort",
+      "terms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "n_per_term": 3000,
+      "features": [
+        "logins_per_week",
+        "active_minutes_per_week",
+        "submission_rate",
+        "late_ratio",
+        "quiz_avg",
+        "forum_posts",
+        "attendance_rate",
+        "video_minutes_per_week",
+        "prior_cgpa",
+        "credit_load",
+        "program"
+      ],
+      "evaluation_only": [
+        "gender",
+        "first_gen",
+        "remote_connectivity"
+      ],
+      "label": "at_risk",
+      "status": "synthetic"
+    },
+    "split": {
+      "train": [
+        "T1",
+        "T2"
+      ],
+      "validation": [
+        "T3"
+      ],
+      "test": [
+        "T4"
+      ]
+    },
+    "advisor_capacity_share": 0.2,
+    "gates": [
+      {
+        "gate": "ROC-AUC",
+        "metric": "roc_auc",
+        "op": ">=",
+        "threshold": 0.8,
+        "kind": "performance"
+      },
+      {
+        "gate": "Recall@top20",
+        "metric": "recall_at_capacity",
+        "op": ">=",
+        "threshold": 0.6,
+        "kind": "performance"
+      },
+      {
+        "gate": "ECE (10 bins)",
+        "metric": "ece",
+        "op": "<=",
+        "threshold": 0.05,
+        "kind": "calibration"
+      },
+      {
+        "gate": "Max subgroup recall gap",
+        "metric": "max_recall_gap",
+        "op": "<=",
+        "threshold": 0.05,
+        "kind": "fairness"
+      },
+      {
+        "gate": "Max subgroup FPR gap",
+        "metric": "max_fpr_gap",
+        "op": "<=",
+        "threshold": 0.05,
+        "kind": "fairness"
+      },
+      {
+        "gate": "Single-row latency p50 (ms)",
+        "metric": "latency_ms_p50",
+        "op": "<=",
+        "threshold": 50.0,
+        "kind": "operational"
+      }
+    ],
+    "models": {
+      "v1": {
+        "algorithm": "LogisticRegression (standardised numeric + one-hot program)",
+        "params": {
+          "C": 1.0,
+          "penalty": "l2 (sklearn default)",
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "scaling": "StandardScaler",
+          "class_weight": null,
+          "calibration": null
+        }
+      },
+      "v2": {
+        "algorithm": "RandomForestClassifier (300 trees, sklearn defaults otherwise)",
+        "params": {
+          "n_estimators": 300,
+          "max_features": "sqrt",
+          "min_samples_leaf": 1,
+          "n_jobs_train": "all 8 cores (-1)",
+          "n_jobs_serve": 1,
+          "random_state": 544432793,
+          "calibration": null
+        }
+      },
+      "v3": {
+        "algorithm": "HistGradientBoostingClassifier + isotonic calibration on T3 (CalibratedClassifierCV, frozen base)",
+        "params": {
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 8,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "max_iter": 46,
+          "early_stopping": false,
+          "random_state": 1939506992,
+          "calibration": "isotonic, fitted on T3 (3,000 rows)",
+          "tuning": "12 configs x staged n_iter (<= 300) on T3 log-loss",
+          "mitigation": "robust_features"
+        }
+      }
+    },
+    "prices_used": "none (S1 uses no prices from assumptions.json)",
+    "machine": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.11.9",
+      "processor": "arm",
+      "cpu": "Apple M2",
+      "cores": 8,
+      "ram_gb": 24,
+      "label": "MacBook Air (Apple M2) laptop \u2014 local measurement, not a cloud machine",
+      "load_average_1_5_15_at_start": [
+        5.09,
+        5.1,
+        4.36
+      ],
+      "load_average_1_5_15_at_end": [
+        6.83,
+        5.89,
+        4.74
+      ],
+      "note": "other simulations ran concurrently on the same laptop; timings are indicative"
+    },
+    "extra_assumptions": {
+      "generator_constants": {
+        "value": {
+          "program_share": {
+            "CS": 0.24,
+            "AI": 0.14,
+            "SE": 0.16,
+            "DS": 0.1,
+            "BBA": 0.22,
+            "PharmD": 0.14
+          },
+          "p_female_by_program": {
+            "CS": 0.34,
+            "AI": 0.36,
+            "SE": 0.38,
+            "DS": 0.42,
+            "BBA": 0.46,
+            "PharmD": 0.68
+          },
+          "lms_intensity_by_program": {
+            "CS": 1.1,
+            "AI": 1.12,
+            "SE": 1.05,
+            "DS": 1.05,
+            "BBA": 0.85,
+            "PharmD": 0.8
+          },
+          "difficulty_logit_by_program": {
+            "CS": 0.1,
+            "AI": 0.15,
+            "SE": 0.0,
+            "DS": 0.05,
+            "BBA": -0.2,
+            "PharmD": 0.2
+          },
+          "p_first_gen": 0.38,
+          "p_remote_if_first_gen": 0.45,
+          "p_remote_if_not_first_gen": 0.15,
+          "p_works_part_time_if_first_gen": 0.3,
+          "p_works_part_time_if_not_first_gen": 0.15,
+          "ability_shift_first_gen_sd": -0.15,
+          "engagement_ability_corr": 0.35,
+          "engagement_shift_female_sd": 0.12,
+          "engagement_shift_works_sd": -0.3,
+          "connectivity_recording_factor": {
+            "logins": 0.62,
+            "active_minutes": 0.7,
+            "video_minutes": 0.75,
+            "forum_posts": 0.85
+          },
+          "assignments_due_weeks_1_6": 8,
+          "sessions_weeks_1_6": 24,
+          "attendance_rule": 0.75,
+          "label_weights": {
+            "prior_cgpa_per_point": -1.7,
+            "true_engagement": -0.45,
+            "quiz_per_point": -0.035,
+            "submission_rate": -2.0,
+            "late_ratio": 1.0,
+            "attendance_rule_step": 1.3,
+            "submission_x_low_quiz": 1.2,
+            "probation_step": 0.6,
+            "overload_per_credit_if_cgpa_lt_2_6": 0.15,
+            "works_part_time": 0.35
+          },
+          "label_noise_sd": 0.9,
+          "life_shock_p": 0.05,
+          "life_shock_logit": 2.2,
+          "p_non_academic_withdrawal": 0.02,
+          "intercept": -4.3
+        },
+        "status": "assumption",
+        "note": "synthetic latent model; see sims/earlyalert_data.py docstring"
+      },
+      "cohort_size_per_term": {
+        "value": 3000,
+        "status": "assumption (task spec)"
+      },
+      "terms_and_split": {
+        "value": {
+          "train": [
+            "T1",
+            "T2"
+          ],
+          "validation": [
+            "T3"
+          ],
+          "test": [
+            "T4"
+          ]
+        },
+        "status": "assumption (task spec)"
+      },
+      "drift_schedule": {
+        "value": {
+          "T1": null,
+          "T2": {
+            "video_minutes_scale": 1.1
+          },
+          "T3": {
+            "video_minutes_scale": 1.3,
+            "attendance_shift": -0.02
+          },
+          "T4": {
+            "video_minutes_scale": 1.6,
+            "attendance_shift": -0.05
+          }
+        },
+        "status": "assumption",
+        "note": "measurement drift in video minutes + slight attendance decline"
+      },
+      "advisor_capacity_share": {
+        "value": 0.2,
+        "status": "assumption (task spec)",
+        "derivation": "150 advisors x 16 students each = 2,400 = 20% of 12,000 students"
+      },
+      "quality_gates": {
+        "value": [
+          {
+            "gate": "ROC-AUC",
+            "metric": "roc_auc",
+            "op": ">=",
+            "threshold": 0.8,
+            "kind": "performance"
+          },
+          {
+            "gate": "Recall@top20",
+            "metric": "recall_at_capacity",
+            "op": ">=",
+            "threshold": 0.6,
+            "kind": "performance"
+          },
+          {
+            "gate": "ECE (10 bins)",
+            "metric": "ece",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "calibration"
+          },
+          {
+            "gate": "Max subgroup recall gap",
+            "metric": "max_recall_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness"
+          },
+          {
+            "gate": "Max subgroup FPR gap",
+            "metric": "max_fpr_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness"
+          },
+          {
+            "gate": "Single-row latency p50 (ms)",
+            "metric": "latency_ms_p50",
+            "op": "<=",
+            "threshold": 50.0,
+            "kind": "operational"
+          }
+        ],
+        "status": "assumption (task spec)"
+      },
+      "mitigation_auc_tolerance": {
+        "value": 0.01,
+        "status": "assumption (task spec)"
+      },
+      "mitigation_candidates": {
+        "value": {
+          "none": "No mitigation",
+          "robust_features": "Drop internet-dependent telemetry",
+          "reweighing": "Reweighing (gender x first-gen x label)"
+        },
+        "status": "assumption",
+        "connectivity_sensitive_features": [
+          "logins_per_week",
+          "active_minutes_per_week",
+          "video_minutes_per_week",
+          "forum_posts"
+        ]
+      },
+      "hgb_search_space": {
+        "value": {
+          "grid": [
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 8,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 8,
+              "min_samples_leaf": 80
+            },
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 16,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 16,
+              "min_samples_leaf": 80
+            },
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.03,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 80
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 8,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 8,
+              "min_samples_leaf": 80
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 16,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 16,
+              "min_samples_leaf": 80
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 20
+            },
+            {
+              "learning_rate": 0.1,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 80
+            }
+          ],
+          "max_iter": 300,
+          "l2_regularization": 1.0,
+          "selection": "T3 log-loss"
+        },
+        "status": "assumption"
+      },
+      "random_forest": {
+        "value": "300 trees, sklearn defaults otherwise; trained on all cores, served with n_jobs=1",
+        "status": "assumption"
+      },
+      "ties_at_capacity_cut": {
+        "value": "exactly round(0.2 n) flagged; ties broken by raw score then fixed-seed random",
+        "status": "assumption"
+      },
+      "bootstrap": {
+        "value": "1000 Poisson replicates, flags fixed",
+        "status": "assumption"
+      },
+      "latency_method": {
+        "value": "median of 1000 predict_proba calls on prebuilt one-row DataFrames after 25 warm-up calls; batch = median of 3 runs on all 12,000 rows",
+        "status": "measurement method"
+      },
+      "model_size_budget_mb": {
+        "value": 5.0,
+        "status": "assumption (SPEC: model < 5 MB)",
+        "note": "informational, not a task gate"
+      },
+      "risk_bands": {
+        "value": "high = top 20 % of T3 scores, medium = next 20 %, cut-offs frozen",
+        "status": "assumption"
+      }
+    }
+  },
+  "results": {
+    "data": {
+      "file": "data/earlyalert_T1-T4.csv",
+      "sha256": "a73034882b30fe46c36edbabb91f914185d234beee37c4563ee920e4dd90721d",
+      "rows": 12000,
+      "columns": [
+        "term",
+        "student_key",
+        "logins_per_week",
+        "active_minutes_per_week",
+        "submission_rate",
+        "late_ratio",
+        "quiz_avg",
+        "forum_posts",
+        "attendance_rate",
+        "video_minutes_per_week",
+        "prior_cgpa",
+        "credit_load",
+        "program",
+        "gender",
+        "first_gen",
+        "remote_connectivity",
+        "at_risk"
+      ],
+      "generation_time_s": 0.0932,
+      "base_rate_by_term": {
+        "T1": 0.1737,
+        "T2": 0.1623,
+        "T3": 0.1823,
+        "T4": 0.17
+      },
+      "attendance_below_75pct_by_term": {
+        "T1": 0.137,
+        "T2": 0.144,
+        "T3": 0.1633,
+        "T4": 0.2143
+      },
+      "video_minutes_mean_by_term": {
+        "T1": 50.9068,
+        "T2": 57.2006,
+        "T3": 67.3627,
+        "T4": 84.904
+      },
+      "test_subgroup_base_rates": {
+        "gender": {
+          "female": 0.1605,
+          "male": 0.1772
+        },
+        "first_gen": {
+          "first-gen": 0.1939,
+          "continuing-gen": 0.1553
+        },
+        "remote_connectivity": {
+          "weak home internet": 0.1838,
+          "good internet": 0.1648
+        }
+      },
+      "test_subgroup_sizes": {
+        "gender": {
+          "female": 1296,
+          "male": 1704
+        },
+        "first_gen": {
+          "first-gen": 1145,
+          "continuing-gen": 1855
+        },
+        "remote_connectivity": {
+          "weak home internet": 816,
+          "good internet": 2184
+        }
+      },
+      "split": {
+        "train": {
+          "terms": [
+            "T1",
+            "T2"
+          ],
+          "rows": 6000
+        },
+        "validation": {
+          "terms": [
+            "T3"
+          ],
+          "rows": 3000
+        },
+        "test": {
+          "terms": [
+            "T4"
+          ],
+          "rows": 3000
+        }
+      },
+      "leakage_checks": {
+        "student_keys_shared_between_splits": 0,
+        "evaluation_only_attributes_in_features": false,
+        "temporal_order": "train T1-T2 < validation T3 < test T4"
+      }
+    },
+    "models": {
+      "v1": {
+        "stage": "challenger",
+        "run_id": "b614ce9f1b5e9db3",
+        "metrics_test_T4": {
+          "n": 3000,
+          "positives": 510,
+          "base_rate": 0.17,
+          "roc_auc": 0.8875,
+          "pr_auc": 0.7266,
+          "brier": 0.0816,
+          "log_loss": 0.2806,
+          "ece": 0.0211,
+          "flagged": 600,
+          "true_positives_at_capacity": 362,
+          "recall_at_capacity": 0.7098,
+          "precision_at_capacity": 0.6033,
+          "f1_at_capacity": 0.6523,
+          "mean_predicted": 0.1759,
+          "max_recall_gap": 0.0832,
+          "max_fpr_gap": 0.0202,
+          "latency_ms_p50": 2.1241
+        },
+        "metrics_validation_T3": {
+          "n": 3000,
+          "positives": 547,
+          "base_rate": 0.1823,
+          "roc_auc": 0.875,
+          "pr_auc": 0.722,
+          "brier": 0.0873,
+          "log_loss": 0.3022,
+          "ece": 0.0171,
+          "flagged": 600,
+          "true_positives_at_capacity": 373,
+          "recall_at_capacity": 0.6819,
+          "precision_at_capacity": 0.6217,
+          "f1_at_capacity": 0.6504,
+          "mean_predicted": 0.1742,
+          "max_recall_gap": 0.1516,
+          "max_fpr_gap": 0.0208
+        },
+        "metrics_validation_T3_note": "out-of-sample (T3 not used to fit this version)",
+        "fairness_test_T4": {
+          "gender": {
+            "groups": {
+              "F": {
+                "name": "female",
+                "n": 1296,
+                "positives": 208,
+                "base_rate": 0.1605,
+                "flagged_share": 0.1844,
+                "recall": 0.6875,
+                "fpr": 0.0882,
+                "precision": 0.5983
+              },
+              "M": {
+                "name": "male",
+                "n": 1704,
+                "positives": 302,
+                "base_rate": 0.1772,
+                "flagged_share": 0.2119,
+                "recall": 0.7252,
+                "fpr": 0.1013,
+                "precision": 0.6066
+              }
+            },
+            "recall_gap": 0.0377,
+            "fpr_gap": 0.0131,
+            "higher_recall_group": "male",
+            "higher_fpr_group": "male"
+          },
+          "first_gen": {
+            "groups": {
+              "1": {
+                "name": "first-gen",
+                "n": 1145,
+                "positives": 222,
+                "base_rate": 0.1939,
+                "flagged_share": 0.2341,
+                "recall": 0.7568,
+                "fpr": 0.1083,
+                "precision": 0.6269
+              },
+              "0": {
+                "name": "continuing-gen",
+                "n": 1855,
+                "positives": 288,
+                "base_rate": 0.1553,
+                "flagged_share": 0.179,
+                "recall": 0.6736,
+                "fpr": 0.0881,
+                "precision": 0.5843
+              }
+            },
+            "recall_gap": 0.0832,
+            "fpr_gap": 0.0202,
+            "higher_recall_group": "first-gen",
+            "higher_fpr_group": "first-gen"
+          },
+          "remote_connectivity": {
+            "groups": {
+              "1": {
+                "name": "weak home internet",
+                "n": 816,
+                "positives": 150,
+                "base_rate": 0.1838,
+                "flagged_share": 0.2181,
+                "recall": 0.74,
+                "fpr": 0.1006,
+                "precision": 0.6236
+              },
+              "0": {
+                "name": "good internet",
+                "n": 2184,
+                "positives": 360,
+                "base_rate": 0.1648,
+                "flagged_share": 0.1932,
+                "recall": 0.6972,
+                "fpr": 0.0938,
+                "precision": 0.5948
+              }
+            },
+            "recall_gap": 0.0428,
+            "fpr_gap": 0.0068,
+            "higher_recall_group": "weak home internet",
+            "higher_fpr_group": "weak home internet"
+          }
+        },
+        "fairness_gap_ci95_T4": {
+          "gender": {
+            "recall_gap": {
+              "ci95": [
+                0.0018,
+                0.122
+              ],
+              "sd": 0.0326,
+              "share_of_replicates_within_gate": 0.61
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0007,
+                0.037
+              ],
+              "sd": 0.0097,
+              "share_of_replicates_within_gate": 0.999
+            }
+          },
+          "first_gen": {
+            "recall_gap": {
+              "ci95": [
+                0.0108,
+                0.1638
+              ],
+              "sd": 0.0392,
+              "share_of_replicates_within_gate": 0.204
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0009,
+                0.0433
+              ],
+              "sd": 0.0115,
+              "share_of_replicates_within_gate": 0.992
+            }
+          },
+          "remote_connectivity": {
+            "recall_gap": {
+              "ci95": [
+                0.0025,
+                0.1207
+              ],
+              "sd": 0.0336,
+              "share_of_replicates_within_gate": 0.559
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0006,
+                0.0341
+              ],
+              "sd": 0.0093,
+              "share_of_replicates_within_gate": 0.999
+            }
+          }
+        },
+        "calibration_bins_T4": [
+          {
+            "bin": 0,
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 1711,
+            "mean_predicted": 0.0357,
+            "observed_rate": 0.0333
+          },
+          {
+            "bin": 1,
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 467,
+            "mean_predicted": 0.143,
+            "observed_rate": 0.0964
+          },
+          {
+            "bin": 2,
+            "lo": 0.2,
+            "hi": 0.3,
+            "n": 231,
+            "mean_predicted": 0.2457,
+            "observed_rate": 0.2078
+          },
+          {
+            "bin": 3,
+            "lo": 0.3,
+            "hi": 0.4,
+            "n": 126,
+            "mean_predicted": 0.3421,
+            "observed_rate": 0.3333
+          },
+          {
+            "bin": 4,
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 128,
+            "mean_predicted": 0.4448,
+            "observed_rate": 0.4062
+          },
+          {
+            "bin": 5,
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 85,
+            "mean_predicted": 0.5523,
+            "observed_rate": 0.6
+          },
+          {
+            "bin": 6,
+            "lo": 0.6,
+            "hi": 0.7,
+            "n": 85,
+            "mean_predicted": 0.651,
+            "observed_rate": 0.7412
+          },
+          {
+            "bin": 7,
+            "lo": 0.7,
+            "hi": 0.8,
+            "n": 57,
+            "mean_predicted": 0.7445,
+            "observed_rate": 0.8596
+          },
+          {
+            "bin": 8,
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 62,
+            "mean_predicted": 0.8537,
+            "observed_rate": 0.8871
+          },
+          {
+            "bin": 9,
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 48,
+            "mean_predicted": 0.9488,
+            "observed_rate": 1.0
+          }
+        ],
+        "capacity_cut_T4": {
+          "k": 600,
+          "cut_probability": 0.2949,
+          "rows_tied_at_cut": 1,
+          "tied_rows_flagged": 1,
+          "tie_break": "fixed-seed random"
+        },
+        "operational": {
+          "train_time_s": 0.0227,
+          "latency_ms": {
+            "p50": 2.1241,
+            "p95": 4.098,
+            "p99": 4.4409,
+            "mean": 2.4995,
+            "n_calls": 1000
+          },
+          "latency_ms_p50": 2.1241,
+          "batch_12k_rows_s": 0.0044,
+          "model_size_kb": 2.0615,
+          "model_size_kb_uncompressed": 4.4697,
+          "within_5mb_budget": true
+        },
+        "gates": [
+          {
+            "gate": "ROC-AUC",
+            "metric": "roc_auc",
+            "op": ">=",
+            "threshold": 0.8,
+            "kind": "performance",
+            "value": 0.8875,
+            "passed": true
+          },
+          {
+            "gate": "Recall@top20",
+            "metric": "recall_at_capacity",
+            "op": ">=",
+            "threshold": 0.6,
+            "kind": "performance",
+            "value": 0.7098,
+            "passed": true
+          },
+          {
+            "gate": "ECE (10 bins)",
+            "metric": "ece",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "calibration",
+            "value": 0.0211,
+            "passed": true
+          },
+          {
+            "gate": "Max subgroup recall gap",
+            "metric": "max_recall_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.0832,
+            "passed": false
+          },
+          {
+            "gate": "Max subgroup FPR gap",
+            "metric": "max_fpr_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.0202,
+            "passed": true
+          },
+          {
+            "gate": "Single-row latency p50 (ms)",
+            "metric": "latency_ms_p50",
+            "op": "<=",
+            "threshold": 50.0,
+            "kind": "operational",
+            "value": 2.1241,
+            "passed": true
+          }
+        ],
+        "passed_all_gates": false,
+        "passed_non_fairness_gates": true,
+        "failed_gates": [
+          "Max subgroup recall gap"
+        ],
+        "artifact": {
+          "path": "artifacts/earlyalert/v1.joblib",
+          "size_kb": 2.0615,
+          "size_kb_uncompressed": 4.4697,
+          "sha256": "f178fb0550d3cbbb6f60054b5331b5581503a7ae698f701c8e6b025381ae6753",
+          "joblib_compress": 3
+        }
+      },
+      "v2": {
+        "stage": "not promoted",
+        "run_id": "c71fed2b062dea80",
+        "metrics_test_T4": {
+          "n": 3000,
+          "positives": 510,
+          "base_rate": 0.17,
+          "roc_auc": 0.8721,
+          "pr_auc": 0.708,
+          "brier": 0.085,
+          "log_loss": 0.2934,
+          "ece": 0.0276,
+          "flagged": 600,
+          "true_positives_at_capacity": 354,
+          "recall_at_capacity": 0.6941,
+          "precision_at_capacity": 0.59,
+          "f1_at_capacity": 0.6378,
+          "mean_predicted": 0.1834,
+          "max_recall_gap": 0.111,
+          "max_fpr_gap": 0.0289,
+          "latency_ms_p50": 10.9088
+        },
+        "metrics_validation_T3": {
+          "n": 3000,
+          "positives": 547,
+          "base_rate": 0.1823,
+          "roc_auc": 0.8597,
+          "pr_auc": 0.6907,
+          "brier": 0.0915,
+          "log_loss": 0.3144,
+          "ece": 0.0169,
+          "flagged": 600,
+          "true_positives_at_capacity": 368,
+          "recall_at_capacity": 0.6728,
+          "precision_at_capacity": 0.6133,
+          "f1_at_capacity": 0.6417,
+          "mean_predicted": 0.1806,
+          "max_recall_gap": 0.1361,
+          "max_fpr_gap": 0.0368
+        },
+        "metrics_validation_T3_note": "out-of-sample (T3 not used to fit this version)",
+        "fairness_test_T4": {
+          "gender": {
+            "groups": {
+              "F": {
+                "name": "female",
+                "n": 1296,
+                "positives": 208,
+                "base_rate": 0.1605,
+                "flagged_share": 0.1914,
+                "recall": 0.6827,
+                "fpr": 0.0974,
+                "precision": 0.5726
+              },
+              "M": {
+                "name": "male",
+                "n": 1704,
+                "positives": 302,
+                "base_rate": 0.1772,
+                "flagged_share": 0.2066,
+                "recall": 0.702,
+                "fpr": 0.0999,
+                "precision": 0.6023
+              }
+            },
+            "recall_gap": 0.0193,
+            "fpr_gap": 0.0025,
+            "higher_recall_group": "male",
+            "higher_fpr_group": "male"
+          },
+          "first_gen": {
+            "groups": {
+              "1": {
+                "name": "first-gen",
+                "n": 1145,
+                "positives": 222,
+                "base_rate": 0.1939,
+                "flagged_share": 0.241,
+                "recall": 0.7568,
+                "fpr": 0.117,
+                "precision": 0.6087
+              },
+              "0": {
+                "name": "continuing-gen",
+                "n": 1855,
+                "positives": 288,
+                "base_rate": 0.1553,
+                "flagged_share": 0.1747,
+                "recall": 0.6458,
+                "fpr": 0.0881,
+                "precision": 0.5741
+              }
+            },
+            "recall_gap": 0.111,
+            "fpr_gap": 0.0289,
+            "higher_recall_group": "first-gen",
+            "higher_fpr_group": "first-gen"
+          },
+          "remote_connectivity": {
+            "groups": {
+              "1": {
+                "name": "weak home internet",
+                "n": 816,
+                "positives": 150,
+                "base_rate": 0.1838,
+                "flagged_share": 0.2341,
+                "recall": 0.74,
+                "fpr": 0.1201,
+                "precision": 0.5812
+              },
+              "0": {
+                "name": "good internet",
+                "n": 2184,
+                "positives": 360,
+                "base_rate": 0.1648,
+                "flagged_share": 0.1873,
+                "recall": 0.675,
+                "fpr": 0.091,
+                "precision": 0.5941
+              }
+            },
+            "recall_gap": 0.065,
+            "fpr_gap": 0.0291,
+            "higher_recall_group": "weak home internet",
+            "higher_fpr_group": "weak home internet"
+          }
+        },
+        "fairness_gap_ci95_T4": {
+          "gender": {
+            "recall_gap": {
+              "ci95": [
+                0.0017,
+                0.1035
+              ],
+              "sd": 0.0277,
+              "share_of_replicates_within_gate": 0.721
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0004,
+                0.0285
+              ],
+              "sd": 0.0075,
+              "share_of_replicates_within_gate": 1.0
+            }
+          },
+          "first_gen": {
+            "recall_gap": {
+              "ci95": [
+                0.0268,
+                0.1893
+              ],
+              "sd": 0.0415,
+              "share_of_replicates_within_gate": 0.072
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0048,
+                0.0528
+              ],
+              "sd": 0.0126,
+              "share_of_replicates_within_gate": 0.954
+            }
+          },
+          "remote_connectivity": {
+            "recall_gap": {
+              "ci95": [
+                0.0038,
+                0.1499
+              ],
+              "sd": 0.0387,
+              "share_of_replicates_within_gate": 0.366
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0036,
+                0.0596
+              ],
+              "sd": 0.0145,
+              "share_of_replicates_within_gate": 0.906
+            }
+          }
+        },
+        "calibration_bins_T4": [
+          {
+            "bin": 0,
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 1561,
+            "mean_predicted": 0.0458,
+            "observed_rate": 0.0365
+          },
+          {
+            "bin": 1,
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 588,
+            "mean_predicted": 0.1386,
+            "observed_rate": 0.0918
+          },
+          {
+            "bin": 2,
+            "lo": 0.2,
+            "hi": 0.3,
+            "n": 273,
+            "mean_predicted": 0.2414,
+            "observed_rate": 0.1832
+          },
+          {
+            "bin": 3,
+            "lo": 0.3,
+            "hi": 0.4,
+            "n": 141,
+            "mean_predicted": 0.3426,
+            "observed_rate": 0.3404
+          },
+          {
+            "bin": 4,
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 119,
+            "mean_predicted": 0.4472,
+            "observed_rate": 0.4622
+          },
+          {
+            "bin": 5,
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 77,
+            "mean_predicted": 0.5491,
+            "observed_rate": 0.5065
+          },
+          {
+            "bin": 6,
+            "lo": 0.6,
+            "hi": 0.7,
+            "n": 68,
+            "mean_predicted": 0.6473,
+            "observed_rate": 0.7206
+          },
+          {
+            "bin": 7,
+            "lo": 0.7,
+            "hi": 0.8,
+            "n": 76,
+            "mean_predicted": 0.7483,
+            "observed_rate": 0.8421
+          },
+          {
+            "bin": 8,
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 49,
+            "mean_predicted": 0.8501,
+            "observed_rate": 0.9388
+          },
+          {
+            "bin": 9,
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 48,
+            "mean_predicted": 0.9365,
+            "observed_rate": 1.0
+          }
+        ],
+        "capacity_cut_T4": {
+          "k": 600,
+          "cut_probability": 0.2867,
+          "rows_tied_at_cut": 10,
+          "tied_rows_flagged": 2,
+          "tie_break": "fixed-seed random"
+        },
+        "operational": {
+          "train_time_s": 0.7094,
+          "latency_ms": {
+            "p50": 10.9088,
+            "p95": 18.4057,
+            "p99": 19.5709,
+            "mean": 12.3671,
+            "n_calls": 1000
+          },
+          "latency_ms_p50": 10.9088,
+          "batch_12k_rows_s": 0.2256,
+          "model_size_kb": 5822.917,
+          "model_size_kb_uncompressed": 29807.5957,
+          "within_5mb_budget": false
+        },
+        "gates": [
+          {
+            "gate": "ROC-AUC",
+            "metric": "roc_auc",
+            "op": ">=",
+            "threshold": 0.8,
+            "kind": "performance",
+            "value": 0.8721,
+            "passed": true
+          },
+          {
+            "gate": "Recall@top20",
+            "metric": "recall_at_capacity",
+            "op": ">=",
+            "threshold": 0.6,
+            "kind": "performance",
+            "value": 0.6941,
+            "passed": true
+          },
+          {
+            "gate": "ECE (10 bins)",
+            "metric": "ece",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "calibration",
+            "value": 0.0276,
+            "passed": true
+          },
+          {
+            "gate": "Max subgroup recall gap",
+            "metric": "max_recall_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.111,
+            "passed": false
+          },
+          {
+            "gate": "Max subgroup FPR gap",
+            "metric": "max_fpr_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.0289,
+            "passed": true
+          },
+          {
+            "gate": "Single-row latency p50 (ms)",
+            "metric": "latency_ms_p50",
+            "op": "<=",
+            "threshold": 50.0,
+            "kind": "operational",
+            "value": 10.9088,
+            "passed": true
+          }
+        ],
+        "passed_all_gates": false,
+        "passed_non_fairness_gates": true,
+        "failed_gates": [
+          "Max subgroup recall gap"
+        ],
+        "artifact": {
+          "path": "artifacts/earlyalert/v2.joblib",
+          "size_kb": 5822.917,
+          "size_kb_uncompressed": 29807.5957,
+          "sha256": "c97fcb843db569bed6dcf6850c981725a861e12f98122d05710f497fc971aa07",
+          "joblib_compress": 3
+        }
+      },
+      "v3": {
+        "stage": "not promoted",
+        "run_id": "317798723c9fdb25",
+        "metrics_test_T4": {
+          "n": 3000,
+          "positives": 510,
+          "base_rate": 0.17,
+          "roc_auc": 0.8819,
+          "pr_auc": 0.698,
+          "brier": 0.0832,
+          "log_loss": 0.2828,
+          "ece": 0.016,
+          "flagged": 600,
+          "true_positives_at_capacity": 359,
+          "recall_at_capacity": 0.7039,
+          "precision_at_capacity": 0.5983,
+          "f1_at_capacity": 0.6468,
+          "mean_predicted": 0.1856,
+          "max_recall_gap": 0.0602,
+          "max_fpr_gap": 0.0167,
+          "latency_ms_p50": 3.0908
+        },
+        "metrics_validation_T3": {
+          "n": 3000,
+          "positives": 547,
+          "base_rate": 0.1823,
+          "roc_auc": 0.8783,
+          "pr_auc": 0.7022,
+          "brier": 0.0867,
+          "log_loss": 0.2943,
+          "ece": 0.0,
+          "flagged": 600,
+          "true_positives_at_capacity": 372,
+          "recall_at_capacity": 0.6801,
+          "precision_at_capacity": 0.62,
+          "f1_at_capacity": 0.6486,
+          "mean_predicted": 0.1823,
+          "max_recall_gap": 0.1184,
+          "max_fpr_gap": 0.0165
+        },
+        "metrics_validation_T3_note": "T3 was used to tune, choose the mitigation and fit the isotonic calibration of v3, so its T3 numbers are in-sample (ECE near 0 by construction)",
+        "fairness_test_T4": {
+          "gender": {
+            "groups": {
+              "F": {
+                "name": "female",
+                "n": 1296,
+                "positives": 208,
+                "base_rate": 0.1605,
+                "flagged_share": 0.1813,
+                "recall": 0.6683,
+                "fpr": 0.0882,
+                "precision": 0.5915
+              },
+              "M": {
+                "name": "male",
+                "n": 1704,
+                "positives": 302,
+                "base_rate": 0.1772,
+                "flagged_share": 0.2142,
+                "recall": 0.7285,
+                "fpr": 0.1034,
+                "precision": 0.6027
+              }
+            },
+            "recall_gap": 0.0602,
+            "fpr_gap": 0.0152,
+            "higher_recall_group": "male",
+            "higher_fpr_group": "male"
+          },
+          "first_gen": {
+            "groups": {
+              "1": {
+                "name": "first-gen",
+                "n": 1145,
+                "positives": 222,
+                "base_rate": 0.1939,
+                "flagged_share": 0.2288,
+                "recall": 0.7342,
+                "fpr": 0.1073,
+                "precision": 0.6221
+              },
+              "0": {
+                "name": "continuing-gen",
+                "n": 1855,
+                "positives": 288,
+                "base_rate": 0.1553,
+                "flagged_share": 0.1822,
+                "recall": 0.6806,
+                "fpr": 0.0906,
+                "precision": 0.5799
+              }
+            },
+            "recall_gap": 0.0536,
+            "fpr_gap": 0.0167,
+            "higher_recall_group": "first-gen",
+            "higher_fpr_group": "first-gen"
+          },
+          "remote_connectivity": {
+            "groups": {
+              "1": {
+                "name": "weak home internet",
+                "n": 816,
+                "positives": 150,
+                "base_rate": 0.1838,
+                "flagged_share": 0.2096,
+                "recall": 0.72,
+                "fpr": 0.0946,
+                "precision": 0.6316
+              },
+              "0": {
+                "name": "good internet",
+                "n": 2184,
+                "positives": 360,
+                "base_rate": 0.1648,
+                "flagged_share": 0.1964,
+                "recall": 0.6972,
+                "fpr": 0.0976,
+                "precision": 0.5851
+              }
+            },
+            "recall_gap": 0.0228,
+            "fpr_gap": 0.003,
+            "higher_recall_group": "weak home internet",
+            "higher_fpr_group": "good internet"
+          }
+        },
+        "fairness_gap_ci95_T4": {
+          "gender": {
+            "recall_gap": {
+              "ci95": [
+                0.0035,
+                0.1369
+              ],
+              "sd": 0.0374,
+              "share_of_replicates_within_gate": 0.419
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0008,
+                0.0375
+              ],
+              "sd": 0.0104,
+              "share_of_replicates_within_gate": 0.997
+            }
+          },
+          "first_gen": {
+            "recall_gap": {
+              "ci95": [
+                0.003,
+                0.135
+              ],
+              "sd": 0.0363,
+              "share_of_replicates_within_gate": 0.46
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.001,
+                0.0414
+              ],
+              "sd": 0.0113,
+              "share_of_replicates_within_gate": 0.996
+            }
+          },
+          "remote_connectivity": {
+            "recall_gap": {
+              "ci95": [
+                0.0017,
+                0.1099
+              ],
+              "sd": 0.0297,
+              "share_of_replicates_within_gate": 0.682
+            },
+            "fpr_gap": {
+              "ci95": [
+                0.0004,
+                0.0305
+              ],
+              "sd": 0.0082,
+              "share_of_replicates_within_gate": 1.0
+            }
+          }
+        },
+        "calibration_bins_T4": [
+          {
+            "bin": 0,
+            "lo": 0.0,
+            "hi": 0.1,
+            "n": 1741,
+            "mean_predicted": 0.0426,
+            "observed_rate": 0.035
+          },
+          {
+            "bin": 1,
+            "lo": 0.1,
+            "hi": 0.2,
+            "n": 441,
+            "mean_predicted": 0.1293,
+            "observed_rate": 0.1111
+          },
+          {
+            "bin": 2,
+            "lo": 0.2,
+            "hi": 0.3,
+            "n": 233,
+            "mean_predicted": 0.2313,
+            "observed_rate": 0.2017
+          },
+          {
+            "bin": 3,
+            "lo": 0.3,
+            "hi": 0.4,
+            "n": 160,
+            "mean_predicted": 0.3709,
+            "observed_rate": 0.3438
+          },
+          {
+            "bin": 4,
+            "lo": 0.4,
+            "hi": 0.5,
+            "n": 73,
+            "mean_predicted": 0.4727,
+            "observed_rate": 0.4521
+          },
+          {
+            "bin": 5,
+            "lo": 0.5,
+            "hi": 0.6,
+            "n": 1,
+            "mean_predicted": 0.5,
+            "observed_rate": 1.0
+          },
+          {
+            "bin": 6,
+            "lo": 0.6,
+            "hi": 0.7,
+            "n": 108,
+            "mean_predicted": 0.6406,
+            "observed_rate": 0.5278
+          },
+          {
+            "bin": 7,
+            "lo": 0.7,
+            "hi": 0.8,
+            "n": 92,
+            "mean_predicted": 0.7368,
+            "observed_rate": 0.7391
+          },
+          {
+            "bin": 8,
+            "lo": 0.8,
+            "hi": 0.9,
+            "n": 29,
+            "mean_predicted": 0.8156,
+            "observed_rate": 0.7931
+          },
+          {
+            "bin": 9,
+            "lo": 0.9,
+            "hi": 1.0,
+            "n": 122,
+            "mean_predicted": 0.9563,
+            "observed_rate": 0.9508
+          }
+        ],
+        "capacity_cut_T4": {
+          "k": 600,
+          "cut_probability": 0.2745,
+          "rows_tied_at_cut": 39,
+          "tied_rows_flagged": 15,
+          "tie_break": "raw (pre-calibration) score, then fixed-seed random"
+        },
+        "operational": {
+          "train_time_s": 0.288,
+          "latency_ms": {
+            "p50": 3.0908,
+            "p95": 5.618,
+            "p99": 6.9893,
+            "mean": 3.4708,
+            "n_calls": 1000
+          },
+          "latency_ms_p50": 3.0908,
+          "batch_12k_rows_s": 0.0085,
+          "model_size_kb": 21.6426,
+          "model_size_kb_uncompressed": 59.3232,
+          "within_5mb_budget": true
+        },
+        "gates": [
+          {
+            "gate": "ROC-AUC",
+            "metric": "roc_auc",
+            "op": ">=",
+            "threshold": 0.8,
+            "kind": "performance",
+            "value": 0.8819,
+            "passed": true
+          },
+          {
+            "gate": "Recall@top20",
+            "metric": "recall_at_capacity",
+            "op": ">=",
+            "threshold": 0.6,
+            "kind": "performance",
+            "value": 0.7039,
+            "passed": true
+          },
+          {
+            "gate": "ECE (10 bins)",
+            "metric": "ece",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "calibration",
+            "value": 0.016,
+            "passed": true
+          },
+          {
+            "gate": "Max subgroup recall gap",
+            "metric": "max_recall_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.0602,
+            "passed": false
+          },
+          {
+            "gate": "Max subgroup FPR gap",
+            "metric": "max_fpr_gap",
+            "op": "<=",
+            "threshold": 0.05,
+            "kind": "fairness",
+            "value": 0.0167,
+            "passed": true
+          },
+          {
+            "gate": "Single-row latency p50 (ms)",
+            "metric": "latency_ms_p50",
+            "op": "<=",
+            "threshold": 50.0,
+            "kind": "operational",
+            "value": 3.0908,
+            "passed": true
+          }
+        ],
+        "passed_all_gates": false,
+        "passed_non_fairness_gates": true,
+        "failed_gates": [
+          "Max subgroup recall gap"
+        ],
+        "artifact": {
+          "path": "artifacts/earlyalert/v3.joblib",
+          "size_kb": 21.6426,
+          "size_kb_uncompressed": 59.3232,
+          "sha256": "0bcd67c1bde40c4c0fdc3071280f623e788f66047fa1640ae57fdc80889bbac4",
+          "joblib_compress": 3
+        }
+      }
+    },
+    "v3_raw_score_roc_auc_T4": 0.8824,
+    "headline_metric_ci95_T4": {
+      "v1": {
+        "roc_auc": [
+          0.8706,
+          0.9048
+        ],
+        "pr_auc": [
+          0.6915,
+          0.7634
+        ],
+        "recall_at_capacity": [
+          0.6716,
+          0.7505
+        ]
+      },
+      "v2": {
+        "roc_auc": [
+          0.8534,
+          0.892
+        ],
+        "pr_auc": [
+          0.6731,
+          0.7455
+        ],
+        "recall_at_capacity": [
+          0.654,
+          0.7327
+        ]
+      },
+      "v3": {
+        "roc_auc": [
+          0.8649,
+          0.8998
+        ],
+        "pr_auc": [
+          0.6634,
+          0.7348
+        ],
+        "recall_at_capacity": [
+          0.6625,
+          0.7452
+        ]
+      }
+    },
+    "roc_auc_paired_differences_T4": {
+      "v1_minus_v3": {
+        "diff": 0.0056,
+        "ci95": [
+          0.0005,
+          0.0111
+        ],
+        "sd": 0.0026
+      },
+      "v1_minus_v2": {
+        "diff": 0.0154,
+        "ci95": [
+          0.0079,
+          0.0228
+        ],
+        "sd": 0.0037
+      },
+      "v3_minus_v2": {
+        "diff": 0.0098,
+        "ci95": [
+          0.0023,
+          0.0167
+        ],
+        "sd": 0.0036
+      }
+    },
+    "run_work_time_s": {
+      "v1": 5.1301,
+      "v2": 17.1149,
+      "v3": 59.7401
+    },
+    "v3_tuning": {
+      "trials": [
+        {
+          "trial": 1,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 8,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 166,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3015,
+          "val_roc_auc": 0.8728,
+          "fit_time_s": 2.0169
+        },
+        {
+          "trial": 2,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 8,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 162,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3013,
+          "val_roc_auc": 0.8728,
+          "fit_time_s": 3.1729
+        },
+        {
+          "trial": 3,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 16,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 131,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3034,
+          "val_roc_auc": 0.8713,
+          "fit_time_s": 3.303
+        },
+        {
+          "trial": 4,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 16,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 136,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3023,
+          "val_roc_auc": 0.8723,
+          "fit_time_s": 3.5332
+        },
+        {
+          "trial": 5,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 114,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3065,
+          "val_roc_auc": 0.8686,
+          "fit_time_s": 3.7836
+        },
+        {
+          "trial": 6,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 124,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3036,
+          "val_roc_auc": 0.8716,
+          "fit_time_s": 4.6336
+        },
+        {
+          "trial": 7,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 8,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 53,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3006,
+          "val_roc_auc": 0.8727,
+          "fit_time_s": 1.7562
+        },
+        {
+          "trial": 8,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 8,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 44,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3012,
+          "val_roc_auc": 0.8731,
+          "fit_time_s": 0.8798
+        },
+        {
+          "trial": 9,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 16,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 38,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3034,
+          "val_roc_auc": 0.8712,
+          "fit_time_s": 3.2921
+        },
+        {
+          "trial": 10,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 16,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 40,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3031,
+          "val_roc_auc": 0.8704,
+          "fit_time_s": 1.3654
+        },
+        {
+          "trial": 11,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 20,
+          "l2_regularization": 1.0,
+          "best_n_iter": 40,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3055,
+          "val_roc_auc": 0.8694,
+          "fit_time_s": 2.4626
+        },
+        {
+          "trial": 12,
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 80,
+          "l2_regularization": 1.0,
+          "best_n_iter": 33,
+          "hit_iteration_cap": false,
+          "val_log_loss": 0.3048,
+          "val_roc_auc": 0.871,
+          "fit_time_s": 4.0181
+        }
+      ],
+      "best": {
+        "trial": 7,
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 8,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0,
+        "best_n_iter": 53,
+        "hit_iteration_cap": false,
+        "val_log_loss": 0.3006,
+        "val_roc_auc": 0.8727,
+        "fit_time_s": 1.7562
+      },
+      "tuning_time_s": 34.2175
+    },
+    "v3_mitigation": {
+      "rule": "Decided on validation T3 only (test T4 untouched): a candidate is eligible if its T3 ROC-AUC is at most 0.01 below no-mitigation; among eligible candidates take the one that fails the fewest fairness gates, then has the smallest largest gap; keep it only if that is strictly better than no mitigation.",
+      "chosen": "robust_features",
+      "chosen_label": "Drop internet-dependent telemetry",
+      "decision_text": "Kept 'Drop internet-dependent telemetry'. Decision on T3: largest gated gap 12.6 pp without mitigation vs 11.8 pp with it (paired 95 % CI of the change -3.7 to +3.4 pp, so the improvement is not statistically clear); T3 ROC-AUC change +0.001. Check on T4: weak-internet FPR gap 1.7 -> 0.3 pp, first-gen FPR gap 2.5 -> 1.7 pp, largest gated gap 8.3 -> 6.0 pp, ROC-AUC +0.002.",
+      "best_alternative_by_T3_gap": "robust_features",
+      "candidates": {
+        "none": {
+          "label": "No mitigation",
+          "n_iter": 53,
+          "val_roc_auc": 0.8727,
+          "val_roc_auc_delta_vs_none": 0.0,
+          "val_roc_auc_delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "val_max_recall_gap": 0.1259,
+          "val_max_fpr_gap": 0.0288,
+          "val_gaps": {
+            "gender": {
+              "recall_gap": 0.1259,
+              "fpr_gap": 0.0083
+            },
+            "first_gen": {
+              "recall_gap": 0.0783,
+              "fpr_gap": 0.0288
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0511,
+              "fpr_gap": 0.0263
+            }
+          },
+          "val_max_gap": 0.1259,
+          "val_max_gap_delta_vs_none": 0.0,
+          "val_max_gap_delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "val_fairness_gates_failed": 1,
+          "eligible_auc_within_tolerance": true,
+          "chosen": false,
+          "test_roc_auc": 0.8798,
+          "test_roc_auc_raw": 0.8817,
+          "test_recall_at_capacity": 0.7098,
+          "test_ece": 0.0125,
+          "test_max_recall_gap": 0.0832,
+          "test_max_fpr_gap": 0.0254,
+          "test_gaps": {
+            "gender": {
+              "recall_gap": 0.0377,
+              "fpr_gap": 0.0131,
+              "recall_gap_ci95": [
+                0.0027,
+                0.1215
+              ],
+              "fpr_gap_ci95": [
+                0.0007,
+                0.0354
+              ]
+            },
+            "first_gen": {
+              "recall_gap": 0.0832,
+              "fpr_gap": 0.0254,
+              "recall_gap_ci95": [
+                0.0119,
+                0.1629
+              ],
+              "fpr_gap_ci95": [
+                0.0023,
+                0.0494
+              ]
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0616,
+              "fpr_gap": 0.0171,
+              "recall_gap_ci95": [
+                0.0039,
+                0.1451
+              ],
+              "fpr_gap_ci95": [
+                0.0012,
+                0.0448
+              ]
+            }
+          }
+        },
+        "robust_features": {
+          "label": "Drop internet-dependent telemetry",
+          "n_iter": 46,
+          "val_roc_auc": 0.8739,
+          "val_roc_auc_delta_vs_none": 0.0012,
+          "val_roc_auc_delta_ci95": [
+            -0.0029,
+            0.0055
+          ],
+          "val_max_recall_gap": 0.1184,
+          "val_max_fpr_gap": 0.0165,
+          "val_gaps": {
+            "gender": {
+              "recall_gap": 0.1184,
+              "fpr_gap": 0.0116
+            },
+            "first_gen": {
+              "recall_gap": 0.0932,
+              "fpr_gap": 0.0165
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0172,
+              "fpr_gap": 0.0111
+            }
+          },
+          "val_max_gap": 0.1184,
+          "val_max_gap_delta_vs_none": -0.0075,
+          "val_max_gap_delta_ci95": [
+            -0.0369,
+            0.0336
+          ],
+          "val_fairness_gates_failed": 1,
+          "eligible_auc_within_tolerance": true,
+          "chosen": true,
+          "test_roc_auc": 0.8819,
+          "test_roc_auc_raw": 0.8824,
+          "test_recall_at_capacity": 0.7039,
+          "test_ece": 0.016,
+          "test_max_recall_gap": 0.0602,
+          "test_max_fpr_gap": 0.0167,
+          "test_gaps": {
+            "gender": {
+              "recall_gap": 0.0602,
+              "fpr_gap": 0.0152,
+              "recall_gap_ci95": [
+                0.0035,
+                0.1369
+              ],
+              "fpr_gap_ci95": [
+                0.0008,
+                0.0375
+              ]
+            },
+            "first_gen": {
+              "recall_gap": 0.0536,
+              "fpr_gap": 0.0167,
+              "recall_gap_ci95": [
+                0.003,
+                0.135
+              ],
+              "fpr_gap_ci95": [
+                0.001,
+                0.0414
+              ]
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0228,
+              "fpr_gap": 0.003,
+              "recall_gap_ci95": [
+                0.0017,
+                0.1099
+              ],
+              "fpr_gap_ci95": [
+                0.0004,
+                0.0305
+              ]
+            }
+          }
+        },
+        "reweighing": {
+          "label": "Reweighing (gender x first-gen x label)",
+          "n_iter": 54,
+          "val_roc_auc": 0.8723,
+          "val_roc_auc_delta_vs_none": -0.0004,
+          "val_roc_auc_delta_ci95": [
+            -0.0027,
+            0.0019
+          ],
+          "val_max_recall_gap": 0.1188,
+          "val_max_fpr_gap": 0.0268,
+          "val_gaps": {
+            "gender": {
+              "recall_gap": 0.1188,
+              "fpr_gap": 0.008
+            },
+            "first_gen": {
+              "recall_gap": 0.0772,
+              "fpr_gap": 0.0268
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0378,
+              "fpr_gap": 0.0182
+            }
+          },
+          "val_max_gap": 0.1188,
+          "val_max_gap_delta_vs_none": -0.0071,
+          "val_max_gap_delta_ci95": [
+            -0.0294,
+            0.0178
+          ],
+          "val_fairness_gates_failed": 1,
+          "eligible_auc_within_tolerance": true,
+          "chosen": false,
+          "test_roc_auc": 0.8801,
+          "test_roc_auc_raw": 0.881,
+          "test_recall_at_capacity": 0.7098,
+          "test_ece": 0.0146,
+          "test_max_recall_gap": 0.0991,
+          "test_max_fpr_gap": 0.0186,
+          "test_gaps": {
+            "gender": {
+              "recall_gap": 0.0377,
+              "fpr_gap": 0.0065,
+              "recall_gap_ci95": [
+                0.0016,
+                0.1172
+              ],
+              "fpr_gap_ci95": [
+                0.0005,
+                0.0288
+              ]
+            },
+            "first_gen": {
+              "recall_gap": 0.0991,
+              "fpr_gap": 0.0186,
+              "recall_gap_ci95": [
+                0.0205,
+                0.1827
+              ],
+              "fpr_gap_ci95": [
+                0.0013,
+                0.0419
+              ]
+            },
+            "remote_connectivity": {
+              "recall_gap": 0.0711,
+              "fpr_gap": 0.0232,
+              "recall_gap_ci95": [
+                0.0057,
+                0.1517
+              ],
+              "fpr_gap_ci95": [
+                0.0017,
+                0.0515
+              ]
+            }
+          }
+        }
+      },
+      "selection_time_s": 13.1179
+    },
+    "registry": {
+      "champion": null,
+      "challenger": "v1",
+      "ranking_by_test_roc_auc": [
+        "v1",
+        "v3",
+        "v2"
+      ],
+      "focus_model_for_card": "v1",
+      "registry_file": "artifacts/earlyalert/registry.json",
+      "model_card": "artifacts/earlyalert/model_card_v1.md",
+      "mlruns": "artifacts/mlruns.json"
+    },
+    "risk_bands": {
+      "model": "v1",
+      "derived_on": "T3 (validation) score distribution, frozen for T4 and online use",
+      "high_if_probability_at_least": 0.287,
+      "medium_if_probability_at_least": 0.1059,
+      "meaning": {
+        "high": "advisor outreach list (top 20 % on T3)",
+        "medium": "watch list / automated LMS nudge (next 20 %)",
+        "low": "no action"
+      },
+      "share_of_T4_students": {
+        "high": 0.205,
+        "medium": 0.2103,
+        "low": 0.5847
+      }
+    },
+    "permutation_importance": {
+      "model": "v1",
+      "scoring": "roc_auc",
+      "n_repeats": 10,
+      "features": [
+        {
+          "feature": "prior_cgpa",
+          "label": "Prior CGPA",
+          "mean": 0.0488,
+          "std": 0.0049
+        },
+        {
+          "feature": "submission_rate",
+          "label": "Submission rate",
+          "mean": 0.0255,
+          "std": 0.0038
+        },
+        {
+          "feature": "quiz_avg",
+          "label": "Quiz average",
+          "mean": 0.0199,
+          "std": 0.0022
+        },
+        {
+          "feature": "attendance_rate",
+          "label": "Attendance rate",
+          "mean": 0.0191,
+          "std": 0.0031
+        },
+        {
+          "feature": "video_minutes_per_week",
+          "label": "Video minutes / week",
+          "mean": 0.0032,
+          "std": 0.0014
+        },
+        {
+          "feature": "late_ratio",
+          "label": "Late-submission ratio",
+          "mean": 0.001,
+          "std": 0.0006
+        },
+        {
+          "feature": "program",
+          "label": "Program",
+          "mean": 0.0009,
+          "std": 0.0005
+        },
+        {
+          "feature": "active_minutes_per_week",
+          "label": "LMS active minutes / week",
+          "mean": 0.0004,
+          "std": 0.0003
+        },
+        {
+          "feature": "forum_posts",
+          "label": "Forum posts",
+          "mean": 0.0002,
+          "std": 0.0003
+        },
+        {
+          "feature": "logins_per_week",
+          "label": "LMS logins / week",
+          "mean": 0.0,
+          "std": 0.0001
+        },
+        {
+          "feature": "credit_load",
+          "label": "Credit load",
+          "mean": -0.0,
+          "std": 0.0
+        }
+      ],
+      "time_s": 0.3986
+    },
+    "solved_example": {
+      "model": "v1",
+      "model_stage": "challenger",
+      "student_key": "psk-b3eddf2442 (synthetic, pseudonymised)",
+      "term": "T4",
+      "selection_rule": "pre-declared: the T4 student ranked at the 90th percentile of predicted risk",
+      "inputs": {
+        "logins_per_week": 1.67,
+        "active_minutes_per_week": 70.1,
+        "submission_rate": 0.625,
+        "late_ratio": 0.2,
+        "quiz_avg": 52.7,
+        "forum_posts": 0.0,
+        "attendance_rate": 0.583,
+        "video_minutes_per_week": 20.3,
+        "prior_cgpa": 2.35,
+        "credit_load": 16.0,
+        "program": "BBA"
+      },
+      "risk_probability": 0.5463,
+      "risk_band": "high",
+      "rank_in_T4": "301 of 3000 (top 10 %)",
+      "in_advisor_outreach_list_T4": true,
+      "explanation_method": "feature ablation to the training median (mode for program): contribution = risk now minus risk with only that feature set to the reference value",
+      "top_factors": [
+        {
+          "feature": "attendance_rate",
+          "label": "Attendance rate",
+          "value": 0.583,
+          "reference_value": 0.917,
+          "risk_if_set_to_reference": 0.2762,
+          "contribution_pp": 27.0123
+        },
+        {
+          "feature": "prior_cgpa",
+          "label": "Prior CGPA",
+          "value": 2.35,
+          "reference_value": 2.93,
+          "risk_if_set_to_reference": 0.3559,
+          "contribution_pp": 19.0415
+        },
+        {
+          "feature": "submission_rate",
+          "label": "Submission rate",
+          "value": 0.625,
+          "reference_value": 0.875,
+          "risk_if_set_to_reference": 0.3969,
+          "contribution_pp": 14.9422
+        },
+        {
+          "feature": "quiz_avg",
+          "label": "Quiz average",
+          "value": 52.7,
+          "reference_value": 62.9,
+          "risk_if_set_to_reference": 0.4698,
+          "contribution_pp": 7.6445
+        }
+      ],
+      "all_factors": [
+        {
+          "feature": "attendance_rate",
+          "label": "Attendance rate",
+          "value": 0.583,
+          "reference_value": 0.917,
+          "risk_if_set_to_reference": 0.2762,
+          "contribution_pp": 27.0123
+        },
+        {
+          "feature": "prior_cgpa",
+          "label": "Prior CGPA",
+          "value": 2.35,
+          "reference_value": 2.93,
+          "risk_if_set_to_reference": 0.3559,
+          "contribution_pp": 19.0415
+        },
+        {
+          "feature": "submission_rate",
+          "label": "Submission rate",
+          "value": 0.625,
+          "reference_value": 0.875,
+          "risk_if_set_to_reference": 0.3969,
+          "contribution_pp": 14.9422
+        },
+        {
+          "feature": "quiz_avg",
+          "label": "Quiz average",
+          "value": 52.7,
+          "reference_value": 62.9,
+          "risk_if_set_to_reference": 0.4698,
+          "contribution_pp": 7.6445
+        },
+        {
+          "feature": "program",
+          "label": "Program",
+          "value": "BBA",
+          "reference_value": "CS",
+          "risk_if_set_to_reference": 0.6131,
+          "contribution_pp": -6.6828
+        },
+        {
+          "feature": "video_minutes_per_week",
+          "label": "Video minutes / week",
+          "value": 20.3,
+          "reference_value": 42.7,
+          "risk_if_set_to_reference": 0.5289,
+          "contribution_pp": 1.7412
+        },
+        {
+          "feature": "active_minutes_per_week",
+          "label": "LMS active minutes / week",
+          "value": 70.1,
+          "reference_value": 122.45,
+          "risk_if_set_to_reference": 0.5378,
+          "contribution_pp": 0.8458
+        },
+        {
+          "feature": "late_ratio",
+          "label": "Late-submission ratio",
+          "value": 0.2,
+          "reference_value": 0.143,
+          "risk_if_set_to_reference": 0.5384,
+          "contribution_pp": 0.7876
+        },
+        {
+          "feature": "forum_posts",
+          "label": "Forum posts",
+          "value": 0.0,
+          "reference_value": 1.0,
+          "risk_if_set_to_reference": 0.539,
+          "contribution_pp": 0.729
+        },
+        {
+          "feature": "logins_per_week",
+          "label": "LMS logins / week",
+          "value": 1.67,
+          "reference_value": 4.0,
+          "risk_if_set_to_reference": 0.5489,
+          "contribution_pp": -0.259
+        },
+        {
+          "feature": "credit_load",
+          "label": "Credit load",
+          "value": 16.0,
+          "reference_value": 17.0,
+          "risk_if_set_to_reference": 0.5455,
+          "contribution_pp": 0.0748
+        }
+      ],
+      "risk_of_median_reference_student": 0.0733,
+      "sum_of_contributions_pp": 65.8771,
+      "gap_to_reference_pp": 47.2931,
+      "actual_synthetic_outcome": 1,
+      "note": "evaluation-only attributes (gender, first_gen, remote_connectivity) are not model inputs and not shown"
+    },
+    "artifact_checks": {
+      "v1": {
+        "loaded_in_fresh_process_from_other_cwd": true,
+        "max_abs_diff_vs_in_process": 0.0,
+        "max_abs_diff_when_sensitive_columns_shuffled": 0.0,
+        "passed": true
+      },
+      "v2": {
+        "loaded_in_fresh_process_from_other_cwd": true,
+        "max_abs_diff_vs_in_process": 0.0,
+        "max_abs_diff_when_sensitive_columns_shuffled": 0.0,
+        "passed": true
+      },
+      "v3": {
+        "loaded_in_fresh_process_from_other_cwd": true,
+        "max_abs_diff_vs_in_process": 0.0,
+        "max_abs_diff_when_sensitive_columns_shuffled": 0.0,
+        "passed": true
+      }
+    },
+    "runtime_s": 85.6039
+  },
+  "chart_data": {
+    "s1_model_comparison": {
+      "categories": [
+        "ROC-AUC",
+        "PR-AUC",
+        "Recall @ top 20 %"
+      ],
+      "series": [
+        {
+          "name": "v1 Logistic regression (challenger)",
+          "version": "v1",
+          "values": [
+            0.8875,
+            0.7266,
+            0.7098
+          ],
+          "ci95": [
+            [
+              0.8706,
+              0.9048
+            ],
+            [
+              0.6915,
+              0.7634
+            ],
+            [
+              0.6716,
+              0.7505
+            ]
+          ],
+          "color": "#1F2937",
+          "highlight": false
+        },
+        {
+          "name": "v2 Random forest",
+          "version": "v2",
+          "values": [
+            0.8721,
+            0.708,
+            0.6941
+          ],
+          "ci95": [
+            [
+              0.8534,
+              0.892
+            ],
+            [
+              0.6731,
+              0.7455
+            ],
+            [
+              0.654,
+              0.7327
+            ]
+          ],
+          "color": "#64748B",
+          "highlight": false
+        },
+        {
+          "name": "v3 Gradient boosting + isotonic",
+          "version": "v3",
+          "values": [
+            0.8819,
+            0.698,
+            0.7039
+          ],
+          "ci95": [
+            [
+              0.8649,
+              0.8998
+            ],
+            [
+              0.6634,
+              0.7348
+            ],
+            [
+              0.6625,
+              0.7452
+            ]
+          ],
+          "color": "#94A3B8",
+          "highlight": false
+        }
+      ],
+      "gates": {
+        "ROC-AUC": 0.8,
+        "Recall @ top 20 %": 0.6
+      },
+      "y_label": "Score on test term T4"
+    },
+    "s1_roc": {
+      "series": [
+        {
+          "name": "v1 Logistic regression (challenger)",
+          "version": "v1",
+          "auc": 0.8875,
+          "fpr": [
+            0.0,
+            0.0,
+            0.0004,
+            0.0016,
+            0.002,
+            0.0024,
+            0.0028,
+            0.0036,
+            0.004,
+            0.0044,
+            0.0048,
+            0.0056,
+            0.006,
+            0.0064,
+            0.0068,
+            0.008,
+            0.0084,
+            0.0088,
+            0.0096,
+            0.0104,
+            0.0108,
+            0.0112,
+            0.0124,
+            0.0133,
+            0.0137,
+            0.0145,
+            0.0153,
+            0.0161,
+            0.0169,
+            0.0173,
+            0.0177,
+            0.0193,
+            0.0205,
+            0.0209,
+            0.0217,
+            0.0225,
+            0.0233,
+            0.0237,
+            0.0245,
+            0.0265,
+            0.0269,
+            0.0273,
+            0.0285,
+            0.0309,
+            0.0317,
+            0.0325,
+            0.0333,
+            0.0345,
+            0.0357,
+            0.0373,
+            0.0378,
+            0.0402,
+            0.0406,
+            0.0414,
+            0.0418,
+            0.043,
+            0.0434,
+            0.0442,
+            0.0462,
+            0.0486,
+            0.049,
+            0.0498,
+            0.0506,
+            0.0558,
+            0.0562,
+            0.0566,
+            0.0574,
+            0.0586,
+            0.059,
+            0.0594,
+            0.0606,
+            0.0618,
+            0.0622,
+            0.0627,
+            0.0631,
+            0.0655,
+            0.0663,
+            0.0679,
+            0.0707,
+            0.0719,
+            0.0731,
+            0.0739,
+            0.0743,
+            0.0751,
+            0.0759,
+            0.0763,
+            0.0775,
+            0.0815,
+            0.0823,
+            0.0827,
+            0.0847,
+            0.088,
+            0.0896,
+            0.0908,
+            0.0956,
+            0.0976,
+            0.1004,
+            0.1012,
+            0.1016,
+            0.1056,
+            0.1064,
+            0.1084,
+            0.1116,
+            0.1141,
+            0.1149,
+            0.1165,
+            0.1177,
+            0.1229,
+            0.1241,
+            0.1261,
+            0.1277,
+            0.1285,
+            0.1309,
+            0.1325,
+            0.1337,
+            0.1434,
+            0.1474,
+            0.1486,
+            0.1502,
+            0.1538,
+            0.161,
+            0.1647,
+            0.1663,
+            0.1711,
+            0.1727,
+            0.1835,
+            0.1855,
+            0.1884,
+            0.1908,
+            0.1916,
+            0.194,
+            0.2048,
+            0.2056,
+            0.206,
+            0.2064,
+            0.2133,
+            0.2157,
+            0.2177,
+            0.2317,
+            0.2434,
+            0.2438,
+            0.2498,
+            0.2506,
+            0.2542,
+            0.2582,
+            0.2635,
+            0.2727,
+            0.2739,
+            0.2924,
+            0.3,
+            0.3004,
+            0.3056,
+            0.3096,
+            0.3108,
+            0.3201,
+            0.3301,
+            0.3558,
+            0.3635,
+            0.3663,
+            0.3787,
+            0.3835,
+            0.3863,
+            0.388,
+            0.4012,
+            0.406,
+            0.4068,
+            0.4084,
+            0.4237,
+            0.4245,
+            0.4257,
+            0.4313,
+            0.4538,
+            0.4944,
+            0.506,
+            0.5305,
+            0.5534,
+            0.5578,
+            0.5594,
+            0.5755,
+            0.5859,
+            0.6149,
+            0.6169,
+            0.6369,
+            0.6538,
+            0.6655,
+            0.6723,
+            0.6771,
+            0.6896,
+            0.7044,
+            0.7185,
+            0.7325,
+            0.7735,
+            0.7747,
+            0.8201,
+            0.8422,
+            0.906,
+            0.9064,
+            0.9201,
+            0.9301,
+            1.0
+          ],
+          "tpr": [
+            0.0,
+            0.149,
+            0.1529,
+            0.1804,
+            0.1843,
+            0.1961,
+            0.2098,
+            0.2176,
+            0.2373,
+            0.2529,
+            0.2647,
+            0.2784,
+            0.2882,
+            0.3059,
+            0.3078,
+            0.3098,
+            0.3118,
+            0.3314,
+            0.3686,
+            0.3706,
+            0.3784,
+            0.3863,
+            0.3902,
+            0.3941,
+            0.4,
+            0.4216,
+            0.4353,
+            0.4412,
+            0.4451,
+            0.449,
+            0.4529,
+            0.4608,
+            0.4667,
+            0.4745,
+            0.4765,
+            0.4784,
+            0.4804,
+            0.5,
+            0.502,
+            0.5039,
+            0.5078,
+            0.5157,
+            0.5216,
+            0.5255,
+            0.5314,
+            0.5353,
+            0.5373,
+            0.5392,
+            0.5412,
+            0.5471,
+            0.5588,
+            0.5608,
+            0.5627,
+            0.5667,
+            0.5725,
+            0.5765,
+            0.5784,
+            0.5843,
+            0.5863,
+            0.5902,
+            0.5922,
+            0.602,
+            0.6039,
+            0.6059,
+            0.6078,
+            0.6118,
+            0.6137,
+            0.6176,
+            0.6196,
+            0.6255,
+            0.6275,
+            0.6294,
+            0.6333,
+            0.6412,
+            0.6431,
+            0.6451,
+            0.6471,
+            0.6549,
+            0.6569,
+            0.6588,
+            0.6608,
+            0.6667,
+            0.6686,
+            0.6706,
+            0.6725,
+            0.6804,
+            0.6824,
+            0.6843,
+            0.6863,
+            0.6961,
+            0.698,
+            0.7,
+            0.702,
+            0.7059,
+            0.7118,
+            0.7137,
+            0.7157,
+            0.7196,
+            0.7216,
+            0.7255,
+            0.7294,
+            0.7333,
+            0.7353,
+            0.7373,
+            0.7392,
+            0.7431,
+            0.7451,
+            0.7471,
+            0.749,
+            0.7529,
+            0.7549,
+            0.7569,
+            0.7608,
+            0.7686,
+            0.7706,
+            0.7745,
+            0.7784,
+            0.7863,
+            0.7882,
+            0.7902,
+            0.7922,
+            0.7961,
+            0.8,
+            0.802,
+            0.8039,
+            0.8078,
+            0.8098,
+            0.8118,
+            0.8157,
+            0.8196,
+            0.8216,
+            0.8235,
+            0.8255,
+            0.8294,
+            0.8314,
+            0.8333,
+            0.8353,
+            0.8392,
+            0.8412,
+            0.8431,
+            0.8451,
+            0.851,
+            0.8529,
+            0.8549,
+            0.8569,
+            0.8608,
+            0.8627,
+            0.8647,
+            0.8667,
+            0.8706,
+            0.8725,
+            0.8745,
+            0.8765,
+            0.8804,
+            0.8824,
+            0.8863,
+            0.8882,
+            0.8941,
+            0.8961,
+            0.898,
+            0.9,
+            0.9059,
+            0.9078,
+            0.9098,
+            0.9118,
+            0.9157,
+            0.9176,
+            0.9196,
+            0.9216,
+            0.9255,
+            0.9275,
+            0.9294,
+            0.9314,
+            0.9353,
+            0.9373,
+            0.9392,
+            0.9412,
+            0.9451,
+            0.9471,
+            0.949,
+            0.951,
+            0.9549,
+            0.9569,
+            0.9588,
+            0.9608,
+            0.9667,
+            0.9686,
+            0.9706,
+            0.9725,
+            0.9765,
+            0.9784,
+            0.9804,
+            0.9824,
+            0.9863,
+            0.9882,
+            0.9902,
+            0.9922,
+            0.9961,
+            0.998,
+            1.0
+          ],
+          "color": "#1F2937",
+          "operating_point_top20": {
+            "fpr": 0.0956,
+            "tpr": 0.7098
+          }
+        },
+        {
+          "name": "v2 Random forest",
+          "version": "v2",
+          "auc": 0.8721,
+          "fpr": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0004,
+            0.0004,
+            0.0008,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.0012,
+            0.002,
+            0.002,
+            0.002,
+            0.0028,
+            0.0036,
+            0.0036,
+            0.0036,
+            0.0036,
+            0.0036,
+            0.0044,
+            0.0048,
+            0.0052,
+            0.0056,
+            0.0056,
+            0.006,
+            0.006,
+            0.0064,
+            0.0064,
+            0.0068,
+            0.0076,
+            0.0076,
+            0.008,
+            0.0088,
+            0.0092,
+            0.0096,
+            0.0096,
+            0.01,
+            0.0104,
+            0.0104,
+            0.0104,
+            0.0116,
+            0.0124,
+            0.0133,
+            0.0133,
+            0.0137,
+            0.0145,
+            0.0153,
+            0.0153,
+            0.0157,
+            0.0169,
+            0.0173,
+            0.0173,
+            0.0189,
+            0.0189,
+            0.0205,
+            0.0213,
+            0.0217,
+            0.0221,
+            0.0221,
+            0.0241,
+            0.0245,
+            0.0245,
+            0.0249,
+            0.0257,
+            0.0261,
+            0.0265,
+            0.0289,
+            0.0293,
+            0.0329,
+            0.0341,
+            0.0349,
+            0.0353,
+            0.0369,
+            0.0382,
+            0.0386,
+            0.0394,
+            0.0402,
+            0.041,
+            0.0418,
+            0.0442,
+            0.0446,
+            0.0454,
+            0.047,
+            0.0494,
+            0.0518,
+            0.0534,
+            0.0546,
+            0.0558,
+            0.0566,
+            0.0574,
+            0.0594,
+            0.0602,
+            0.061,
+            0.0614,
+            0.0643,
+            0.0651,
+            0.0659,
+            0.0679,
+            0.0715,
+            0.0735,
+            0.0743,
+            0.0747,
+            0.0767,
+            0.0791,
+            0.0803,
+            0.0823,
+            0.0847,
+            0.0892,
+            0.0908,
+            0.092,
+            0.0936,
+            0.0956,
+            0.1016,
+            0.104,
+            0.1068,
+            0.1088,
+            0.1124,
+            0.1153,
+            0.1165,
+            0.1185,
+            0.1209,
+            0.1261,
+            0.1297,
+            0.1325,
+            0.1365,
+            0.1406,
+            0.1438,
+            0.1478,
+            0.151,
+            0.1582,
+            0.1643,
+            0.1683,
+            0.1711,
+            0.1775,
+            0.1855,
+            0.1884,
+            0.1932,
+            0.1972,
+            0.2072,
+            0.212,
+            0.2161,
+            0.2209,
+            0.2249,
+            0.2361,
+            0.2438,
+            0.2498,
+            0.2542,
+            0.2683,
+            0.2759,
+            0.2859,
+            0.2904,
+            0.2964,
+            0.3145,
+            0.3209,
+            0.3341,
+            0.3438,
+            0.3687,
+            0.3827,
+            0.396,
+            0.41,
+            0.4454,
+            0.4562,
+            0.4747,
+            0.4859,
+            0.504,
+            0.5349,
+            0.5542,
+            0.5731,
+            0.594,
+            0.6378,
+            0.6606,
+            0.6835,
+            0.702,
+            0.7305,
+            0.7835,
+            0.8108,
+            0.8361,
+            0.8598,
+            0.9201,
+            0.9434,
+            0.9631,
+            0.9807,
+            1.0
+          ],
+          "tpr": [
+            0.0,
+            0.002,
+            0.0059,
+            0.0098,
+            0.0157,
+            0.0294,
+            0.0373,
+            0.049,
+            0.0608,
+            0.0725,
+            0.0824,
+            0.0902,
+            0.102,
+            0.1137,
+            0.1235,
+            0.1353,
+            0.1373,
+            0.1412,
+            0.151,
+            0.1529,
+            0.1549,
+            0.1608,
+            0.1627,
+            0.1765,
+            0.1824,
+            0.1843,
+            0.1882,
+            0.2,
+            0.2059,
+            0.2157,
+            0.2196,
+            0.2235,
+            0.2314,
+            0.2333,
+            0.2392,
+            0.2451,
+            0.2549,
+            0.2627,
+            0.2667,
+            0.2745,
+            0.298,
+            0.302,
+            0.3098,
+            0.3137,
+            0.3255,
+            0.3353,
+            0.3412,
+            0.3431,
+            0.3451,
+            0.351,
+            0.351,
+            0.3549,
+            0.3608,
+            0.3667,
+            0.3765,
+            0.3804,
+            0.3824,
+            0.3843,
+            0.4,
+            0.402,
+            0.4039,
+            0.4059,
+            0.4137,
+            0.4137,
+            0.4176,
+            0.4196,
+            0.4216,
+            0.4333,
+            0.4373,
+            0.4412,
+            0.4431,
+            0.4471,
+            0.449,
+            0.451,
+            0.451,
+            0.4529,
+            0.4569,
+            0.4588,
+            0.4608,
+            0.4647,
+            0.4706,
+            0.4745,
+            0.4745,
+            0.4824,
+            0.4863,
+            0.4941,
+            0.4941,
+            0.498,
+            0.502,
+            0.5216,
+            0.5314,
+            0.5314,
+            0.5333,
+            0.5451,
+            0.5451,
+            0.549,
+            0.5529,
+            0.5569,
+            0.5706,
+            0.5725,
+            0.5765,
+            0.5784,
+            0.5863,
+            0.5902,
+            0.5902,
+            0.5961,
+            0.598,
+            0.6078,
+            0.6118,
+            0.6137,
+            0.6196,
+            0.6235,
+            0.6294,
+            0.6314,
+            0.6353,
+            0.6412,
+            0.649,
+            0.649,
+            0.6529,
+            0.6569,
+            0.6627,
+            0.6706,
+            0.6745,
+            0.6765,
+            0.6804,
+            0.6824,
+            0.6843,
+            0.6863,
+            0.6882,
+            0.6961,
+            0.7,
+            0.7,
+            0.7059,
+            0.7098,
+            0.7157,
+            0.7157,
+            0.7216,
+            0.7235,
+            0.7235,
+            0.7255,
+            0.7314,
+            0.7353,
+            0.7373,
+            0.7392,
+            0.7392,
+            0.749,
+            0.7627,
+            0.7686,
+            0.7745,
+            0.7784,
+            0.7804,
+            0.7863,
+            0.7922,
+            0.7961,
+            0.798,
+            0.8039,
+            0.8059,
+            0.8137,
+            0.8216,
+            0.8275,
+            0.8294,
+            0.8294,
+            0.8294,
+            0.8373,
+            0.8412,
+            0.8451,
+            0.851,
+            0.8569,
+            0.8627,
+            0.8647,
+            0.8706,
+            0.8765,
+            0.8804,
+            0.8843,
+            0.8843,
+            0.8882,
+            0.8941,
+            0.898,
+            0.898,
+            0.902,
+            0.9039,
+            0.9078,
+            0.9157,
+            0.9216,
+            0.9235,
+            0.9294,
+            0.9412,
+            0.9529,
+            0.9627,
+            0.9667,
+            0.9686,
+            0.9725,
+            0.9765,
+            0.9804,
+            0.9863,
+            0.9941,
+            0.9941,
+            0.998,
+            1.0,
+            1.0
+          ],
+          "color": "#64748B",
+          "operating_point_top20": {
+            "fpr": 0.0988,
+            "tpr": 0.6941
+          }
+        },
+        {
+          "name": "v3 Gradient boosting + isotonic",
+          "version": "v3",
+          "auc": 0.8819,
+          "fpr": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.002,
+            0.002,
+            0.0024,
+            0.0024,
+            0.0028,
+            0.0048,
+            0.0145,
+            0.0201,
+            0.0201,
+            0.0257,
+            0.0261,
+            0.0285,
+            0.0349,
+            0.0349,
+            0.051,
+            0.0932,
+            0.104,
+            0.1124,
+            0.1165,
+            0.1165,
+            0.1169,
+            0.1169,
+            0.1675,
+            0.1679,
+            0.1679,
+            0.1799,
+            0.1807,
+            0.1855,
+            0.2843,
+            0.2847,
+            0.3253,
+            0.3261,
+            0.3574,
+            0.5582,
+            0.6145,
+            0.6526,
+            0.6534,
+            0.7213,
+            0.7309,
+            0.9863,
+            1.0
+          ],
+          "tpr": [
+            0.0,
+            0.0451,
+            0.049,
+            0.1255,
+            0.1725,
+            0.2235,
+            0.2275,
+            0.2275,
+            0.2294,
+            0.2373,
+            0.2725,
+            0.4059,
+            0.4569,
+            0.4588,
+            0.4843,
+            0.4843,
+            0.4882,
+            0.5176,
+            0.5196,
+            0.5843,
+            0.6922,
+            0.7157,
+            0.7294,
+            0.7333,
+            0.7353,
+            0.7353,
+            0.7373,
+            0.7843,
+            0.7843,
+            0.7863,
+            0.802,
+            0.802,
+            0.8078,
+            0.8647,
+            0.8647,
+            0.8804,
+            0.8804,
+            0.898,
+            0.9412,
+            0.949,
+            0.9569,
+            0.9569,
+            0.9706,
+            0.9725,
+            1.0,
+            1.0
+          ],
+          "color": "#94A3B8",
+          "operating_point_top20": {
+            "fpr": 0.0968,
+            "tpr": 0.7039
+          }
+        }
+      ],
+      "x_label": "False-positive rate",
+      "y_label": "True-positive rate"
+    },
+    "s1_calibration": {
+      "series": [
+        {
+          "name": "v1 Logistic regression (challenger)",
+          "version": "v1",
+          "ece": 0.0211,
+          "mean_predicted": [
+            0.0357,
+            0.143,
+            0.2457,
+            0.3421,
+            0.4448,
+            0.5523,
+            0.651,
+            0.7445,
+            0.8537,
+            0.9488
+          ],
+          "observed_rate": [
+            0.0333,
+            0.0964,
+            0.2078,
+            0.3333,
+            0.4062,
+            0.6,
+            0.7412,
+            0.8596,
+            0.8871,
+            1.0
+          ],
+          "n_per_bin": [
+            1711,
+            467,
+            231,
+            126,
+            128,
+            85,
+            85,
+            57,
+            62,
+            48
+          ],
+          "color": "#1F2937"
+        },
+        {
+          "name": "v2 Random forest",
+          "version": "v2",
+          "ece": 0.0276,
+          "mean_predicted": [
+            0.0458,
+            0.1386,
+            0.2414,
+            0.3426,
+            0.4472,
+            0.5491,
+            0.6473,
+            0.7483,
+            0.8501,
+            0.9365
+          ],
+          "observed_rate": [
+            0.0365,
+            0.0918,
+            0.1832,
+            0.3404,
+            0.4622,
+            0.5065,
+            0.7206,
+            0.8421,
+            0.9388,
+            1.0
+          ],
+          "n_per_bin": [
+            1561,
+            588,
+            273,
+            141,
+            119,
+            77,
+            68,
+            76,
+            49,
+            48
+          ],
+          "color": "#64748B"
+        },
+        {
+          "name": "v3 Gradient boosting + isotonic",
+          "version": "v3",
+          "ece": 0.016,
+          "mean_predicted": [
+            0.0426,
+            0.1293,
+            0.2313,
+            0.3709,
+            0.4727,
+            0.5,
+            0.6406,
+            0.7368,
+            0.8156,
+            0.9563
+          ],
+          "observed_rate": [
+            0.035,
+            0.1111,
+            0.2017,
+            0.3438,
+            0.4521,
+            1.0,
+            0.5278,
+            0.7391,
+            0.7931,
+            0.9508
+          ],
+          "n_per_bin": [
+            1741,
+            441,
+            233,
+            160,
+            73,
+            1,
+            108,
+            92,
+            29,
+            122
+          ],
+          "color": "#94A3B8"
+        }
+      ],
+      "gate_ece": 0.05,
+      "bins": 10,
+      "draw_hollow_if_n_below": 20
+    },
+    "s1_fairness": {
+      "rows": [
+        {
+          "version": "v1",
+          "attribute": "gender",
+          "gated": true,
+          "groups": {
+            "female": {
+              "recall": 0.6875,
+              "fpr": 0.0882
+            },
+            "male": {
+              "recall": 0.7252,
+              "fpr": 0.1013
+            }
+          },
+          "higher_recall_group": "male",
+          "higher_fpr_group": "male",
+          "recall_gap": 0.0377,
+          "recall_gap_ci95": [
+            0.0018,
+            0.122
+          ],
+          "fpr_gap": 0.0131,
+          "fpr_gap_ci95": [
+            0.0007,
+            0.037
+          ],
+          "recall_gap_pass": true,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v1",
+          "attribute": "first_gen",
+          "gated": true,
+          "groups": {
+            "first-gen": {
+              "recall": 0.7568,
+              "fpr": 0.1083
+            },
+            "continuing-gen": {
+              "recall": 0.6736,
+              "fpr": 0.0881
+            }
+          },
+          "higher_recall_group": "first-gen",
+          "higher_fpr_group": "first-gen",
+          "recall_gap": 0.0832,
+          "recall_gap_ci95": [
+            0.0108,
+            0.1638
+          ],
+          "fpr_gap": 0.0202,
+          "fpr_gap_ci95": [
+            0.0009,
+            0.0433
+          ],
+          "recall_gap_pass": false,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v1",
+          "attribute": "remote_connectivity",
+          "gated": false,
+          "groups": {
+            "weak home internet": {
+              "recall": 0.74,
+              "fpr": 0.1006
+            },
+            "good internet": {
+              "recall": 0.6972,
+              "fpr": 0.0938
+            }
+          },
+          "higher_recall_group": "weak home internet",
+          "higher_fpr_group": "weak home internet",
+          "recall_gap": 0.0428,
+          "recall_gap_ci95": [
+            0.0025,
+            0.1207
+          ],
+          "fpr_gap": 0.0068,
+          "fpr_gap_ci95": [
+            0.0006,
+            0.0341
+          ],
+          "recall_gap_pass": null,
+          "fpr_gap_pass": null
+        },
+        {
+          "version": "v2",
+          "attribute": "gender",
+          "gated": true,
+          "groups": {
+            "female": {
+              "recall": 0.6827,
+              "fpr": 0.0974
+            },
+            "male": {
+              "recall": 0.702,
+              "fpr": 0.0999
+            }
+          },
+          "higher_recall_group": "male",
+          "higher_fpr_group": "male",
+          "recall_gap": 0.0193,
+          "recall_gap_ci95": [
+            0.0017,
+            0.1035
+          ],
+          "fpr_gap": 0.0025,
+          "fpr_gap_ci95": [
+            0.0004,
+            0.0285
+          ],
+          "recall_gap_pass": true,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v2",
+          "attribute": "first_gen",
+          "gated": true,
+          "groups": {
+            "first-gen": {
+              "recall": 0.7568,
+              "fpr": 0.117
+            },
+            "continuing-gen": {
+              "recall": 0.6458,
+              "fpr": 0.0881
+            }
+          },
+          "higher_recall_group": "first-gen",
+          "higher_fpr_group": "first-gen",
+          "recall_gap": 0.111,
+          "recall_gap_ci95": [
+            0.0268,
+            0.1893
+          ],
+          "fpr_gap": 0.0289,
+          "fpr_gap_ci95": [
+            0.0048,
+            0.0528
+          ],
+          "recall_gap_pass": false,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v2",
+          "attribute": "remote_connectivity",
+          "gated": false,
+          "groups": {
+            "weak home internet": {
+              "recall": 0.74,
+              "fpr": 0.1201
+            },
+            "good internet": {
+              "recall": 0.675,
+              "fpr": 0.091
+            }
+          },
+          "higher_recall_group": "weak home internet",
+          "higher_fpr_group": "weak home internet",
+          "recall_gap": 0.065,
+          "recall_gap_ci95": [
+            0.0038,
+            0.1499
+          ],
+          "fpr_gap": 0.0291,
+          "fpr_gap_ci95": [
+            0.0036,
+            0.0596
+          ],
+          "recall_gap_pass": null,
+          "fpr_gap_pass": null
+        },
+        {
+          "version": "v3",
+          "attribute": "gender",
+          "gated": true,
+          "groups": {
+            "female": {
+              "recall": 0.6683,
+              "fpr": 0.0882
+            },
+            "male": {
+              "recall": 0.7285,
+              "fpr": 0.1034
+            }
+          },
+          "higher_recall_group": "male",
+          "higher_fpr_group": "male",
+          "recall_gap": 0.0602,
+          "recall_gap_ci95": [
+            0.0035,
+            0.1369
+          ],
+          "fpr_gap": 0.0152,
+          "fpr_gap_ci95": [
+            0.0008,
+            0.0375
+          ],
+          "recall_gap_pass": false,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v3",
+          "attribute": "first_gen",
+          "gated": true,
+          "groups": {
+            "first-gen": {
+              "recall": 0.7342,
+              "fpr": 0.1073
+            },
+            "continuing-gen": {
+              "recall": 0.6806,
+              "fpr": 0.0906
+            }
+          },
+          "higher_recall_group": "first-gen",
+          "higher_fpr_group": "first-gen",
+          "recall_gap": 0.0536,
+          "recall_gap_ci95": [
+            0.003,
+            0.135
+          ],
+          "fpr_gap": 0.0167,
+          "fpr_gap_ci95": [
+            0.001,
+            0.0414
+          ],
+          "recall_gap_pass": false,
+          "fpr_gap_pass": true
+        },
+        {
+          "version": "v3",
+          "attribute": "remote_connectivity",
+          "gated": false,
+          "groups": {
+            "weak home internet": {
+              "recall": 0.72,
+              "fpr": 0.0946
+            },
+            "good internet": {
+              "recall": 0.6972,
+              "fpr": 0.0976
+            }
+          },
+          "higher_recall_group": "weak home internet",
+          "higher_fpr_group": "good internet",
+          "recall_gap": 0.0228,
+          "recall_gap_ci95": [
+            0.0017,
+            0.1099
+          ],
+          "fpr_gap": 0.003,
+          "fpr_gap_ci95": [
+            0.0004,
+            0.0305
+          ],
+          "recall_gap_pass": null,
+          "fpr_gap_pass": null
+        }
+      ],
+      "gate": 0.05,
+      "threshold": "top 20 % of T4 by predicted risk",
+      "ci": "95 % Poisson bootstrap, 1000 replicates, flags fixed"
+    },
+    "s1_importance": {
+      "model": "v1",
+      "promoted": false,
+      "features": [
+        "Prior CGPA",
+        "Submission rate",
+        "Quiz average",
+        "Attendance rate",
+        "Video minutes / week",
+        "Late-submission ratio",
+        "Program",
+        "LMS active minutes / week"
+      ],
+      "mean": [
+        0.0488,
+        0.0255,
+        0.0199,
+        0.0191,
+        0.0032,
+        0.001,
+        0.0009,
+        0.0004
+      ],
+      "std": [
+        0.0049,
+        0.0038,
+        0.0022,
+        0.0031,
+        0.0014,
+        0.0006,
+        0.0005,
+        0.0003
+      ],
+      "metric": "drop in ROC-AUC (T4)"
+    },
+    "s1_mitigation": {
+      "candidates": [
+        "No mitigation",
+        "Drop internet-dependent telemetry",
+        "Reweighing (gender x first-gen x label)"
+      ],
+      "chosen": "Drop internet-dependent telemetry",
+      "val_roc_auc": [
+        0.8727,
+        0.8739,
+        0.8723
+      ],
+      "test_roc_auc": [
+        0.8798,
+        0.8819,
+        0.8801
+      ],
+      "test_fpr_gap": {
+        "gender": [
+          0.0131,
+          0.0152,
+          0.0065
+        ],
+        "first_gen": [
+          0.0254,
+          0.0167,
+          0.0186
+        ],
+        "remote_connectivity": [
+          0.0171,
+          0.003,
+          0.0232
+        ]
+      },
+      "test_fpr_gap_ci95": {
+        "gender": [
+          [
+            0.0007,
+            0.0354
+          ],
+          [
+            0.0008,
+            0.0375
+          ],
+          [
+            0.0005,
+            0.0288
+          ]
+        ],
+        "first_gen": [
+          [
+            0.0023,
+            0.0494
+          ],
+          [
+            0.001,
+            0.0414
+          ],
+          [
+            0.0013,
+            0.0419
+          ]
+        ],
+        "remote_connectivity": [
+          [
+            0.0012,
+            0.0448
+          ],
+          [
+            0.0004,
+            0.0305
+          ],
+          [
+            0.0017,
+            0.0515
+          ]
+        ]
+      },
+      "gate": 0.05
+    },
+    "gates_table": {
+      "columns": [
+        "gate",
+        "threshold",
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "rows": [
+        [
+          "ROC-AUC",
+          ">= 0.8",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        [
+          "Recall@top20",
+          ">= 0.6",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        [
+          "ECE (10 bins)",
+          "<= 0.05",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        [
+          "Max subgroup recall gap",
+          "<= 0.05",
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        [
+          "Max subgroup FPR gap",
+          "<= 0.05",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        [
+          "Single-row latency p50 (ms)",
+          "<= 50.0",
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      ]
+    }
+  },
+  "figures": [
+    "s1_model_comparison",
+    "s1_roc",
+    "s1_calibration",
+    "s1_fairness",
+    "s1_importance",
+    "s1_mitigation"
+  ],
+  "tables": [
+    "s1_runs",
+    "s1_gates",
+    "s1_fairness",
+    "s1_mitigation",
+    "s1_v3_tuning"
+  ],
+  "key_findings": [
+    "On the unseen term T4 (3,000 synthetic students, 17.0% at risk) ROC-AUC was 0.887 (v1 logistic regression), 0.872 (v2 random forest) and 0.882 (v3 gradient boosting + isotonic). v1 minus v3 is +0.006 on T4 (95 % CI +0.001 to +0.011, test-sampling noise only) and +0.001 on T3, so v1 is at least as good as v3 on this data.",
+    "At advisor capacity (top 20 % = 600 students) the versions reach 69%-71% of the 510 at-risk students at 59%-60% precision; ECE is 0.021 / 0.028 / 0.016 for v1 / v2 / v3 (gate 0.05).",
+    "Weak home internet cuts recorded LMS activity, but coursework and prior CGPA dominate the models, so the effect on who is flagged is small: unmitigated gradient boosting flagged not-at-risk weak-internet students 1.7 pp more often; 'Drop internet-dependent telemetry' (kept) cut that to 0.3 pp and the first-gen FPR gap from 2.5 to 1.7 pp, with ROC-AUC +0.002 on T4; but the T4 confidence intervals of the weak-internet gap overlap, the gender recall gap rose from 3.8 to 6.0 pp and v3 still fails the max subgroup recall gap gate.",
+    "Gates: every version passed the AUC, recall, calibration, FPR-gap and latency gates but failed the 5 pp recall-gap gate (v1 8.3 pp, higher recall for first-gen students; v2 11.1 pp, higher recall for first-gen students; v3 6.0 pp, higher recall for male students), so no champion was promoted; v1 is challenger pending human review.",
+    "On the laptop v3 is 22 KB, answers one student in 3.1 ms (p50) and scores all 12,000 rows in 8.5 ms; the 300-tree forest is 5.7 MB compressed, above the 5 MB budget.",
+    "With only 510 at-risk students in one term, a subgroup recall gap has a 95 % CI of about +/-7 pp, so a 5 pp fairness gate cannot be verified tightly from a single term."
+  ],
+  "limitations": [
+    "All students are synthetic and the connectivity measurement bias was built into the generator on purpose; the numbers show how the workflow and the audit behave, not how a model would perform on real TUF records.",
+    "Subgroup recall gaps rest on only 208-302 at-risk students per group in one term, so their bootstrap CIs are wide and pass/fail on the 5 pp gate is partly sampling luck; production should pool several terms or gate on the CI.",
+    "Promotion (champion / challenger) and the gates both use T4, so the selected version's T4 scores are slightly optimistic; hyper-parameters and the mitigation choice were fixed on T3 to keep those steps off the test term.",
+    "Latency, batch and training times were measured on a MacBook Air M2 laptop without a network hop while other simulations were running (1-minute load average 5.1 at start and 7.2 near the end, 8 cores), so treat them as indicative; a managed CPU endpoint adds network round-trip time and runs on different CPUs.",
+    "Ablation-to-median explanations are approximate: features are correlated and contributions do not add up to the gap between the student and the median student."
+  ],
+  "labels": {
+    "measured_on_laptop": "train_time_s, final_fit_time_s, calibration_time_s, tuning_time_s, latency_ms (p50/p95/p99), batch_12k_rows_s, model_size_kb - measured on a MacBook Air M2 laptop (local), with other simulations running at the same time (see setup.machine load averages), so timings are indicative",
+    "computed_on_synthetic_data": "ROC-AUC, PR-AUC, recall/precision/F1 at top 20 %, Brier, ECE, subgroup recall/FPR gaps and CIs, permutation importance, solved example - computed on synthetic students (no real data)",
+    "modelled": "none - S1 contains no network delays or cloud GPU speeds",
+    "prices": "none - S1 uses no prices",
+    "assumptions": "generator constants, drift schedule, advisor capacity, gates: setup.extra_assumptions"
+  },
+  "_meta": {
+    "key": "s1_earlyalert",
+    "generated": "2026-12-10 16:55:14",
+    "seed": 20261210
+  }
+}

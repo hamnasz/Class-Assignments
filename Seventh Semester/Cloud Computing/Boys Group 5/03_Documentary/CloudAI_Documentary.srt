@@ -1,0 +1,436 @@
+1
+00:00:01,200 --> 00:00:04,208
+Two in the morning. Exams start in six
+hours.
+
+2
+00:00:04,588 --> 00:00:07,888
+A student in Faisalabad types a question
+into the university portal.
+
+3
+00:00:08,268 --> 00:00:12,034
+Less than two seconds later, an answer
+appears, with its source.
+
+4
+00:00:12,414 --> 00:00:17,282
+Behind that answer is a journey: through a
+campus edge server, a cloud region, and a
+
+5
+00:00:17,282 --> 00:00:19,426
+pipeline that keeps the model honest.
+
+6
+00:00:19,806 --> 00:00:21,362
+This is the story of that journey.
+
+7
+00:00:28,162 --> 00:00:32,215
+The University of Faisalabad wants
+artificial intelligence to help twelve
+
+8
+00:00:32,215 --> 00:00:35,047
+thousand students, their advisors, and its
+library.
+
+9
+00:00:35,427 --> 00:00:40,430
+Three services are planned. TUF Assist: a
+chatbot that answers student questions, day
+
+10
+00:00:40,430 --> 00:00:41,019
+and night.
+
+11
+00:00:41,399 --> 00:00:46,821
+EarlyAlert: a model that spots students who
+may need academic support, while there is
+
+12
+00:00:46,821 --> 00:00:48,033
+still time to help.
+
+13
+00:00:48,413 --> 00:00:50,691
+And LibraryVision, which tags scanned books
+and archive images.
+
+14
+00:00:51,071 --> 00:00:56,519
+Every design choice is judged on five
+requirements: latency, privacy, performance,
+
+15
+00:00:56,519 --> 00:00:58,180
+availability, and budget.
+
+16
+00:01:00,580 --> 00:01:03,909
+Our journey starts in the cloud, on a
+managed machine learning platform.
+
+17
+00:01:04,289 --> 00:01:08,823
+Instead of running its own servers, the team
+uses the whole lifecycle as services:
+
+18
+00:01:08,823 --> 00:01:13,192
+notebooks, training jobs, experiment
+tracking, a model registry, and prediction
+
+19
+00:01:13,192 --> 00:01:13,745
+endpoints.
+
+20
+00:01:14,125 --> 00:01:19,130
+We compared three platforms: Google's Vertex
+AI, Amazon SageMaker AI, and Azure Machine
+
+21
+00:01:19,130 --> 00:01:19,648
+Learning.
+
+22
+00:01:20,028 --> 00:01:24,264
+Weighted against the university's needs,
+Vertex AI scored highest, with Azure a close
+
+23
+00:01:24,264 --> 00:01:24,612
+second.
+
+24
+00:01:24,992 --> 00:01:29,823
+Managed does not mean hands-off. Every
+training run records its data version, code,
+
+25
+00:01:29,823 --> 00:01:33,083
+and settings, so any model can be rebuilt
+and explained.
+
+26
+00:01:35,083 --> 00:01:36,658
+Training needs the right engine.
+
+27
+00:01:37,038 --> 00:01:41,476
+A CPU has a few powerful cores, built for
+varied, branching work.
+
+28
+00:01:41,856 --> 00:01:46,854
+A GPU has thousands of simpler cores that
+multiply matrices in parallel, which is
+
+29
+00:01:46,854 --> 00:01:48,952
+exactly what neural networks need.
+
+30
+00:01:49,332 --> 00:01:53,780
+A TPU goes further: a grid of multipliers
+that passes data from cell to cell.
+
+31
+00:01:54,160 --> 00:01:59,627
+But the biggest chip is not always the best
+buy. Fine-tuning LibraryVision on one L4
+
+32
+00:01:59,627 --> 00:02:04,835
+GPU, with Spot capacity, costs about 24
+cents a run. An H100 finishes 19 minutes
+
+33
+00:02:04,835 --> 00:02:06,788
+sooner, at 12 times the price.
+
+34
+00:02:07,168 --> 00:02:13,640
+EarlyAlert learns from tables of numbers,
+and trains in under a second on an ordinary
+
+35
+00:02:13,640 --> 00:02:13,945
+CPU.
+
+36
+00:02:14,325 --> 00:02:18,814
+For the chatbot, four-bit quantisation
+shrinks an eight billion parameter model
+
+37
+00:02:18,814 --> 00:02:22,905
+until it fits, with room to spare, on a
+single twenty-four gigabyte GPU.
+
+38
+00:02:25,305 --> 00:02:28,627
+A trained model only matters when someone
+can ask it a question.
+
+39
+00:02:29,007 --> 00:02:33,565
+Every request passes an API gateway that
+checks the student's university login, then
+
+40
+00:02:33,565 --> 00:02:37,201
+a validator that rejects malformed input
+before it reaches a model.
+
+41
+00:02:37,581 --> 00:02:42,109
+A router sends most traffic to the approved
+model and a small share to a challenger.
+
+42
+00:02:42,109 --> 00:02:46,044
+Every answer is logged with its model
+version, but never with a student's
+
+43
+00:02:46,044 --> 00:02:46,529
+identity.
+
+44
+00:02:46,909 --> 00:02:51,050
+When demand rises, the platform adds
+replicas. When it falls, they are removed.
+
+45
+00:02:51,430 --> 00:02:56,071
+We built a working version of this API and
+load-tested it on a laptop. A single small
+
+46
+00:02:56,071 --> 00:03:00,658
+server process answered about three hundred
+and eighty requests a second, around one
+
+47
+00:03:00,658 --> 00:03:04,043
+hundred and fifty times the busiest advisor
+traffic we expect.
+
+48
+00:03:04,423 --> 00:03:09,714
+New versions roll out step by step. In our
+simulation, a faulty model was caught at the
+
+49
+00:03:09,714 --> 00:03:14,458
+first five-percent step and rolled back
+automatically, after reaching about 11
+
+50
+00:03:14,458 --> 00:03:17,621
+requests. A big-bang release would have
+exposed 905.
+
+51
+00:03:19,621 --> 00:03:23,917
+Models age. Students change, courses change,
+and the data drifts.
+
+52
+00:03:24,297 --> 00:03:28,841
+MLOps turns model building into an assembly
+line: ingest, validate, train, track,
+
+53
+00:03:28,841 --> 00:03:32,095
+evaluate, register, approve, deploy,
+monitor, and retrain.
+
+54
+00:03:32,475 --> 00:03:34,219
+Between the stages stand quality gates.
+
+55
+00:03:34,599 --> 00:03:39,094
+In our experiments, all three EarlyAlert
+models were accurate, but none passed the
+
+56
+00:03:39,094 --> 00:03:43,314
+fairness gate: each found struggling
+students in one group more often than in
+
+57
+00:03:43,314 --> 00:03:45,891
+another. So nothing was promoted
+automatically.
+
+58
+00:03:46,271 --> 00:03:53,226
+A human review approved only a supervised
+pilot, because these predictions affect real
+
+59
+00:03:53,226 --> 00:03:53,954
+students.
+
+60
+00:03:54,334 --> 00:03:58,936
+After deployment, monitors watch for drift.
+When a new learning platform changed how
+
+61
+00:03:58,936 --> 00:04:03,320
+activity was recorded, the input alarms
+fired, but accuracy barely moved. So the
+
+62
+00:04:03,320 --> 00:04:07,374
+team learned to watch outcomes, not just
+inputs, before paying to retrain.
+
+63
+00:04:09,574 --> 00:04:13,236
+Cloud AI is billed by the second, so idle
+time is wasted money.
+
+64
+00:04:13,616 --> 00:04:17,372
+Keeping three GPUs running all month would
+cost about 1,500 dollars.
+
+65
+00:04:17,752 --> 00:04:22,296
+Autoscaling follows the rhythm of campus
+life: more replicas at noon, fewer at night,
+
+66
+00:04:22,296 --> 00:04:26,841
+and none at all in the small hours, when a
+compact model on the campus server answers
+
+67
+00:04:26,841 --> 00:04:27,268
+instead.
+
+68
+00:04:27,648 --> 00:04:32,055
+Add a cache for repeated questions, Spot
+capacity for training, and storage that
+
+69
+00:04:32,055 --> 00:04:33,928
+moves to cheaper tiers as it ages.
+
+70
+00:04:34,308 --> 00:04:38,893
+Together, these measures cut the whole
+platform's monthly bill from about 2,000 to
+
+71
+00:04:38,893 --> 00:04:43,646
+about 720 dollars, well inside the budget,
+while ninety-nine percent of answers still
+
+72
+00:04:43,646 --> 00:04:45,659
+start within one and a half seconds.
+
+73
+00:04:46,039 --> 00:04:51,088
+A managed API would cost less still, about
+155 dollars a month, but it would send
+
+74
+00:04:51,088 --> 00:04:56,325
+student questions to an outside model that
+can be retired within months. So we pay a
+
+75
+00:04:56,325 --> 00:04:59,629
+premium of about 240 dollars for privacy and
+control.
+
+76
+00:05:01,629 --> 00:05:03,507
+Not everything should travel to the cloud.
+
+77
+00:05:03,887 --> 00:05:08,370
+The edge to cloud continuum runs from the
+phone in a student's hand, through gateways
+
+78
+00:05:08,370 --> 00:05:10,796
+and a campus server, to data centres far
+away.
+
+79
+00:05:11,176 --> 00:05:15,501
+Each step closer to the user is faster and
+more private, but has less computing power.
+
+80
+00:05:15,881 --> 00:05:21,065
+So each task is placed where it fits best.
+Raw student records and raw scans stay on
+
+81
+00:05:21,065 --> 00:05:23,657
+campus; heavy training stays in the cloud.
+
+82
+00:05:24,037 --> 00:05:27,911
+Tagging a library scan at the edge takes
+about 38 milliseconds. Sending the full
+
+83
+00:05:27,911 --> 00:05:29,848
+image to the cloud can take 4.7 seconds.
+
+84
+00:05:30,228 --> 00:05:35,034
+And when the internet fails, the campus
+keeps working. In one simulated semester
+
+85
+00:05:35,034 --> 00:05:39,840
+with nine outages, the edge still answered
+almost a third of the questions asked
+
+86
+00:05:39,840 --> 00:05:44,706
+offline, advisors never lost their risk
+list, and two thousand library scans were
+
+87
+00:05:44,706 --> 00:05:47,109
+tagged that would otherwise have waited.
+
+88
+00:05:49,309 --> 00:05:51,210
+Put together, the journey looks like this.
+
+89
+00:05:51,590 --> 00:05:56,268
+Models are trained centrally, served where
+latency and privacy demand, watched
+
+90
+00:05:56,268 --> 00:05:58,967
+constantly, and paid for only when they
+work.
+
+91
+00:05:59,347 --> 00:06:03,837
+That two a.m. answer took less than two
+seconds. Behind it, the cloud and the edge
+
+92
+00:06:03,837 --> 00:06:04,603
+worked as one.
+

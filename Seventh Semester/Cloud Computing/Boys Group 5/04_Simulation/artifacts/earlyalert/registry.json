@@ -1,0 +1,482 @@
+{
+  "registry": "local file-based model registry (mirrors Vertex AI Model Registry concepts: model, versions, aliases); synthetic-data simulation",
+  "model_name": "earlyalert-risk",
+  "created": "2026-12-10T16:55:13+0500",
+  "data_version": {
+    "file": "data/earlyalert_T1-T4.csv",
+    "sha256": "a73034882b30fe46c36edbabb91f914185d234beee37c4563ee920e4dd90721d",
+    "rows": 12000,
+    "split": {
+      "train": {
+        "terms": [
+          "T1",
+          "T2"
+        ],
+        "rows": 6000
+      },
+      "validation": {
+        "terms": [
+          "T3"
+        ],
+        "rows": 3000
+      },
+      "test": {
+        "terms": [
+          "T4"
+        ],
+        "rows": 3000
+      }
+    }
+  },
+  "code_version": {
+    "script": "sims/s1_earlyalert_mlops.py",
+    "sha256": "38bd0a2562d6c91561fb2a32984ff84c2016d1b2d94ec4bdce87d2f95c21d31c",
+    "data_generator": "sims/earlyalert_data.py",
+    "data_generator_sha256": "4c910cc81bbfcbef29257a1d6d4fb67f7316315c2473cac4bd5b5531d49f1f96"
+  },
+  "aliases": {
+    "champion": null,
+    "challenger": "v1"
+  },
+  "promotion_policy": "champion = highest test ROC-AUC (tie: PR-AUC) among versions passing ALL gates; challenger = next-best version passing all non-fairness gates; if no version passes all gates, champion stays empty and a human review is required",
+  "gates": [
+    {
+      "gate": "ROC-AUC",
+      "metric": "roc_auc",
+      "op": ">=",
+      "threshold": 0.8,
+      "kind": "performance"
+    },
+    {
+      "gate": "Recall@top20",
+      "metric": "recall_at_capacity",
+      "op": ">=",
+      "threshold": 0.6,
+      "kind": "performance"
+    },
+    {
+      "gate": "ECE (10 bins)",
+      "metric": "ece",
+      "op": "<=",
+      "threshold": 0.05,
+      "kind": "calibration"
+    },
+    {
+      "gate": "Max subgroup recall gap",
+      "metric": "max_recall_gap",
+      "op": "<=",
+      "threshold": 0.05,
+      "kind": "fairness"
+    },
+    {
+      "gate": "Max subgroup FPR gap",
+      "metric": "max_fpr_gap",
+      "op": "<=",
+      "threshold": 0.05,
+      "kind": "fairness"
+    },
+    {
+      "gate": "Single-row latency p50 (ms)",
+      "metric": "latency_ms_p50",
+      "op": "<=",
+      "threshold": 50.0,
+      "kind": "operational"
+    }
+  ],
+  "feature_schema": {
+    "inputs": [
+      "logins_per_week",
+      "active_minutes_per_week",
+      "submission_rate",
+      "late_ratio",
+      "quiz_avg",
+      "forum_posts",
+      "attendance_rate",
+      "video_minutes_per_week",
+      "prior_cgpa",
+      "credit_load",
+      "program"
+    ],
+    "numeric": [
+      "logins_per_week",
+      "active_minutes_per_week",
+      "submission_rate",
+      "late_ratio",
+      "quiz_avg",
+      "forum_posts",
+      "attendance_rate",
+      "video_minutes_per_week",
+      "prior_cgpa",
+      "credit_load"
+    ],
+    "categorical": [
+      "program"
+    ],
+    "evaluation_only_never_inputs": [
+      "gender",
+      "first_gen",
+      "remote_connectivity"
+    ],
+    "label": "at_risk"
+  },
+  "serving_contract": {
+    "load": "joblib.load(<artifact>) with 04_Simulation/sims on sys.path (pipelines reference module earlyalert_data)",
+    "input": "pandas DataFrame of raw feature columns; extra columns are ignored",
+    "output": "predict_proba(X)[:, 1] = risk probability",
+    "ranking_for_capacity": "sort by probability; ties broken by the base model's raw score (v3) then by a fixed-seed random number",
+    "risk_bands": {
+      "model": "v1",
+      "derived_on": "T3 (validation) score distribution, frozen for T4 and online use",
+      "high_if_probability_at_least": 0.287,
+      "medium_if_probability_at_least": 0.1059,
+      "meaning": {
+        "high": "advisor outreach list (top 20 % on T3)",
+        "medium": "watch list / automated LMS nudge (next 20 %)",
+        "low": "no action"
+      },
+      "share_of_T4_students": {
+        "high": 0.205,
+        "medium": 0.2103,
+        "low": 0.5847
+      }
+    }
+  },
+  "versions": {
+    "v1": {
+      "version": "v1",
+      "run_id": "b614ce9f1b5e9db3",
+      "algorithm": "LogisticRegression (standardised numeric + one-hot program)",
+      "params": {
+        "C": 1.0,
+        "penalty": "l2 (sklearn default)",
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "scaling": "StandardScaler",
+        "class_weight": null,
+        "calibration": null
+      },
+      "mitigation": "none",
+      "artifact": {
+        "path": "artifacts/earlyalert/v1.joblib",
+        "size_kb": 2.0615,
+        "size_kb_uncompressed": 4.4697,
+        "sha256": "f178fb0550d3cbbb6f60054b5331b5581503a7ae698f701c8e6b025381ae6753",
+        "joblib_compress": 3
+      },
+      "created": "2026-12-10T16:55:13+0500",
+      "stage": "challenger",
+      "metrics_test_T4": {
+        "roc_auc": 0.8875,
+        "pr_auc": 0.7266,
+        "recall_at_capacity": 0.7098,
+        "precision_at_capacity": 0.6033,
+        "f1_at_capacity": 0.6523,
+        "brier": 0.0816,
+        "ece": 0.0211,
+        "max_recall_gap": 0.0832,
+        "max_fpr_gap": 0.0202,
+        "latency_ms_p50": 2.1241
+      },
+      "metrics_test_T4_ci95": {
+        "roc_auc": [
+          0.8706,
+          0.9048
+        ],
+        "pr_auc": [
+          0.6915,
+          0.7634
+        ],
+        "recall_at_capacity": [
+          0.6716,
+          0.7505
+        ]
+      },
+      "metrics_validation_T3": {
+        "roc_auc": 0.875,
+        "pr_auc": 0.722,
+        "recall_at_capacity": 0.6819,
+        "ece": 0.0171
+      },
+      "operational": {
+        "train_time_s": 0.0227,
+        "batch_12k_rows_s": 0.0044,
+        "model_size_kb": 2.0615,
+        "within_5mb_budget": true
+      },
+      "gates": [
+        {
+          "gate": "ROC-AUC",
+          "op": ">=",
+          "threshold": 0.8,
+          "value": 0.8875,
+          "passed": true
+        },
+        {
+          "gate": "Recall@top20",
+          "op": ">=",
+          "threshold": 0.6,
+          "value": 0.7098,
+          "passed": true
+        },
+        {
+          "gate": "ECE (10 bins)",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0211,
+          "passed": true
+        },
+        {
+          "gate": "Max subgroup recall gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0832,
+          "passed": false
+        },
+        {
+          "gate": "Max subgroup FPR gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0202,
+          "passed": true
+        },
+        {
+          "gate": "Single-row latency p50 (ms)",
+          "op": "<=",
+          "threshold": 50.0,
+          "value": 2.1241,
+          "passed": true
+        }
+      ],
+      "passed_all_gates": false,
+      "passed_non_fairness_gates": true,
+      "failed_gates": [
+        "Max subgroup recall gap"
+      ]
+    },
+    "v2": {
+      "version": "v2",
+      "run_id": "c71fed2b062dea80",
+      "algorithm": "RandomForestClassifier (300 trees, sklearn defaults otherwise)",
+      "params": {
+        "n_estimators": 300,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1,
+        "n_jobs_train": "all 8 cores (-1)",
+        "n_jobs_serve": 1,
+        "random_state": 544432793,
+        "calibration": null
+      },
+      "mitigation": "none",
+      "artifact": {
+        "path": "artifacts/earlyalert/v2.joblib",
+        "size_kb": 5822.917,
+        "size_kb_uncompressed": 29807.5957,
+        "sha256": "c97fcb843db569bed6dcf6850c981725a861e12f98122d05710f497fc971aa07",
+        "joblib_compress": 3
+      },
+      "created": "2026-12-10T16:55:13+0500",
+      "stage": "not promoted",
+      "metrics_test_T4": {
+        "roc_auc": 0.8721,
+        "pr_auc": 0.708,
+        "recall_at_capacity": 0.6941,
+        "precision_at_capacity": 0.59,
+        "f1_at_capacity": 0.6378,
+        "brier": 0.085,
+        "ece": 0.0276,
+        "max_recall_gap": 0.111,
+        "max_fpr_gap": 0.0289,
+        "latency_ms_p50": 10.9088
+      },
+      "metrics_test_T4_ci95": {
+        "roc_auc": [
+          0.8534,
+          0.892
+        ],
+        "pr_auc": [
+          0.6731,
+          0.7455
+        ],
+        "recall_at_capacity": [
+          0.654,
+          0.7327
+        ]
+      },
+      "metrics_validation_T3": {
+        "roc_auc": 0.8597,
+        "pr_auc": 0.6907,
+        "recall_at_capacity": 0.6728,
+        "ece": 0.0169
+      },
+      "operational": {
+        "train_time_s": 0.7094,
+        "batch_12k_rows_s": 0.2256,
+        "model_size_kb": 5822.917,
+        "within_5mb_budget": false
+      },
+      "gates": [
+        {
+          "gate": "ROC-AUC",
+          "op": ">=",
+          "threshold": 0.8,
+          "value": 0.8721,
+          "passed": true
+        },
+        {
+          "gate": "Recall@top20",
+          "op": ">=",
+          "threshold": 0.6,
+          "value": 0.6941,
+          "passed": true
+        },
+        {
+          "gate": "ECE (10 bins)",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0276,
+          "passed": true
+        },
+        {
+          "gate": "Max subgroup recall gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.111,
+          "passed": false
+        },
+        {
+          "gate": "Max subgroup FPR gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0289,
+          "passed": true
+        },
+        {
+          "gate": "Single-row latency p50 (ms)",
+          "op": "<=",
+          "threshold": 50.0,
+          "value": 10.9088,
+          "passed": true
+        }
+      ],
+      "passed_all_gates": false,
+      "passed_non_fairness_gates": true,
+      "failed_gates": [
+        "Max subgroup recall gap"
+      ]
+    },
+    "v3": {
+      "version": "v3",
+      "run_id": "317798723c9fdb25",
+      "algorithm": "HistGradientBoostingClassifier + isotonic calibration on T3 (CalibratedClassifierCV, frozen base)",
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 8,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0,
+        "max_iter": 46,
+        "early_stopping": false,
+        "random_state": 1939506992,
+        "calibration": "isotonic, fitted on T3 (3,000 rows)",
+        "tuning": "12 configs x staged n_iter (<= 300) on T3 log-loss",
+        "mitigation": "robust_features"
+      },
+      "mitigation": "robust_features",
+      "artifact": {
+        "path": "artifacts/earlyalert/v3.joblib",
+        "size_kb": 21.6426,
+        "size_kb_uncompressed": 59.3232,
+        "sha256": "0bcd67c1bde40c4c0fdc3071280f623e788f66047fa1640ae57fdc80889bbac4",
+        "joblib_compress": 3
+      },
+      "created": "2026-12-10T16:55:13+0500",
+      "stage": "not promoted",
+      "metrics_test_T4": {
+        "roc_auc": 0.8819,
+        "pr_auc": 0.698,
+        "recall_at_capacity": 0.7039,
+        "precision_at_capacity": 0.5983,
+        "f1_at_capacity": 0.6468,
+        "brier": 0.0832,
+        "ece": 0.016,
+        "max_recall_gap": 0.0602,
+        "max_fpr_gap": 0.0167,
+        "latency_ms_p50": 3.0908
+      },
+      "metrics_test_T4_ci95": {
+        "roc_auc": [
+          0.8649,
+          0.8998
+        ],
+        "pr_auc": [
+          0.6634,
+          0.7348
+        ],
+        "recall_at_capacity": [
+          0.6625,
+          0.7452
+        ]
+      },
+      "metrics_validation_T3": {
+        "roc_auc": 0.8783,
+        "pr_auc": 0.7022,
+        "recall_at_capacity": 0.6801,
+        "ece": 0.0
+      },
+      "operational": {
+        "train_time_s": 0.288,
+        "batch_12k_rows_s": 0.0085,
+        "model_size_kb": 21.6426,
+        "within_5mb_budget": true
+      },
+      "gates": [
+        {
+          "gate": "ROC-AUC",
+          "op": ">=",
+          "threshold": 0.8,
+          "value": 0.8819,
+          "passed": true
+        },
+        {
+          "gate": "Recall@top20",
+          "op": ">=",
+          "threshold": 0.6,
+          "value": 0.7039,
+          "passed": true
+        },
+        {
+          "gate": "ECE (10 bins)",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.016,
+          "passed": true
+        },
+        {
+          "gate": "Max subgroup recall gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0602,
+          "passed": false
+        },
+        {
+          "gate": "Max subgroup FPR gap",
+          "op": "<=",
+          "threshold": 0.05,
+          "value": 0.0167,
+          "passed": true
+        },
+        {
+          "gate": "Single-row latency p50 (ms)",
+          "op": "<=",
+          "threshold": 50.0,
+          "value": 3.0908,
+          "passed": true
+        }
+      ],
+      "passed_all_gates": false,
+      "passed_non_fairness_gates": true,
+      "failed_gates": [
+        "Max subgroup recall gap"
+      ]
+    }
+  }
+}

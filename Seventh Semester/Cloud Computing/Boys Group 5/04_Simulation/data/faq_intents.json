@@ -1,0 +1,5000 @@
+{
+  "_about": "Synthetic FAQ intent space for S8 (TUF Assist semantic cache). Generic university-helpdesk topics only. Question templates and answer ids only - no answer text, dates, amounts or policies of any real university.",
+  "generator": {
+    "script": "sims/s8_semantic_cache.py",
+    "rng_streams": [
+      "s8_faq_templates",
+      "s8_rank"
+    ],
+    "roman_urdu_share": 0.3,
+    "template_skew": 0.6,
+    "slot_skew": 0.7,
+    "zipf_s_base": 1.1,
+    "noise_model": {
+      "context_prefix": 0.08,
+      "ask_prefix": 0.12,
+      "greeting": 0.1,
+      "suffix": 0.1,
+      "chat_speak": 0.08,
+      "typo": 0.15,
+      "second_typo_given_typo": 0.3
+    }
+  },
+  "n_intents": 120,
+  "categories": [
+    "Academic policies",
+    "Admissions",
+    "Documents & records",
+    "Exams & results",
+    "Fees & payments",
+    "Graduation",
+    "Hostel & transport",
+    "IT, LMS & accounts",
+    "Library",
+    "Registration & timetable",
+    "Scholarships & aid",
+    "Student services"
+  ],
+  "offline_pack": {
+    "size": 40,
+    "rule": "top intents by frequency in a 15,000-question history sample",
+    "intent_ids": [
+      13,
+      16,
+      97,
+      110,
+      23,
+      86,
+      43,
+      12,
+      29,
+      34,
+      73,
+      78,
+      1,
+      0,
+      44,
+      15,
+      92,
+      88,
+      37,
+      66,
+      67,
+      24,
+      76,
+      25,
+      5,
+      91,
+      22,
+      6,
+      50,
+      35,
+      59,
+      41,
+      74,
+      89,
+      14,
+      116,
+      103,
+      75,
+      56,
+      7
+    ]
+  },
+  "generic_slots": {
+    "deadline": [
+      "last date",
+      "deadline",
+      "due date",
+      "final date"
+    ],
+    "how": [
+      "how can i",
+      "how do i",
+      "how to",
+      "what is the procedure to",
+      "what is the process to"
+    ],
+    "where": [
+      "where can i",
+      "from where can i",
+      "where do i"
+    ],
+    "get": [
+      "get",
+      "obtain",
+      "collect"
+    ],
+    "need": [
+      "need",
+      "want",
+      "have"
+    ],
+    "pls": [
+      "please",
+      "kindly",
+      "plz"
+    ],
+    "tell": [
+      "tell me",
+      "let me know",
+      "guide me"
+    ],
+    "kya": [
+      "kya",
+      "kia"
+    ],
+    "hai": [
+      "hai",
+      "he",
+      "hy"
+    ],
+    "hain": [
+      "hain",
+      "hen",
+      "hn"
+    ],
+    "kab": [
+      "kab",
+      "kb"
+    ],
+    "kaise": [
+      "kaise",
+      "kese",
+      "kaisay",
+      "kaisy"
+    ],
+    "kahan": [
+      "kahan",
+      "kahaan",
+      "kaha"
+    ],
+    "kitni": [
+      "kitni",
+      "kitna",
+      "kitne"
+    ],
+    "karna": [
+      "karna",
+      "krna"
+    ],
+    "karein": [
+      "karein",
+      "karen",
+      "krein"
+    ],
+    "karun": [
+      "karun",
+      "karoon",
+      "krun"
+    ],
+    "hoga": [
+      "hoga",
+      "ho ga",
+      "hogi"
+    ],
+    "mujhe": [
+      "mujhe",
+      "mjhe",
+      "mujhay"
+    ],
+    "chahiye": [
+      "chahiye",
+      "chahye",
+      "chaiye"
+    ],
+    "milega": [
+      "milay ga",
+      "mile ga",
+      "milega"
+    ],
+    "batayen": [
+      "batayen",
+      "bataen",
+      "bata dein"
+    ],
+    "liye": [
+      "liye",
+      "liay",
+      "lye"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": 0,
+      "key": "fee_deadline",
+      "category": "Fees & payments",
+      "question_type": "deadline",
+      "popularity_tier": 1,
+      "zipf_rank": 13,
+      "zipf_share_of_faq_traffic": 0.013554,
+      "in_offline_pack": true,
+      "answer_id": "ANS-000",
+      "slots": {
+        "obj": [
+          "the semester fee",
+          "semester fees",
+          "the tuition fee"
+        ],
+        "vp": [
+          "pay the semester fee",
+          "submit the semester fee",
+          "deposit my tuition fee"
+        ],
+        "robj": [
+          "semester fee",
+          "fee"
+        ],
+        "rvp": [
+          "semester fee jama karwane",
+          "fee submit karne"
+        ]
+      },
+      "templates_en": [
+        "till what date can i {vp}",
+        "has the {deadline} for {obj} been announced",
+        "by when do i {need} to {vp}",
+        "when is the {deadline} for {obj}",
+        "is there still time to {vp}",
+        "what is the {deadline} to {vp}",
+        "{deadline} for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ki akhri tareekh {kya} {hai}",
+        "{rvp} ki {deadline} {kab} {hai}",
+        "{robj} ki {deadline} {kab} tak {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "till what date can i pay the semester fee"
+    },
+    {
+      "intent_id": 1,
+      "key": "fee_challan",
+      "category": "Fees & payments",
+      "question_type": "where",
+      "popularity_tier": 1,
+      "zipf_rank": 15,
+      "zipf_share_of_faq_traffic": 0.01158,
+      "in_offline_pack": true,
+      "answer_id": "ANS-001",
+      "slots": {
+        "obj": [
+          "the fee challan",
+          "my fee voucher",
+          "the fee challan form"
+        ],
+        "robj": [
+          "fee challan",
+          "fee voucher"
+        ]
+      },
+      "templates_en": [
+        "which office gives {obj}",
+        "{where} {get} {obj}",
+        "how do i download my fee challan",
+        "where is {obj} available",
+        "where to {get} {obj} from",
+        "i {need} {obj}, where can i get it",
+        "is {obj} available on the student portal",
+        "where do i find {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}",
+        "fee challan download {kaise} {karun}"
+      ],
+      "n_templates": 12,
+      "canonical_question": "which office gives the fee challan"
+    },
+    {
+      "intent_id": 2,
+      "key": "fee_installments",
+      "category": "Fees & payments",
+      "question_type": "can",
+      "popularity_tier": 2,
+      "zipf_rank": 59,
+      "zipf_share_of_faq_traffic": 0.002567,
+      "in_offline_pack": false,
+      "answer_id": "ANS-002",
+      "slots": {
+        "vp": [
+          "pay the fee in installments",
+          "split my semester fee into installments"
+        ],
+        "rbase": [
+          "fee installments mein jama kar",
+          "fee qiston mein de"
+        ]
+      },
+      "templates_en": [
+        "can students {vp}",
+        "is it allowed to {vp}",
+        "can i {vp}",
+        "is it possible to {vp}",
+        "am i allowed to {vp}",
+        "is there an installment plan for the semester fee"
+      ],
+      "templates_ru": [
+        "{kya} hum {rbase} sakte {hain}",
+        "{kya} main {rbase} sakta hun",
+        "{rbase} sakte {hain} {kya}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "can students pay the fee in installments"
+    },
+    {
+      "intent_id": 3,
+      "key": "late_fee_fine",
+      "category": "Fees & payments",
+      "question_type": "cost",
+      "popularity_tier": 2,
+      "zipf_rank": 75,
+      "zipf_share_of_faq_traffic": 0.001972,
+      "in_offline_pack": false,
+      "answer_id": "ANS-003",
+      "slots": {
+        "obj": [
+          "late fee fine",
+          "late payment fine",
+          "late fee charge"
+        ],
+        "robj": [
+          "late fee fine",
+          "late fee ka jurmana"
+        ]
+      },
+      "templates_en": [
+        "what happens if i pay the fee after the due date",
+        "how much is the {obj}",
+        "what is the {obj} amount",
+        "{pls} {tell} the {obj}",
+        "has the {obj} increased this year",
+        "how much {obj} do i have to pay",
+        "{obj} amount"
+      ],
+      "templates_ru": [
+        "{robj} {kitni} {hai}",
+        "{robj} ki amount {kya} {hai}",
+        "{robj} kitne paise {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what happens if i pay the fee after the due date"
+    },
+    {
+      "intent_id": 4,
+      "key": "fee_refund",
+      "category": "Fees & payments",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 108,
+      "zipf_share_of_faq_traffic": 0.00132,
+      "in_offline_pack": false,
+      "answer_id": "ANS-004",
+      "slots": {
+        "vp": [
+          "get a fee refund",
+          "apply for a refund of my fee"
+        ],
+        "obj": [
+          "fee refund",
+          "a fee refund"
+        ],
+        "robj": [
+          "fee refund",
+          "fee wapsi"
+        ],
+        "rvp": [
+          "fee refund lene",
+          "fee wapas lene"
+        ]
+      },
+      "templates_en": [
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "can you tell me how to get a fee refund"
+    },
+    {
+      "intent_id": 5,
+      "key": "online_fee_payment",
+      "category": "Fees & payments",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 23,
+      "zipf_share_of_faq_traffic": 0.007236,
+      "in_offline_pack": true,
+      "answer_id": "ANS-005",
+      "slots": {
+        "vp": [
+          "pay the fee online",
+          "pay my fee through mobile banking"
+        ],
+        "obj": [
+          "online fee payment",
+          "paying the fee online"
+        ],
+        "robj": [
+          "online fee payment",
+          "fee online"
+        ],
+        "rvp": [
+          "fee online jama karwane",
+          "mobile app se fee pay karne"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "process for {obj}",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}",
+        "{how} {vp}",
+        "i want to {vp}, what should i do"
+      ],
+      "templates_ru": [
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "i need to pay the fee online, how does it work"
+    },
+    {
+      "intent_id": 6,
+      "key": "fee_structure",
+      "category": "Fees & payments",
+      "question_type": "where",
+      "popularity_tier": 2,
+      "zipf_rank": 31,
+      "zipf_share_of_faq_traffic": 0.005211,
+      "in_offline_pack": true,
+      "answer_id": "ANS-006",
+      "slots": {
+        "obj": [
+          "the fee structure",
+          "the program fee schedule",
+          "fee details for my program"
+        ],
+        "robj": [
+          "fee structure",
+          "program ki fee details"
+        ]
+      },
+      "templates_en": [
+        "where to {get} {obj} from",
+        "which office gives {obj}",
+        "is {obj} available on the student portal",
+        "where do i find {obj}",
+        "{where} {get} {obj}",
+        "where is {obj} available"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "where to get the fee structure from"
+    },
+    {
+      "intent_id": 7,
+      "key": "fee_not_updated",
+      "category": "Fees & payments",
+      "question_type": "problem",
+      "popularity_tier": 2,
+      "zipf_rank": 33,
+      "zipf_share_of_faq_traffic": 0.004864,
+      "in_offline_pack": true,
+      "answer_id": "ANS-007",
+      "slots": {
+        "prob": [
+          "i paid my fee but the portal still shows it unpaid",
+          "my fee payment is not updated on the portal",
+          "i paid the fee but my status still shows pending"
+        ],
+        "rprob": [
+          "fee jama karwa di hai lekin portal par unpaid show ho rahi hai",
+          "fee pay ki thi magar portal par update nahi hui"
+        ]
+      },
+      "templates_en": [
+        "{prob}, how can i fix this",
+        "help, {prob}",
+        "{prob}, please help",
+        "{prob}, what should i do",
+        "{prob}, who should i contact",
+        "{prob}",
+        "what should i do if {prob}"
+      ],
+      "templates_ru": [
+        "{rprob}, {kya} {karun}",
+        "{rprob}, ab {kya} {karna} {hoga}",
+        "{rprob}, help {karein}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i paid my fee but the portal still shows it unpaid, how can i fix this"
+    },
+    {
+      "intent_id": 8,
+      "key": "sibling_discount",
+      "category": "Fees & payments",
+      "question_type": "elig",
+      "popularity_tier": 3,
+      "zipf_rank": 88,
+      "zipf_share_of_faq_traffic": 0.001654,
+      "in_offline_pack": false,
+      "answer_id": "ANS-008",
+      "slots": {
+        "obj": [
+          "the sibling discount",
+          "a sibling fee concession"
+        ],
+        "vp": [
+          "get a sibling discount on my fee",
+          "apply for the sibling concession"
+        ],
+        "robj": [
+          "sibling discount",
+          "behan bhai wala discount"
+        ]
+      },
+      "templates_en": [
+        "who can {vp}",
+        "am i eligible for {obj}",
+        "can i {vp}",
+        "who is eligible for {obj}",
+        "what are the conditions for {obj}",
+        "requirements to {vp}",
+        "what is the eligibility criteria for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kis ko milta {hai}",
+        "{robj} ke {liye} eligibility {kya} {hai}",
+        "{kya} main {robj} ke {liye} eligible hun"
+      ],
+      "n_templates": 10,
+      "canonical_question": "who can get a sibling discount on my fee"
+    },
+    {
+      "intent_id": 9,
+      "key": "fee_banks",
+      "category": "Fees & payments",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 115,
+      "zipf_share_of_faq_traffic": 0.001232,
+      "in_offline_pack": false,
+      "answer_id": "ANS-009",
+      "slots": {},
+      "templates_en": [
+        "list of banks for fee payment",
+        "is the fee accepted at all bank branches",
+        "can i pay the fee at any bank branch",
+        "which banks accept the university fee",
+        "which bank branch should i go to for the fee",
+        "where can i pay my fee in cash"
+      ],
+      "templates_ru": [
+        "{kya} kisi bhi bank mein fee jama ho sakti {hai}",
+        "fee kis bank mein jama hoti {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "list of banks for fee payment"
+    },
+    {
+      "intent_id": 10,
+      "key": "fee_receipt",
+      "category": "Fees & payments",
+      "question_type": "where",
+      "popularity_tier": 3,
+      "zipf_rank": 111,
+      "zipf_share_of_faq_traffic": 0.001281,
+      "in_offline_pack": false,
+      "answer_id": "ANS-010",
+      "slots": {
+        "obj": [
+          "my fee receipt",
+          "the paid fee receipt",
+          "a payment receipt for my fee"
+        ],
+        "robj": [
+          "fee receipt",
+          "fee ki raseed"
+        ]
+      },
+      "templates_en": [
+        "where is {obj} available",
+        "is {obj} available on the student portal",
+        "which office gives {obj}",
+        "where do i find {obj}",
+        "{where} {get} {obj}",
+        "where to {get} {obj} from",
+        "i {need} {obj}, where can i get it"
+      ],
+      "templates_ru": [
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "where is my fee receipt available"
+    },
+    {
+      "intent_id": 11,
+      "key": "dues_block",
+      "category": "Fees & payments",
+      "question_type": "problem",
+      "popularity_tier": 3,
+      "zipf_rank": 120,
+      "zipf_share_of_faq_traffic": 0.001176,
+      "in_offline_pack": false,
+      "answer_id": "ANS-011",
+      "slots": {
+        "prob": [
+          "my portal is blocked because of unpaid dues",
+          "i cannot see my result because of pending dues",
+          "my account shows outstanding dues"
+        ],
+        "rprob": [
+          "dues ki wajah se portal block ho gaya hai",
+          "pending dues ki wajah se result nahi dikh raha"
+        ]
+      },
+      "templates_en": [
+        "what should i do if {prob}",
+        "{prob}, how can i fix this",
+        "{prob}, please help",
+        "{prob}, what should i do",
+        "{prob}, who should i contact",
+        "help, {prob}",
+        "{prob}"
+      ],
+      "templates_ru": [
+        "{rprob}, help {karein}",
+        "{rprob}, ab {kya} {karna} {hoga}",
+        "{rprob}, {kya} {karun}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what should i do if my portal is blocked because of unpaid dues"
+    },
+    {
+      "intent_id": 12,
+      "key": "admission_deadline",
+      "category": "Admissions",
+      "question_type": "deadline",
+      "popularity_tier": 1,
+      "zipf_rank": 8,
+      "zipf_share_of_faq_traffic": 0.02312,
+      "in_offline_pack": true,
+      "answer_id": "ANS-012",
+      "slots": {
+        "obj": [
+          "admissions",
+          "the admission form",
+          "admission applications"
+        ],
+        "vp": [
+          "apply for admission",
+          "submit the admission form"
+        ],
+        "robj": [
+          "admission",
+          "admission form"
+        ],
+        "rvp": [
+          "admission apply karne",
+          "admission form jama karwane"
+        ]
+      },
+      "templates_en": [
+        "{deadline} for {obj}",
+        "when is the {deadline} for {obj}",
+        "what is the {deadline} to {vp}",
+        "is there still time to {vp}",
+        "has the {deadline} for {obj} been announced",
+        "till what date can i {vp}",
+        "by when do i {need} to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ki {deadline} {kab} {hai}",
+        "{rvp} ki {deadline} {kya} {hai}",
+        "{robj} ki {deadline} {kab} tak {hai}",
+        "{robj} ki akhri tareekh {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "last date for admissions"
+    },
+    {
+      "intent_id": 13,
+      "key": "admission_howto",
+      "category": "Admissions",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 1,
+      "zipf_share_of_faq_traffic": 0.227715,
+      "in_offline_pack": true,
+      "answer_id": "ANS-013",
+      "slots": {
+        "vp": [
+          "apply for admission",
+          "apply online for admission",
+          "get admission in a bs program"
+        ],
+        "obj": [
+          "admission",
+          "the online admission application"
+        ],
+        "robj": [
+          "admission",
+          "online admission"
+        ],
+        "rvp": [
+          "admission lene",
+          "online apply karne"
+        ]
+      },
+      "templates_en": [
+        "{how} {vp}",
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what is the procedure for {obj}",
+        "process for {obj}",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "how can i apply for admission"
+    },
+    {
+      "intent_id": 14,
+      "key": "admission_eligibility",
+      "category": "Admissions",
+      "question_type": "elig",
+      "popularity_tier": 2,
+      "zipf_rank": 34,
+      "zipf_share_of_faq_traffic": 0.004707,
+      "in_offline_pack": true,
+      "answer_id": "ANS-014",
+      "slots": {
+        "obj": [
+          "admission in bs programs",
+          "undergraduate admission",
+          "admission"
+        ],
+        "vp": [
+          "apply for a bs program with intermediate marks",
+          "get admission after a levels"
+        ],
+        "robj": [
+          "bs admission",
+          "admission"
+        ]
+      },
+      "templates_en": [
+        "what is the eligibility criteria for {obj}",
+        "am i eligible for {obj}",
+        "can i {vp}",
+        "requirements to {vp}",
+        "what are the conditions for {obj}",
+        "who is eligible for {obj}",
+        "who can {vp}"
+      ],
+      "templates_ru": [
+        "{kya} main {robj} ke {liye} eligible hun",
+        "{robj} kis ko milta {hai}",
+        "{robj} ke {liye} eligibility {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the eligibility criteria for admission in bs programs"
+    },
+    {
+      "intent_id": 15,
+      "key": "entry_test",
+      "category": "Admissions",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 18,
+      "zipf_share_of_faq_traffic": 0.009475,
+      "in_offline_pack": true,
+      "answer_id": "ANS-015",
+      "slots": {
+        "obj": [
+          "entry test",
+          "admission test",
+          "university entry test"
+        ],
+        "robj": [
+          "entry test",
+          "admission test"
+        ]
+      },
+      "templates_en": [
+        "what is the date of the {obj}",
+        "{obj} date",
+        "any update about the {obj}",
+        "when will the {obj} be announced",
+        "when is the {obj}",
+        "has the {obj} been announced",
+        "is the {obj} schedule out"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} {kab} {hai}",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the date of the entry test"
+    },
+    {
+      "intent_id": 16,
+      "key": "merit_list",
+      "category": "Admissions",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 2,
+      "zipf_share_of_faq_traffic": 0.106233,
+      "in_offline_pack": true,
+      "answer_id": "ANS-016",
+      "slots": {
+        "obj": [
+          "merit list",
+          "first merit list",
+          "admission merit list"
+        ],
+        "robj": [
+          "merit list",
+          "pehli merit list"
+        ]
+      },
+      "templates_en": [
+        "any update about the {obj}",
+        "what is the date of the {obj}",
+        "when is the {obj}",
+        "is the {obj} schedule out",
+        "when will the {obj} be announced",
+        "{obj} date",
+        "has the {obj} been announced"
+      ],
+      "templates_ru": [
+        "{robj} {kab} {hai}",
+        "{robj} {kab} aye ga",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "any update about the merit list"
+    },
+    {
+      "intent_id": 17,
+      "key": "admission_documents",
+      "category": "Admissions",
+      "question_type": "docs",
+      "popularity_tier": 2,
+      "zipf_rank": 35,
+      "zipf_share_of_faq_traffic": 0.00456,
+      "in_offline_pack": false,
+      "answer_id": "ANS-017",
+      "slots": {
+        "obj": [
+          "admission",
+          "the admission application"
+        ],
+        "vp": [
+          "apply for admission",
+          "complete my admission"
+        ],
+        "robj": [
+          "admission"
+        ],
+        "rvp": [
+          "admission lene",
+          "admission confirm karne"
+        ]
+      },
+      "templates_en": [
+        "what documents are required for {obj}",
+        "required documents for {obj}",
+        "what papers should i bring to {vp}",
+        "documents needed for {obj}",
+        "do i need any documents to {vp}",
+        "which documents do i {need} to {vp}",
+        "list of documents for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} kaun se documents {chahiye}",
+        "{robj} ke {liye} {kya} documents lagte {hain}",
+        "{robj} ke documents {kya} {hain}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what documents are required for admission"
+    },
+    {
+      "intent_id": 18,
+      "key": "programs_offered",
+      "category": "Admissions",
+      "question_type": "custom",
+      "popularity_tier": 2,
+      "zipf_rank": 42,
+      "zipf_share_of_faq_traffic": 0.003731,
+      "in_offline_pack": false,
+      "answer_id": "ANS-018",
+      "slots": {},
+      "templates_en": [
+        "list of bs programs",
+        "programs offered in the evening",
+        "which programs are offered",
+        "what degree programs does the university offer",
+        "do you offer bs artificial intelligence",
+        "which ms programs are available"
+      ],
+      "templates_ru": [
+        "{kya} yahan bs ai {hai}",
+        "university mein kaun se programs {hain}",
+        "kaun kaun se degree programs offer hote {hain}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "list of bs programs"
+    },
+    {
+      "intent_id": 19,
+      "key": "credit_transfer",
+      "category": "Admissions",
+      "question_type": "can",
+      "popularity_tier": 3,
+      "zipf_rank": 112,
+      "zipf_share_of_faq_traffic": 0.001268,
+      "in_offline_pack": false,
+      "answer_id": "ANS-019",
+      "slots": {
+        "vp": [
+          "transfer my credits from another university",
+          "transfer from another university",
+          "get credit for courses taken elsewhere"
+        ],
+        "rbase": [
+          "dusri university se credits transfer kar",
+          "credit hours transfer karwa"
+        ]
+      },
+      "templates_en": [
+        "can i {vp}",
+        "can students {vp}",
+        "am i allowed to {vp}",
+        "is it possible to {vp}",
+        "is there an option to {vp}",
+        "is there any way to {vp}",
+        "is it allowed to {vp}"
+      ],
+      "templates_ru": [
+        "{kya} main {rbase} sakta hun",
+        "{kya} hum {rbase} sakte {hain}",
+        "{rbase} sakte {hain} {kya}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "can i transfer my credits from another university"
+    },
+    {
+      "intent_id": 20,
+      "key": "admission_fee",
+      "category": "Admissions",
+      "question_type": "cost",
+      "popularity_tier": 2,
+      "zipf_rank": 69,
+      "zipf_share_of_faq_traffic": 0.002161,
+      "in_offline_pack": false,
+      "answer_id": "ANS-020",
+      "slots": {
+        "obj": [
+          "admission fee",
+          "admission processing fee",
+          "application fee"
+        ],
+        "robj": [
+          "admission fee",
+          "application fee"
+        ]
+      },
+      "templates_en": [
+        "{pls} {tell} the {obj}",
+        "what is the current {obj}",
+        "has the {obj} increased this year",
+        "how much is the {obj}",
+        "{obj} amount",
+        "what is the {obj} amount",
+        "how much {obj} do i have to pay"
+      ],
+      "templates_ru": [
+        "{robj} kitne paise {hai}",
+        "{robj} {kitni} {hai}",
+        "{robj} ki amount {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "please tell me the admission fee"
+    },
+    {
+      "intent_id": 21,
+      "key": "admission_status",
+      "category": "Admissions",
+      "question_type": "status",
+      "popularity_tier": 2,
+      "zipf_rank": 68,
+      "zipf_share_of_faq_traffic": 0.002196,
+      "in_offline_pack": false,
+      "answer_id": "ANS-021",
+      "slots": {
+        "obj": [
+          "admission application",
+          "admission status"
+        ],
+        "robj": [
+          "admission application",
+          "admission"
+        ]
+      },
+      "templates_en": [
+        "{obj} status",
+        "what is the status of my {obj}",
+        "how will i know about my {obj}",
+        "where can i track my {obj}",
+        "is there a way to check my {obj} online",
+        "my {obj} is pending, how do i check it",
+        "how can i check the status of my {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ka status {kahan} pata chale ga",
+        "{robj} ka status {kaise} check {karein}",
+        "{mujhe} apni {robj} ka status dekhna {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "admission application status"
+    },
+    {
+      "intent_id": 22,
+      "key": "final_exam_schedule",
+      "category": "Exams & results",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 27,
+      "zipf_share_of_faq_traffic": 0.006066,
+      "in_offline_pack": true,
+      "answer_id": "ANS-022",
+      "slots": {
+        "obj": [
+          "final exam date sheet",
+          "final exam schedule",
+          "datesheet of finals"
+        ],
+        "robj": [
+          "final exam datesheet",
+          "finals ki datesheet"
+        ]
+      },
+      "templates_en": [
+        "has the {obj} been announced",
+        "what is the date of the {obj}",
+        "when will the {obj} be announced",
+        "{obj} date",
+        "when is the {obj}",
+        "is the {obj} schedule out"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} {kab} {hai}",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "has the final exam date sheet been announced"
+    },
+    {
+      "intent_id": 23,
+      "key": "midterm_schedule",
+      "category": "Exams & results",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 5,
+      "zipf_share_of_faq_traffic": 0.038773,
+      "in_offline_pack": true,
+      "answer_id": "ANS-023",
+      "slots": {
+        "obj": [
+          "midterm schedule",
+          "mid term date sheet",
+          "midterm exams"
+        ],
+        "robj": [
+          "midterm datesheet",
+          "mids"
+        ]
+      },
+      "templates_en": [
+        "is the {obj} schedule out",
+        "has the {obj} been announced",
+        "{obj} date",
+        "any update about the {obj}",
+        "what is the date of the {obj}",
+        "when will the {obj} be announced",
+        "when is the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} ki date {kya} {hai}",
+        "{robj} {kab} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is the midterm schedule schedule out"
+    },
+    {
+      "intent_id": 24,
+      "key": "result_announcement",
+      "category": "Exams & results",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 22,
+      "zipf_share_of_faq_traffic": 0.007598,
+      "in_offline_pack": true,
+      "answer_id": "ANS-024",
+      "slots": {
+        "obj": [
+          "semester result",
+          "final result",
+          "result of this semester"
+        ],
+        "robj": [
+          "result",
+          "semester ka result"
+        ]
+      },
+      "templates_en": [
+        "any update about the {obj}",
+        "when will the {obj} be announced",
+        "has the {obj} been announced",
+        "{obj} date",
+        "when is the {obj}",
+        "what is the date of the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} {kab} {hai}",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "any update about the semester result"
+    },
+    {
+      "intent_id": 25,
+      "key": "result_check",
+      "category": "Exams & results",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 25,
+      "zipf_share_of_faq_traffic": 0.006602,
+      "in_offline_pack": true,
+      "answer_id": "ANS-025",
+      "slots": {
+        "vp": [
+          "check my result",
+          "see my semester result online",
+          "view my grades"
+        ],
+        "obj": [
+          "result checking",
+          "checking grades online"
+        ],
+        "robj": [
+          "result",
+          "grades"
+        ],
+        "rvp": [
+          "result check karne",
+          "grades dekhne"
+        ]
+      },
+      "templates_en": [
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}",
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "what are the steps to check my result"
+    },
+    {
+      "intent_id": 26,
+      "key": "rechecking",
+      "category": "Exams & results",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 83,
+      "zipf_share_of_faq_traffic": 0.001764,
+      "in_offline_pack": false,
+      "answer_id": "ANS-026",
+      "slots": {
+        "vp": [
+          "apply for rechecking of my paper",
+          "request paper rechecking",
+          "get my exam paper rechecked"
+        ],
+        "obj": [
+          "paper rechecking",
+          "rechecking"
+        ],
+        "robj": [
+          "paper rechecking",
+          "rechecking"
+        ],
+        "rvp": [
+          "paper recheck karwane",
+          "rechecking apply karne"
+        ]
+      },
+      "templates_en": [
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}",
+        "what is the procedure for {obj}",
+        "i {need} to {vp}, how does it work",
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "what are the steps to apply for rechecking of my paper"
+    },
+    {
+      "intent_id": 27,
+      "key": "supplementary_exam",
+      "category": "Exams & results",
+      "question_type": "elig",
+      "popularity_tier": 2,
+      "zipf_rank": 52,
+      "zipf_share_of_faq_traffic": 0.00295,
+      "in_offline_pack": false,
+      "answer_id": "ANS-027",
+      "slots": {
+        "obj": [
+          "the supplementary exam",
+          "supply exam",
+          "special exam"
+        ],
+        "vp": [
+          "sit the supplementary exam",
+          "appear in the supply exam"
+        ],
+        "robj": [
+          "supplementary exam",
+          "supply exam"
+        ]
+      },
+      "templates_en": [
+        "what is the eligibility criteria for {obj}",
+        "who can {vp}",
+        "am i eligible for {obj}",
+        "what are the conditions for {obj}",
+        "requirements to {vp}",
+        "who is eligible for {obj}",
+        "can i {vp}"
+      ],
+      "templates_ru": [
+        "{kya} main {robj} ke {liye} eligible hun",
+        "{robj} kis ko milta {hai}",
+        "{robj} ke {liye} eligibility {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the eligibility criteria for the supplementary exam"
+    },
+    {
+      "intent_id": 28,
+      "key": "exam_fee",
+      "category": "Exams & results",
+      "question_type": "cost",
+      "popularity_tier": 3,
+      "zipf_rank": 87,
+      "zipf_share_of_faq_traffic": 0.001675,
+      "in_offline_pack": false,
+      "answer_id": "ANS-028",
+      "slots": {
+        "obj": [
+          "exam fee",
+          "examination fee",
+          "supplementary exam fee"
+        ],
+        "robj": [
+          "exam fee",
+          "supply exam ki fee"
+        ]
+      },
+      "templates_en": [
+        "how much {obj} do i have to pay",
+        "what is the current {obj}",
+        "what is the {obj} amount",
+        "{obj} amount",
+        "{pls} {tell} the {obj}",
+        "how much is the {obj}",
+        "has the {obj} increased this year"
+      ],
+      "templates_ru": [
+        "{robj} {kitni} {hai}",
+        "{robj} kitne paise {hai}",
+        "{robj} ki amount {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "how much exam fee do i have to pay"
+    },
+    {
+      "intent_id": 29,
+      "key": "admit_card",
+      "category": "Exams & results",
+      "question_type": "where",
+      "popularity_tier": 1,
+      "zipf_rank": 9,
+      "zipf_share_of_faq_traffic": 0.020311,
+      "in_offline_pack": true,
+      "answer_id": "ANS-029",
+      "slots": {
+        "obj": [
+          "my admit card",
+          "the roll number slip",
+          "exam entry slip"
+        ],
+        "robj": [
+          "admit card",
+          "roll number slip"
+        ]
+      },
+      "templates_en": [
+        "where do i find {obj}",
+        "{where} {get} {obj}",
+        "where is {obj} available",
+        "is {obj} available on the student portal",
+        "which office gives {obj}",
+        "where to {get} {obj} from"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "where do i find my admit card"
+    },
+    {
+      "intent_id": 30,
+      "key": "missed_exam",
+      "category": "Exams & results",
+      "question_type": "problem",
+      "popularity_tier": 2,
+      "zipf_rank": 62,
+      "zipf_share_of_faq_traffic": 0.002431,
+      "in_offline_pack": false,
+      "answer_id": "ANS-030",
+      "slots": {
+        "prob": [
+          "i missed my final exam because i was sick",
+          "i could not attend my exam due to illness",
+          "i missed a paper because of an emergency"
+        ],
+        "rprob": [
+          "main bimar tha is liye paper miss ho gaya",
+          "emergency ki wajah se exam nahi de saka"
+        ]
+      },
+      "templates_en": [
+        "{prob}, how can i fix this",
+        "what should i do if {prob}",
+        "help, {prob}",
+        "{prob}, who should i contact",
+        "{prob}, please help",
+        "{prob}",
+        "{prob}, what should i do"
+      ],
+      "templates_ru": [
+        "{rprob}, help {karein}",
+        "{rprob}, ab {kya} {karna} {hoga}",
+        "{rprob}, {kya} {karun}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i missed my final exam because i was sick, how can i fix this"
+    },
+    {
+      "intent_id": 31,
+      "key": "exam_hall_rules",
+      "category": "Exams & results",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 114,
+      "zipf_share_of_faq_traffic": 0.001244,
+      "in_offline_pack": false,
+      "answer_id": "ANS-031",
+      "slots": {},
+      "templates_en": [
+        "can i take my phone into the exam",
+        "are calculators allowed in exams",
+        "can i wear a smart watch in the exam",
+        "exam hall rules",
+        "what should i bring to the exam",
+        "is a scientific calculator allowed",
+        "dress code for exams",
+        "what items are allowed in the exam hall"
+      ],
+      "templates_ru": [
+        "{kya} paper mein calculator allowed {hai}",
+        "exam mein mobile le ja sakte {hain} {kya}",
+        "exam hall mein {kya} le ja sakte {hain}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "can i take my phone into the exam"
+    },
+    {
+      "intent_id": 32,
+      "key": "grade_improvement",
+      "category": "Exams & results",
+      "question_type": "can",
+      "popularity_tier": 2,
+      "zipf_rank": 54,
+      "zipf_share_of_faq_traffic": 0.00283,
+      "in_offline_pack": false,
+      "answer_id": "ANS-032",
+      "slots": {
+        "vp": [
+          "improve my grade by repeating a course",
+          "retake a course to improve my gpa",
+          "improve a c grade"
+        ],
+        "rbase": [
+          "grade improve kar",
+          "course dobara le kar gpa behtar kar"
+        ]
+      },
+      "templates_en": [
+        "can students {vp}",
+        "is it possible to {vp}",
+        "is there any way to {vp}",
+        "is there an option to {vp}",
+        "can i {vp}",
+        "is it allowed to {vp}",
+        "am i allowed to {vp}"
+      ],
+      "templates_ru": [
+        "{rbase} sakte {hain} {kya}",
+        "{kya} main {rbase} sakta hun",
+        "{kya} hum {rbase} sakte {hain}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "can students improve my grade by repeating a course"
+    },
+    {
+      "intent_id": 33,
+      "key": "gpa_calculation",
+      "category": "Exams & results",
+      "question_type": "custom",
+      "popularity_tier": 2,
+      "zipf_rank": 63,
+      "zipf_share_of_faq_traffic": 0.002388,
+      "in_offline_pack": false,
+      "answer_id": "ANS-033",
+      "slots": {},
+      "templates_en": [
+        "how is gpa calculated",
+        "how are grades converted to gpa",
+        "gpa calculation method",
+        "how many points is a b plus",
+        "what is the passing grade",
+        "how is cgpa calculated",
+        "explain the grading policy",
+        "what is the grading scale"
+      ],
+      "templates_ru": [
+        "gpa {kaise} calculate hota {hai}",
+        "cgpa {kaise} banta {hai}",
+        "grading system {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "how is gpa calculated"
+    },
+    {
+      "intent_id": 34,
+      "key": "course_registration",
+      "category": "Registration & timetable",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 10,
+      "zipf_share_of_faq_traffic": 0.018088,
+      "in_offline_pack": true,
+      "answer_id": "ANS-034",
+      "slots": {
+        "vp": [
+          "register for courses",
+          "enroll in courses for next semester",
+          "register my courses online"
+        ],
+        "obj": [
+          "course registration",
+          "online course enrollment"
+        ],
+        "robj": [
+          "course registration",
+          "courses ki registration"
+        ],
+        "rvp": [
+          "courses register karne",
+          "course enroll karne"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "i want to register for courses, what should i do"
+    },
+    {
+      "intent_id": 35,
+      "key": "registration_deadline",
+      "category": "Registration & timetable",
+      "question_type": "deadline",
+      "popularity_tier": 1,
+      "zipf_rank": 28,
+      "zipf_share_of_faq_traffic": 0.005828,
+      "in_offline_pack": true,
+      "answer_id": "ANS-035",
+      "slots": {
+        "obj": [
+          "course registration",
+          "course enrollment"
+        ],
+        "vp": [
+          "register for courses",
+          "enroll in courses"
+        ],
+        "robj": [
+          "course registration",
+          "registration"
+        ],
+        "rvp": [
+          "courses register karne",
+          "registration karwane"
+        ]
+      },
+      "templates_en": [
+        "when is the {deadline} for {obj}",
+        "what is the {deadline} to {vp}",
+        "till what date can i {vp}",
+        "{deadline} for {obj}",
+        "has the {deadline} for {obj} been announced",
+        "is there still time to {vp}",
+        "by when do i {need} to {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ki akhri tareekh {kya} {hai}",
+        "{robj} ki {deadline} {kab} tak {hai}",
+        "{rvp} ki {deadline} {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "when is the last date for course registration"
+    },
+    {
+      "intent_id": 36,
+      "key": "add_drop",
+      "category": "Registration & timetable",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 80,
+      "zipf_share_of_faq_traffic": 0.001837,
+      "in_offline_pack": false,
+      "answer_id": "ANS-036",
+      "slots": {
+        "vp": [
+          "add or drop a course",
+          "drop a course after registration",
+          "add a new course to my registration"
+        ],
+        "obj": [
+          "add drop",
+          "the add drop period"
+        ],
+        "robj": [
+          "add drop",
+          "course drop"
+        ],
+        "rvp": [
+          "course add ya drop karne",
+          "course drop karne"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "{how} {vp}",
+        "i {need} to {vp}, how does it work",
+        "i want to {vp}, what should i do",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "process for add drop"
+    },
+    {
+      "intent_id": 37,
+      "key": "timetable",
+      "category": "Registration & timetable",
+      "question_type": "where",
+      "popularity_tier": 1,
+      "zipf_rank": 19,
+      "zipf_share_of_faq_traffic": 0.008928,
+      "in_offline_pack": true,
+      "answer_id": "ANS-037",
+      "slots": {
+        "obj": [
+          "the class timetable",
+          "my timetable",
+          "class schedule for this semester"
+        ],
+        "robj": [
+          "timetable",
+          "class schedule"
+        ]
+      },
+      "templates_en": [
+        "where to {get} {obj} from",
+        "{where} {get} {obj}",
+        "i {need} {obj}, where can i get it",
+        "where is {obj} available",
+        "which office gives {obj}",
+        "where do i find {obj}",
+        "is {obj} available on the student portal"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "where to get the class timetable from"
+    },
+    {
+      "intent_id": 38,
+      "key": "course_withdrawal",
+      "category": "Registration & timetable",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 85,
+      "zipf_share_of_faq_traffic": 0.001718,
+      "in_offline_pack": false,
+      "answer_id": "ANS-038",
+      "slots": {
+        "vp": [
+          "withdraw from a course",
+          "get a w grade in a course"
+        ],
+        "obj": [
+          "course withdrawal",
+          "withdrawing from a course"
+        ],
+        "robj": [
+          "course withdrawal",
+          "course withdraw"
+        ],
+        "rvp": [
+          "course withdraw karne"
+        ]
+      },
+      "templates_en": [
+        "what is the procedure for {obj}",
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}",
+        "i want to {vp}, what should i do",
+        "{how} {vp}",
+        "i {need} to {vp}, how does it work",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the procedure for course withdrawal"
+    },
+    {
+      "intent_id": 39,
+      "key": "semester_freeze",
+      "category": "Registration & timetable",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 76,
+      "zipf_share_of_faq_traffic": 0.001943,
+      "in_offline_pack": false,
+      "answer_id": "ANS-039",
+      "slots": {
+        "vp": [
+          "freeze my semester",
+          "take a semester break",
+          "defer my studies for one semester"
+        ],
+        "obj": [
+          "semester freeze",
+          "semester deferment"
+        ],
+        "robj": [
+          "semester freeze"
+        ],
+        "rvp": [
+          "semester freeze karwane",
+          "semester break lene"
+        ]
+      },
+      "templates_en": [
+        "what is the procedure for {obj}",
+        "process for {obj}",
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the procedure for semester freeze"
+    },
+    {
+      "intent_id": 40,
+      "key": "credit_hour_limit",
+      "category": "Registration & timetable",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 106,
+      "zipf_share_of_faq_traffic": 0.001348,
+      "in_offline_pack": false,
+      "answer_id": "ANS-040",
+      "slots": {},
+      "templates_en": [
+        "can i take more than 18 credit hours",
+        "how many credit hours can i take in a semester",
+        "minimum credit hours for a regular student",
+        "credit hour limit",
+        "maximum credit hours per semester",
+        "can i register 21 credit hours"
+      ],
+      "templates_ru": [
+        "{kitni} credit hours le sakte {hain}",
+        "ek semester mein {kitni} courses le sakte {hain}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "can i take more than 18 credit hours"
+    },
+    {
+      "intent_id": 41,
+      "key": "section_change",
+      "category": "Registration & timetable",
+      "question_type": "can",
+      "popularity_tier": 2,
+      "zipf_rank": 36,
+      "zipf_share_of_faq_traffic": 0.00442,
+      "in_offline_pack": true,
+      "answer_id": "ANS-041",
+      "slots": {
+        "vp": [
+          "change my section",
+          "switch to another section",
+          "move to the morning section"
+        ],
+        "rbase": [
+          "section change kar",
+          "dusre section mein shift ho"
+        ]
+      },
+      "templates_en": [
+        "is it allowed to {vp}",
+        "is it possible to {vp}",
+        "am i allowed to {vp}",
+        "can i {vp}",
+        "is there any way to {vp}",
+        "can students {vp}"
+      ],
+      "templates_ru": [
+        "{rbase} sakte {hain} {kya}",
+        "{kya} hum {rbase} sakte {hain}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "is it allowed to change my section"
+    },
+    {
+      "intent_id": 42,
+      "key": "summer_semester",
+      "category": "Registration & timetable",
+      "question_type": "schedule",
+      "popularity_tier": 2,
+      "zipf_rank": 74,
+      "zipf_share_of_faq_traffic": 0.002001,
+      "in_offline_pack": false,
+      "answer_id": "ANS-042",
+      "slots": {
+        "obj": [
+          "summer semester",
+          "summer session",
+          "summer classes"
+        ],
+        "robj": [
+          "summer semester",
+          "summer classes"
+        ]
+      },
+      "templates_en": [
+        "when will the {obj} be announced",
+        "when is the {obj}",
+        "{obj} date",
+        "any update about the {obj}",
+        "what is the date of the {obj}",
+        "has the {obj} been announced",
+        "is the {obj} schedule out"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} {kab} {hai}",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "when will the summer semester be announced"
+    },
+    {
+      "intent_id": 43,
+      "key": "classes_start",
+      "category": "Registration & timetable",
+      "question_type": "schedule",
+      "popularity_tier": 1,
+      "zipf_rank": 7,
+      "zipf_share_of_faq_traffic": 0.026778,
+      "in_offline_pack": true,
+      "answer_id": "ANS-043",
+      "slots": {
+        "obj": [
+          "start of classes",
+          "first day of classes",
+          "new semester"
+        ],
+        "robj": [
+          "classes",
+          "naya semester"
+        ]
+      },
+      "templates_en": [
+        "when will classes start",
+        "has the {obj} been announced",
+        "when do classes begin this semester",
+        "when will the {obj} be announced",
+        "what is the date of the {obj}",
+        "is the {obj} schedule out",
+        "when is the {obj}",
+        "any update about the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "classes {kab} start hon gi",
+        "{robj} {kab} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "when will classes start"
+    },
+    {
+      "intent_id": 44,
+      "key": "transcript_request",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 14,
+      "zipf_share_of_faq_traffic": 0.012493,
+      "in_offline_pack": true,
+      "answer_id": "ANS-044",
+      "slots": {
+        "vp": [
+          "request an official transcript",
+          "apply for my transcript",
+          "get my transcript"
+        ],
+        "obj": [
+          "transcript request",
+          "an official transcript"
+        ],
+        "robj": [
+          "transcript"
+        ],
+        "rvp": [
+          "transcript apply karne",
+          "transcript banwane"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "i want to {vp}, what should i do",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "i need to request an official transcript, how does it work"
+    },
+    {
+      "intent_id": 45,
+      "key": "transcript_fee",
+      "category": "Documents & records",
+      "question_type": "cost",
+      "popularity_tier": 2,
+      "zipf_rank": 51,
+      "zipf_share_of_faq_traffic": 0.003013,
+      "in_offline_pack": false,
+      "answer_id": "ANS-045",
+      "slots": {
+        "obj": [
+          "transcript fee",
+          "transcript charges",
+          "fee for an official transcript"
+        ],
+        "robj": [
+          "transcript fee",
+          "transcript ki fee"
+        ]
+      },
+      "templates_en": [
+        "{pls} {tell} the {obj}",
+        "what is the current {obj}",
+        "what is the {obj} amount",
+        "{obj} amount",
+        "has the {obj} increased this year",
+        "how much {obj} do i have to pay",
+        "how much is the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kitne paise {hai}",
+        "{robj} ki amount {kya} {hai}",
+        "{robj} {kitni} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "please tell me the transcript fee"
+    },
+    {
+      "intent_id": 46,
+      "key": "transcript_time",
+      "category": "Documents & records",
+      "question_type": "duration",
+      "popularity_tier": 2,
+      "zipf_rank": 72,
+      "zipf_share_of_faq_traffic": 0.002062,
+      "in_offline_pack": false,
+      "answer_id": "ANS-046",
+      "slots": {
+        "vp": [
+          "get my transcript",
+          "receive an official transcript"
+        ],
+        "obj": [
+          "a transcript",
+          "transcript processing"
+        ],
+        "robj": [
+          "transcript"
+        ],
+        "rvp": [
+          "transcript milne",
+          "transcript banne"
+        ]
+      },
+      "templates_en": [
+        "how much time does {obj} take",
+        "processing time for {obj}",
+        "how many days does {obj} take",
+        "if i apply today when will i {vp}",
+        "how many working days for {obj}",
+        "how long does it take to {vp}",
+        "how soon can i {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} mein kitna time lagta {hai}",
+        "{robj} mein kitne din lagte {hain}",
+        "{robj} kitne dinon mein {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "how much time does a transcript take"
+    },
+    {
+      "intent_id": 47,
+      "key": "degree_issuance",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 82,
+      "zipf_share_of_faq_traffic": 0.001787,
+      "in_offline_pack": false,
+      "answer_id": "ANS-047",
+      "slots": {
+        "vp": [
+          "get my original degree",
+          "collect my degree",
+          "apply for my degree"
+        ],
+        "obj": [
+          "degree issuance",
+          "original degree collection"
+        ],
+        "robj": [
+          "degree",
+          "original degree"
+        ],
+        "rvp": [
+          "degree lene",
+          "degree collect karne"
+        ]
+      },
+      "templates_en": [
+        "{how} {vp}",
+        "process for {obj}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "how can i get my original degree"
+    },
+    {
+      "intent_id": 48,
+      "key": "degree_verification",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 117,
+      "zipf_share_of_faq_traffic": 0.001209,
+      "in_offline_pack": false,
+      "answer_id": "ANS-048",
+      "slots": {
+        "vp": [
+          "get my degree verified",
+          "verify my degree for a job",
+          "get degree verification for going abroad"
+        ],
+        "obj": [
+          "degree verification",
+          "verification of my degree"
+        ],
+        "robj": [
+          "degree verification"
+        ],
+        "rvp": [
+          "degree verify karwane"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "what is the procedure for {obj}",
+        "what are the steps to {vp}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "i want to get my degree verified, what should i do"
+    },
+    {
+      "intent_id": 49,
+      "key": "character_certificate",
+      "category": "Documents & records",
+      "question_type": "where",
+      "popularity_tier": 2,
+      "zipf_rank": 70,
+      "zipf_share_of_faq_traffic": 0.002127,
+      "in_offline_pack": false,
+      "answer_id": "ANS-049",
+      "slots": {
+        "obj": [
+          "a character certificate",
+          "my character certificate",
+          "a conduct certificate"
+        ],
+        "robj": [
+          "character certificate"
+        ]
+      },
+      "templates_en": [
+        "which office gives {obj}",
+        "where do i find {obj}",
+        "where to {get} {obj} from",
+        "where is {obj} available",
+        "i {need} {obj}, where can i get it",
+        "{where} {get} {obj}",
+        "is {obj} available on the student portal"
+      ],
+      "templates_ru": [
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "which office gives a character certificate"
+    },
+    {
+      "intent_id": 50,
+      "key": "enrollment_letter",
+      "category": "Documents & records",
+      "question_type": "where",
+      "popularity_tier": 2,
+      "zipf_rank": 39,
+      "zipf_share_of_faq_traffic": 0.004048,
+      "in_offline_pack": true,
+      "answer_id": "ANS-050",
+      "slots": {
+        "obj": [
+          "an enrollment certificate",
+          "a bonafide certificate",
+          "a student status letter"
+        ],
+        "robj": [
+          "enrollment certificate",
+          "bonafide certificate"
+        ]
+      },
+      "templates_en": [
+        "which office gives {obj}",
+        "is {obj} available on the student portal",
+        "i {need} {obj}, where can i get it",
+        "where to {get} {obj} from",
+        "{where} {get} {obj}",
+        "where is {obj} available",
+        "where do i find {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "which office gives an enrollment certificate"
+    },
+    {
+      "intent_id": 51,
+      "key": "migration_certificate",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 99,
+      "zipf_share_of_faq_traffic": 0.001453,
+      "in_offline_pack": false,
+      "answer_id": "ANS-051",
+      "slots": {
+        "vp": [
+          "get a migration certificate",
+          "get an noc for migration"
+        ],
+        "obj": [
+          "migration certificate",
+          "migration noc"
+        ],
+        "robj": [
+          "migration certificate"
+        ],
+        "rvp": [
+          "migration certificate lene"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "{how} {vp}",
+        "i {need} to {vp}, how does it work",
+        "process for {obj}",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i want to get a migration certificate, what should i do"
+    },
+    {
+      "intent_id": 52,
+      "key": "name_correction",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 89,
+      "zipf_share_of_faq_traffic": 0.001633,
+      "in_offline_pack": false,
+      "answer_id": "ANS-052",
+      "slots": {
+        "vp": [
+          "correct my name in university records",
+          "fix a spelling mistake in my name",
+          "change my father name spelling on records"
+        ],
+        "obj": [
+          "name correction",
+          "record correction"
+        ],
+        "robj": [
+          "naam ki correction"
+        ],
+        "rvp": [
+          "naam theek karwane",
+          "record mein naam correct karwane"
+        ]
+      },
+      "templates_en": [
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the procedure for name correction"
+    },
+    {
+      "intent_id": 53,
+      "key": "lost_id_card",
+      "category": "Documents & records",
+      "question_type": "problem",
+      "popularity_tier": 2,
+      "zipf_rank": 61,
+      "zipf_share_of_faq_traffic": 0.002475,
+      "in_offline_pack": false,
+      "answer_id": "ANS-053",
+      "slots": {
+        "prob": [
+          "i lost my student card",
+          "my university id card is lost",
+          "i lost my student id"
+        ],
+        "rprob": [
+          "mera student card gum ho gaya hai",
+          "university card kho gaya hai"
+        ]
+      },
+      "templates_en": [
+        "{prob}, what should i do",
+        "{prob}",
+        "help, {prob}",
+        "{prob}, how can i fix this",
+        "what should i do if {prob}",
+        "{prob}, who should i contact"
+      ],
+      "templates_ru": [
+        "{rprob}, ab {kya} {karna} {hoga}",
+        "{rprob}, help {karein}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "i lost my student card, what should i do"
+    },
+    {
+      "intent_id": 54,
+      "key": "provisional_certificate",
+      "category": "Documents & records",
+      "question_type": "where",
+      "popularity_tier": 3,
+      "zipf_rank": 94,
+      "zipf_share_of_faq_traffic": 0.001538,
+      "in_offline_pack": false,
+      "answer_id": "ANS-054",
+      "slots": {
+        "obj": [
+          "the provisional certificate",
+          "a provisional degree certificate"
+        ],
+        "robj": [
+          "provisional certificate"
+        ]
+      },
+      "templates_en": [
+        "is {obj} available on the student portal",
+        "where do i find {obj}",
+        "where to {get} {obj} from",
+        "{where} {get} {obj}",
+        "i {need} {obj}, where can i get it",
+        "where is {obj} available",
+        "which office gives {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is the provisional certificate available on the student portal"
+    },
+    {
+      "intent_id": 55,
+      "key": "document_attestation",
+      "category": "Documents & records",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 110,
+      "zipf_share_of_faq_traffic": 0.001294,
+      "in_offline_pack": false,
+      "answer_id": "ANS-055",
+      "slots": {
+        "vp": [
+          "get my documents attested",
+          "get attested copies of my transcript"
+        ],
+        "obj": [
+          "document attestation",
+          "attestation of documents"
+        ],
+        "robj": [
+          "documents attestation"
+        ],
+        "rvp": [
+          "documents attest karwane"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "i {need} to {vp}, how does it work"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "process for document attestation"
+    },
+    {
+      "intent_id": 56,
+      "key": "need_based_scholarship",
+      "category": "Scholarships & aid",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 30,
+      "zipf_share_of_faq_traffic": 0.005402,
+      "in_offline_pack": true,
+      "answer_id": "ANS-056",
+      "slots": {
+        "vp": [
+          "apply for a need based scholarship",
+          "apply for financial aid"
+        ],
+        "obj": [
+          "need based scholarship",
+          "financial aid"
+        ],
+        "robj": [
+          "need based scholarship",
+          "financial aid"
+        ],
+        "rvp": [
+          "need based scholarship apply karne",
+          "financial aid lene"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "what is the procedure for {obj}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "i need to apply for a need based scholarship, how does it work"
+    },
+    {
+      "intent_id": 57,
+      "key": "merit_scholarship",
+      "category": "Scholarships & aid",
+      "question_type": "elig",
+      "popularity_tier": 2,
+      "zipf_rank": 71,
+      "zipf_share_of_faq_traffic": 0.002094,
+      "in_offline_pack": false,
+      "answer_id": "ANS-057",
+      "slots": {
+        "obj": [
+          "the merit scholarship",
+          "merit based scholarship"
+        ],
+        "vp": [
+          "get the merit scholarship",
+          "qualify for a merit scholarship"
+        ],
+        "robj": [
+          "merit scholarship"
+        ]
+      },
+      "templates_en": [
+        "requirements to {vp}",
+        "what is the eligibility criteria for {obj}",
+        "am i eligible for {obj}",
+        "who can {vp}",
+        "what are the conditions for {obj}",
+        "who is eligible for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kis ko milta {hai}",
+        "{kya} main {robj} ke {liye} eligible hun",
+        "{robj} ke {liye} eligibility {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "requirements to get the merit scholarship"
+    },
+    {
+      "intent_id": 58,
+      "key": "scholarship_deadline",
+      "category": "Scholarships & aid",
+      "question_type": "deadline",
+      "popularity_tier": 2,
+      "zipf_rank": 65,
+      "zipf_share_of_faq_traffic": 0.002308,
+      "in_offline_pack": false,
+      "answer_id": "ANS-058",
+      "slots": {
+        "obj": [
+          "scholarship applications",
+          "the scholarship form"
+        ],
+        "vp": [
+          "apply for a scholarship",
+          "submit the scholarship form"
+        ],
+        "robj": [
+          "scholarship form",
+          "scholarship"
+        ],
+        "rvp": [
+          "scholarship apply karne",
+          "scholarship form jama karwane"
+        ]
+      },
+      "templates_en": [
+        "is there still time to {vp}",
+        "has the {deadline} for {obj} been announced",
+        "what is the {deadline} to {vp}",
+        "{deadline} for {obj}",
+        "when is the {deadline} for {obj}",
+        "by when do i {need} to {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ki {deadline} {kab} tak {hai}",
+        "{rvp} ki {deadline} {kab} {hai}",
+        "{rvp} ki {deadline} {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "is there still time to apply for a scholarship"
+    },
+    {
+      "intent_id": 59,
+      "key": "scholarship_documents",
+      "category": "Scholarships & aid",
+      "question_type": "docs",
+      "popularity_tier": 2,
+      "zipf_rank": 37,
+      "zipf_share_of_faq_traffic": 0.004289,
+      "in_offline_pack": true,
+      "answer_id": "ANS-059",
+      "slots": {
+        "obj": [
+          "a scholarship application",
+          "the need based scholarship"
+        ],
+        "vp": [
+          "apply for a scholarship",
+          "complete my scholarship form"
+        ],
+        "robj": [
+          "scholarship"
+        ],
+        "rvp": [
+          "scholarship apply karne"
+        ]
+      },
+      "templates_en": [
+        "what papers should i bring to {vp}",
+        "what documents are required for {obj}",
+        "required documents for {obj}",
+        "list of documents for {obj}",
+        "do i need any documents to {vp}",
+        "documents needed for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ke documents {kya} {hain}",
+        "{robj} ke {liye} {kya} documents lagte {hain}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "what papers should i bring to apply for a scholarship"
+    },
+    {
+      "intent_id": 60,
+      "key": "scholarship_status",
+      "category": "Scholarships & aid",
+      "question_type": "status",
+      "popularity_tier": 2,
+      "zipf_rank": 60,
+      "zipf_share_of_faq_traffic": 0.00252,
+      "in_offline_pack": false,
+      "answer_id": "ANS-060",
+      "slots": {
+        "obj": [
+          "scholarship application",
+          "scholarship result"
+        ],
+        "robj": [
+          "scholarship application",
+          "scholarship"
+        ]
+      },
+      "templates_en": [
+        "{obj} status",
+        "how will i know about my {obj}",
+        "what is the status of my {obj}",
+        "where can i track my {obj}",
+        "my {obj} is pending, how do i check it",
+        "is there a way to check my {obj} online"
+      ],
+      "templates_ru": [
+        "{robj} ka status {kahan} pata chale ga",
+        "{mujhe} apni {robj} ka status dekhna {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "scholarship application status"
+    },
+    {
+      "intent_id": 61,
+      "key": "scholarship_disbursement",
+      "category": "Scholarships & aid",
+      "question_type": "schedule",
+      "popularity_tier": 2,
+      "zipf_rank": 73,
+      "zipf_share_of_faq_traffic": 0.002031,
+      "in_offline_pack": false,
+      "answer_id": "ANS-061",
+      "slots": {
+        "obj": [
+          "scholarship payment",
+          "scholarship disbursement",
+          "scholarship amount transfer"
+        ],
+        "robj": [
+          "scholarship ki payment",
+          "scholarship ke paise"
+        ]
+      },
+      "templates_en": [
+        "is the {obj} schedule out",
+        "any update about the {obj}",
+        "{obj} date",
+        "has the {obj} been announced",
+        "when will the {obj} be announced",
+        "what is the date of the {obj}",
+        "when is the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kab} {hai}",
+        "{robj} {kab} aye ga",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is the scholarship payment schedule out"
+    },
+    {
+      "intent_id": 62,
+      "key": "external_scholarships",
+      "category": "Scholarships & aid",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 103,
+      "zipf_share_of_faq_traffic": 0.001391,
+      "in_offline_pack": false,
+      "answer_id": "ANS-062",
+      "slots": {},
+      "templates_en": [
+        "are there scholarships for postgraduate students",
+        "are there any external scholarships",
+        "any scholarship for students from other provinces",
+        "list of available scholarships",
+        "scholarships from outside organizations",
+        "government scholarships for students",
+        "where can i find external funding"
+      ],
+      "templates_ru": [
+        "bahar ke scholarships kaun se {hain}",
+        "kaun kaun si scholarships available {hain}",
+        "{kya} koi government scholarship {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "are there scholarships for postgraduate students"
+    },
+    {
+      "intent_id": 63,
+      "key": "fee_waiver",
+      "category": "Scholarships & aid",
+      "question_type": "elig",
+      "popularity_tier": 3,
+      "zipf_rank": 86,
+      "zipf_share_of_faq_traffic": 0.001696,
+      "in_offline_pack": false,
+      "answer_id": "ANS-063",
+      "slots": {
+        "obj": [
+          "a fee waiver",
+          "fee concession",
+          "fee reduction"
+        ],
+        "vp": [
+          "get a fee waiver",
+          "request a fee concession"
+        ],
+        "robj": [
+          "fee waiver",
+          "fee concession"
+        ]
+      },
+      "templates_en": [
+        "what are the conditions for {obj}",
+        "requirements to {vp}",
+        "what is the eligibility criteria for {obj}",
+        "who can {vp}",
+        "can i {vp}",
+        "am i eligible for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kis ko milta {hai}",
+        "{kya} main {robj} ke {liye} eligible hun",
+        "{robj} ke {liye} eligibility {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "what are the conditions for a fee waiver"
+    },
+    {
+      "intent_id": 64,
+      "key": "scholarship_renewal",
+      "category": "Scholarships & aid",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 101,
+      "zipf_share_of_faq_traffic": 0.001421,
+      "in_offline_pack": false,
+      "answer_id": "ANS-064",
+      "slots": {
+        "vp": [
+          "renew my scholarship",
+          "continue my scholarship next year"
+        ],
+        "obj": [
+          "scholarship renewal",
+          "renewing my scholarship"
+        ],
+        "robj": [
+          "scholarship renewal"
+        ],
+        "rvp": [
+          "scholarship renew karwane"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "can you {tell} how to {vp}",
+        "what is the procedure for {obj}",
+        "{how} {vp}",
+        "what are the steps to {vp}",
+        "i {need} to {vp}, how does it work"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "process for scholarship renewal"
+    },
+    {
+      "intent_id": 65,
+      "key": "student_loan",
+      "category": "Scholarships & aid",
+      "question_type": "elig",
+      "popularity_tier": 3,
+      "zipf_rank": 104,
+      "zipf_share_of_faq_traffic": 0.001376,
+      "in_offline_pack": false,
+      "answer_id": "ANS-065",
+      "slots": {
+        "obj": [
+          "an interest free loan",
+          "a student loan",
+          "qarz e hasna"
+        ],
+        "vp": [
+          "get an interest free loan",
+          "apply for a student loan"
+        ],
+        "robj": [
+          "student loan",
+          "interest free loan"
+        ]
+      },
+      "templates_en": [
+        "am i eligible for {obj}",
+        "what are the conditions for {obj}",
+        "requirements to {vp}",
+        "what is the eligibility criteria for {obj}",
+        "who is eligible for {obj}",
+        "can i {vp}",
+        "who can {vp}"
+      ],
+      "templates_ru": [
+        "{robj} kis ko milta {hai}",
+        "{kya} main {robj} ke {liye} eligible hun",
+        "{robj} ke {liye} eligibility {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "am i eligible for an interest free loan"
+    },
+    {
+      "intent_id": 66,
+      "key": "hostel_apply",
+      "category": "Hostel & transport",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 17,
+      "zipf_share_of_faq_traffic": 0.01009,
+      "in_offline_pack": true,
+      "answer_id": "ANS-066",
+      "slots": {
+        "vp": [
+          "apply for a hostel room",
+          "get a room in the hostel",
+          "apply for hostel accommodation"
+        ],
+        "obj": [
+          "hostel admission",
+          "hostel accommodation"
+        ],
+        "robj": [
+          "hostel",
+          "hostel room"
+        ],
+        "rvp": [
+          "hostel apply karne",
+          "hostel mein room lene"
+        ]
+      },
+      "templates_en": [
+        "what are the steps to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what is the procedure for {obj}",
+        "process for {obj}",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what are the steps to apply for a hostel room"
+    },
+    {
+      "intent_id": 67,
+      "key": "hostel_fee",
+      "category": "Hostel & transport",
+      "question_type": "cost",
+      "popularity_tier": 1,
+      "zipf_rank": 21,
+      "zipf_share_of_faq_traffic": 0.007997,
+      "in_offline_pack": true,
+      "answer_id": "ANS-067",
+      "slots": {
+        "obj": [
+          "hostel fee",
+          "hostel charges",
+          "hostel rent"
+        ],
+        "robj": [
+          "hostel fee",
+          "hostel ka kiraya"
+        ]
+      },
+      "templates_en": [
+        "how much {obj} do i have to pay",
+        "{obj} amount",
+        "how much is the {obj}",
+        "has the {obj} increased this year",
+        "what is the current {obj}",
+        "{pls} {tell} the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kitne paise {hai}",
+        "{robj} {kitni} {hai}",
+        "{robj} ki amount {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "how much hostel fee do i have to pay"
+    },
+    {
+      "intent_id": 68,
+      "key": "hostel_availability",
+      "category": "Hostel & transport",
+      "question_type": "custom",
+      "popularity_tier": 2,
+      "zipf_rank": 66,
+      "zipf_share_of_faq_traffic": 0.002269,
+      "in_offline_pack": false,
+      "answer_id": "ANS-068",
+      "slots": {},
+      "templates_en": [
+        "are rooms available in the hostel this semester",
+        "can i still get a hostel seat",
+        "hostel seats available for girls",
+        "is there space in the boys hostel",
+        "hostel vacancy",
+        "is there any vacancy in the hostel",
+        "are hostel seats available"
+      ],
+      "templates_ru": [
+        "girls hostel mein room mil sakta {hai}",
+        "{kya} hostel mein jagah {hai}",
+        "hostel mein seat {hai} {kya}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "are rooms available in the hostel this semester"
+    },
+    {
+      "intent_id": 69,
+      "key": "hostel_timings",
+      "category": "Hostel & transport",
+      "question_type": "timing",
+      "popularity_tier": 2,
+      "zipf_rank": 50,
+      "zipf_share_of_faq_traffic": 0.00308,
+      "in_offline_pack": false,
+      "answer_id": "ANS-069",
+      "slots": {
+        "obj": [
+          "hostel gate",
+          "hostel entry",
+          "hostel"
+        ],
+        "robj": [
+          "hostel gate",
+          "hostel"
+        ]
+      },
+      "templates_en": [
+        "what is the hostel curfew time",
+        "{obj} timings",
+        "what time does the {obj} close",
+        "opening hours of the {obj}",
+        "when does the {obj} open",
+        "what are the timings of the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ki timings {kya} {hain}",
+        "{robj} kitne baje band hota {hai}",
+        "{robj} {kab} khulta {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "what is the hostel curfew time"
+    },
+    {
+      "intent_id": 70,
+      "key": "mess_charges",
+      "category": "Hostel & transport",
+      "question_type": "cost",
+      "popularity_tier": 2,
+      "zipf_rank": 40,
+      "zipf_share_of_faq_traffic": 0.003937,
+      "in_offline_pack": false,
+      "answer_id": "ANS-070",
+      "slots": {
+        "obj": [
+          "mess charges",
+          "mess fee",
+          "monthly mess bill"
+        ],
+        "robj": [
+          "mess charges",
+          "mess ka bill"
+        ]
+      },
+      "templates_en": [
+        "{obj} amount",
+        "what is the current {obj}",
+        "what is the {obj} amount",
+        "how much {obj} do i have to pay",
+        "has the {obj} increased this year",
+        "how much is the {obj}",
+        "{pls} {tell} the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ki amount {kya} {hai}",
+        "{robj} kitne paise {hai}",
+        "{robj} {kitni} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "mess charges amount"
+    },
+    {
+      "intent_id": 71,
+      "key": "hostel_room_change",
+      "category": "Hostel & transport",
+      "question_type": "can",
+      "popularity_tier": 3,
+      "zipf_rank": 91,
+      "zipf_share_of_faq_traffic": 0.001594,
+      "in_offline_pack": false,
+      "answer_id": "ANS-071",
+      "slots": {
+        "vp": [
+          "change my hostel room",
+          "shift to another room in the hostel",
+          "change my roommate"
+        ],
+        "rbase": [
+          "hostel room change kar",
+          "dusre room mein shift ho"
+        ]
+      },
+      "templates_en": [
+        "is there any way to {vp}",
+        "can i {vp}",
+        "am i allowed to {vp}",
+        "is it allowed to {vp}",
+        "can students {vp}",
+        "is there an option to {vp}",
+        "is it possible to {vp}"
+      ],
+      "templates_ru": [
+        "{kya} main {rbase} sakta hun",
+        "{rbase} sakte {hain} {kya}",
+        "{kya} hum {rbase} sakte {hain}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is there any way to change my hostel room"
+    },
+    {
+      "intent_id": 72,
+      "key": "hostel_leave",
+      "category": "Hostel & transport",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 92,
+      "zipf_share_of_faq_traffic": 0.001575,
+      "in_offline_pack": false,
+      "answer_id": "ANS-072",
+      "slots": {
+        "vp": [
+          "get weekend leave from the hostel",
+          "apply for leave from the hostel"
+        ],
+        "obj": [
+          "hostel leave",
+          "weekend leave"
+        ],
+        "robj": [
+          "hostel leave",
+          "weekend leave"
+        ],
+        "rvp": [
+          "hostel se chutti lene",
+          "weekend leave lene"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "{how} {vp}",
+        "what are the steps to {vp}",
+        "process for {obj}",
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i want to get weekend leave from the hostel, what should i do"
+    },
+    {
+      "intent_id": 73,
+      "key": "transport_routes",
+      "category": "Hostel & transport",
+      "question_type": "where",
+      "popularity_tier": 1,
+      "zipf_rank": 11,
+      "zipf_share_of_faq_traffic": 0.016288,
+      "in_offline_pack": true,
+      "answer_id": "ANS-073",
+      "slots": {
+        "obj": [
+          "the bus routes",
+          "university transport routes",
+          "the point routes"
+        ],
+        "robj": [
+          "bus routes",
+          "point routes"
+        ]
+      },
+      "templates_en": [
+        "is {obj} available on the student portal",
+        "i {need} {obj}, where can i get it",
+        "{where} {get} {obj}",
+        "where do i find {obj}",
+        "which office gives {obj}",
+        "where to {get} {obj} from",
+        "where is {obj} available"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is the bus routes available on the student portal"
+    },
+    {
+      "intent_id": 74,
+      "key": "transport_fee",
+      "category": "Hostel & transport",
+      "question_type": "cost",
+      "popularity_tier": 2,
+      "zipf_rank": 32,
+      "zipf_share_of_faq_traffic": 0.005032,
+      "in_offline_pack": true,
+      "answer_id": "ANS-074",
+      "slots": {
+        "obj": [
+          "transport fee",
+          "bus fee",
+          "point charges"
+        ],
+        "robj": [
+          "transport fee",
+          "bus ki fee"
+        ]
+      },
+      "templates_en": [
+        "has the {obj} increased this year",
+        "how much {obj} do i have to pay",
+        "how much is the {obj}",
+        "{pls} {tell} the {obj}",
+        "what is the {obj} amount",
+        "what is the current {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kitne paise {hai}",
+        "{robj} ki amount {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "has the transport fee increased this year"
+    },
+    {
+      "intent_id": 75,
+      "key": "transport_registration",
+      "category": "Hostel & transport",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 44,
+      "zipf_share_of_faq_traffic": 0.003545,
+      "in_offline_pack": true,
+      "answer_id": "ANS-075",
+      "slots": {
+        "vp": [
+          "register for university transport",
+          "get a transport card",
+          "apply for the university bus"
+        ],
+        "obj": [
+          "transport registration",
+          "bus card"
+        ],
+        "robj": [
+          "transport",
+          "bus card"
+        ],
+        "rvp": [
+          "transport register karne",
+          "bus card banwane"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "what is the procedure for {obj}",
+        "what are the steps to {vp}",
+        "i want to {vp}, what should i do",
+        "{how} {vp}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i need to register for university transport, how does it work"
+    },
+    {
+      "intent_id": 76,
+      "key": "bus_timings",
+      "category": "Hostel & transport",
+      "question_type": "custom",
+      "popularity_tier": 1,
+      "zipf_rank": 26,
+      "zipf_share_of_faq_traffic": 0.006323,
+      "in_offline_pack": true,
+      "answer_id": "ANS-076",
+      "slots": {},
+      "templates_en": [
+        "what are the bus timings",
+        "what time is the last bus",
+        "when do buses leave the campus",
+        "point timings for evening classes",
+        "bus departure time after classes",
+        "what time does the first point arrive",
+        "bus schedule",
+        "when does the university bus leave"
+      ],
+      "templates_ru": [
+        "point ki timings {kya} {hain}",
+        "bus {kab} chalti {hai}",
+        "aakhri bus {kitni} baje {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "what are the bus timings"
+    },
+    {
+      "intent_id": 77,
+      "key": "parking",
+      "category": "Hostel & transport",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 95,
+      "zipf_share_of_faq_traffic": 0.00152,
+      "in_offline_pack": false,
+      "answer_id": "ANS-077",
+      "slots": {
+        "vp": [
+          "get a parking sticker",
+          "get a parking permit",
+          "register my bike for parking"
+        ],
+        "obj": [
+          "parking sticker",
+          "parking permit"
+        ],
+        "robj": [
+          "parking sticker"
+        ],
+        "rvp": [
+          "parking sticker banwane"
+        ]
+      },
+      "templates_en": [
+        "{how} {vp}",
+        "what are the steps to {vp}",
+        "i {need} to {vp}, how does it work",
+        "process for {obj}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "how can i get a parking sticker"
+    },
+    {
+      "intent_id": 78,
+      "key": "library_hours",
+      "category": "Library",
+      "question_type": "timing",
+      "popularity_tier": 1,
+      "zipf_rank": 12,
+      "zipf_share_of_faq_traffic": 0.014801,
+      "in_offline_pack": true,
+      "answer_id": "ANS-078",
+      "slots": {
+        "obj": [
+          "library",
+          "central library",
+          "university library"
+        ],
+        "robj": [
+          "library"
+        ]
+      },
+      "templates_en": [
+        "till what time is the {obj} open",
+        "opening hours of the {obj}",
+        "is the {obj} open on saturday",
+        "when does the {obj} open",
+        "{obj} timings",
+        "what are the timings of the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} kitne baje band hota {hai}",
+        "{robj} {kab} khulta {hai}",
+        "{robj} ki timings {kya} {hain}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "till what time is the library open"
+    },
+    {
+      "intent_id": 79,
+      "key": "book_issue",
+      "category": "Library",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 53,
+      "zipf_share_of_faq_traffic": 0.002889,
+      "in_offline_pack": false,
+      "answer_id": "ANS-079",
+      "slots": {
+        "vp": [
+          "borrow a book",
+          "issue a book from the library",
+          "check out a library book"
+        ],
+        "obj": [
+          "book issuing",
+          "borrowing books"
+        ],
+        "robj": [
+          "library book",
+          "book issue"
+        ],
+        "rvp": [
+          "library se book issue karwane",
+          "book lene"
+        ]
+      },
+      "templates_en": [
+        "can you {tell} how to {vp}",
+        "i want to {vp}, what should i do",
+        "i {need} to {vp}, how does it work",
+        "process for {obj}",
+        "what are the steps to {vp}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "can you tell me how to borrow a book"
+    },
+    {
+      "intent_id": 80,
+      "key": "book_limit",
+      "category": "Library",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 102,
+      "zipf_share_of_faq_traffic": 0.001406,
+      "in_offline_pack": false,
+      "answer_id": "ANS-080",
+      "slots": {},
+      "templates_en": [
+        "book borrowing limit",
+        "maximum books i can issue",
+        "loan period for library books",
+        "how many books at one time",
+        "for how many days can i keep a book",
+        "how many books can i borrow"
+      ],
+      "templates_ru": [
+        "{kitni} books issue ho sakti {hain}",
+        "book {kitni} din rakh sakte {hain}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "book borrowing limit"
+    },
+    {
+      "intent_id": 81,
+      "key": "book_renewal",
+      "category": "Library",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 118,
+      "zipf_share_of_faq_traffic": 0.001198,
+      "in_offline_pack": false,
+      "answer_id": "ANS-081",
+      "slots": {
+        "vp": [
+          "renew a library book",
+          "extend the due date of my book",
+          "renew my issued book online"
+        ],
+        "obj": [
+          "book renewal",
+          "renewing a book"
+        ],
+        "robj": [
+          "book renewal",
+          "book renew"
+        ],
+        "rvp": [
+          "book renew karwane"
+        ]
+      },
+      "templates_en": [
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "process for {obj}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "what are the steps to renew a library book"
+    },
+    {
+      "intent_id": 82,
+      "key": "library_fine",
+      "category": "Library",
+      "question_type": "cost",
+      "popularity_tier": 3,
+      "zipf_rank": 100,
+      "zipf_share_of_faq_traffic": 0.001437,
+      "in_offline_pack": false,
+      "answer_id": "ANS-082",
+      "slots": {
+        "obj": [
+          "library fine",
+          "late return fine",
+          "overdue book fine"
+        ],
+        "robj": [
+          "library fine",
+          "library ka jurmana"
+        ]
+      },
+      "templates_en": [
+        "how much is the {obj}",
+        "how much {obj} do i have to pay",
+        "what is the {obj} amount",
+        "what is the current {obj}",
+        "has the {obj} increased this year",
+        "{obj} amount",
+        "{pls} {tell} the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ki amount {kya} {hai}",
+        "{robj} kitne paise {hai}",
+        "{robj} {kitni} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "how much is the library fine"
+    },
+    {
+      "intent_id": 83,
+      "key": "lost_library_book",
+      "category": "Library",
+      "question_type": "problem",
+      "popularity_tier": 3,
+      "zipf_rank": 93,
+      "zipf_share_of_faq_traffic": 0.001556,
+      "in_offline_pack": false,
+      "answer_id": "ANS-083",
+      "slots": {
+        "prob": [
+          "i lost a library book",
+          "i lost the book i borrowed from the library",
+          "a library book i issued is damaged"
+        ],
+        "rprob": [
+          "library ki book gum ho gayi hai",
+          "issue ki hui kitab kho gayi"
+        ]
+      },
+      "templates_en": [
+        "{prob}, please help",
+        "{prob}, how can i fix this",
+        "{prob}, what should i do",
+        "help, {prob}",
+        "what should i do if {prob}",
+        "{prob}, who should i contact",
+        "{prob}"
+      ],
+      "templates_ru": [
+        "{rprob}, help {karein}",
+        "{rprob}, {kya} {karun}",
+        "{rprob}, ab {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i lost a library book, please help"
+    },
+    {
+      "intent_id": 84,
+      "key": "digital_library",
+      "category": "Library",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 45,
+      "zipf_share_of_faq_traffic": 0.003458,
+      "in_offline_pack": false,
+      "answer_id": "ANS-084",
+      "slots": {
+        "vp": [
+          "access the digital library",
+          "access online journals from home",
+          "download research papers through the library"
+        ],
+        "obj": [
+          "digital library access",
+          "e library"
+        ],
+        "robj": [
+          "digital library",
+          "e library"
+        ],
+        "rvp": [
+          "digital library use karne",
+          "online journals access karne"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "process for {obj}",
+        "what is the procedure for {obj}",
+        "{how} {vp}",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "i need to access the digital library, how does it work"
+    },
+    {
+      "intent_id": 85,
+      "key": "library_card",
+      "category": "Library",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 109,
+      "zipf_share_of_faq_traffic": 0.001307,
+      "in_offline_pack": false,
+      "answer_id": "ANS-085",
+      "slots": {
+        "vp": [
+          "get a library card",
+          "become a library member",
+          "activate my library membership"
+        ],
+        "obj": [
+          "library card",
+          "library membership"
+        ],
+        "robj": [
+          "library card"
+        ],
+        "rvp": [
+          "library card banwane"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "{how} {vp}",
+        "process for {obj}",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i want to get a library card, what should i do"
+    },
+    {
+      "intent_id": 86,
+      "key": "past_papers",
+      "category": "Library",
+      "question_type": "where",
+      "popularity_tier": 1,
+      "zipf_rank": 6,
+      "zipf_share_of_faq_traffic": 0.031727,
+      "in_offline_pack": true,
+      "answer_id": "ANS-086",
+      "slots": {
+        "obj": [
+          "past papers",
+          "previous exam papers",
+          "old question papers"
+        ],
+        "robj": [
+          "past papers",
+          "purane papers"
+        ]
+      },
+      "templates_en": [
+        "is {obj} available on the student portal",
+        "which office gives {obj}",
+        "{where} {get} {obj}",
+        "where is {obj} available",
+        "where do i find {obj}",
+        "i {need} {obj}, where can i get it",
+        "where to {get} {obj} from"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "is past papers available on the student portal"
+    },
+    {
+      "intent_id": 87,
+      "key": "study_room_booking",
+      "category": "Library",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 96,
+      "zipf_share_of_faq_traffic": 0.001503,
+      "in_offline_pack": false,
+      "answer_id": "ANS-087",
+      "slots": {
+        "vp": [
+          "book a group study room",
+          "reserve a discussion room in the library"
+        ],
+        "obj": [
+          "study room booking",
+          "discussion room booking"
+        ],
+        "robj": [
+          "study room"
+        ],
+        "rvp": [
+          "study room book karne"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "{how} {vp}",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "process for study room booking"
+    },
+    {
+      "intent_id": 88,
+      "key": "lms_password_reset",
+      "category": "IT, LMS & accounts",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 20,
+      "zipf_share_of_faq_traffic": 0.008438,
+      "in_offline_pack": true,
+      "answer_id": "ANS-088",
+      "slots": {
+        "vp": [
+          "reset my lms password",
+          "recover my lms account",
+          "change my lms password"
+        ],
+        "obj": [
+          "lms password reset",
+          "lms password recovery"
+        ],
+        "robj": [
+          "lms password"
+        ],
+        "rvp": [
+          "lms password reset karne",
+          "lms ka password change karne"
+        ]
+      },
+      "templates_en": [
+        "what are the steps to {vp}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "{how} {vp}",
+        "process for {obj}",
+        "what is the procedure for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "what are the steps to reset my lms password"
+    },
+    {
+      "intent_id": 89,
+      "key": "portal_password_reset",
+      "category": "IT, LMS & accounts",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 29,
+      "zipf_share_of_faq_traffic": 0.005607,
+      "in_offline_pack": true,
+      "answer_id": "ANS-089",
+      "slots": {
+        "vp": [
+          "reset my student portal password",
+          "recover my portal account",
+          "change my portal password"
+        ],
+        "obj": [
+          "portal password reset",
+          "student portal password recovery"
+        ],
+        "robj": [
+          "portal password"
+        ],
+        "rvp": [
+          "portal password reset karne",
+          "portal ka password change karne"
+        ]
+      },
+      "templates_en": [
+        "{how} {vp}",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "process for {obj}",
+        "i {need} to {vp}, how does it work"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "how can i reset my student portal password"
+    },
+    {
+      "intent_id": 90,
+      "key": "university_email",
+      "category": "IT, LMS & accounts",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 77,
+      "zipf_share_of_faq_traffic": 0.001915,
+      "in_offline_pack": false,
+      "answer_id": "ANS-090",
+      "slots": {
+        "vp": [
+          "get my university email",
+          "activate my student email account",
+          "log in to my student email"
+        ],
+        "obj": [
+          "student email account",
+          "university email activation"
+        ],
+        "robj": [
+          "university email",
+          "student email"
+        ],
+        "rvp": [
+          "university email banwane",
+          "email activate karne"
+        ]
+      },
+      "templates_en": [
+        "i want to {vp}, what should i do",
+        "what is the procedure for {obj}",
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "process for {obj}",
+        "what are the steps to {vp}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i want to get my university email, what should i do"
+    },
+    {
+      "intent_id": 91,
+      "key": "wifi_access",
+      "category": "IT, LMS & accounts",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 24,
+      "zipf_share_of_faq_traffic": 0.006905,
+      "in_offline_pack": true,
+      "answer_id": "ANS-091",
+      "slots": {
+        "vp": [
+          "connect to campus wifi",
+          "get the wifi password",
+          "register my phone on the campus wifi"
+        ],
+        "obj": [
+          "wifi access",
+          "campus wifi"
+        ],
+        "robj": [
+          "wifi",
+          "campus wifi"
+        ],
+        "rvp": [
+          "wifi connect karne",
+          "wifi ka password lene"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "process for {obj}",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i need to connect to campus wifi, how does it work"
+    },
+    {
+      "intent_id": 92,
+      "key": "lms_assignment_upload",
+      "category": "IT, LMS & accounts",
+      "question_type": "howto",
+      "popularity_tier": 1,
+      "zipf_rank": 16,
+      "zipf_share_of_faq_traffic": 0.010786,
+      "in_offline_pack": true,
+      "answer_id": "ANS-092",
+      "slots": {
+        "vp": [
+          "upload my assignment on lms",
+          "submit an assignment on the lms",
+          "resubmit my assignment on lms"
+        ],
+        "obj": [
+          "assignment submission on lms",
+          "lms assignment upload"
+        ],
+        "robj": [
+          "assignment",
+          "lms assignment"
+        ],
+        "rvp": [
+          "lms par assignment upload karne",
+          "assignment submit karne"
+        ]
+      },
+      "templates_en": [
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "process for {obj}",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "i {need} to {vp}, how does it work"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "can you tell me how to upload my assignment on lms"
+    },
+    {
+      "intent_id": 93,
+      "key": "lms_courses_missing",
+      "category": "IT, LMS & accounts",
+      "question_type": "problem",
+      "popularity_tier": 2,
+      "zipf_rank": 46,
+      "zipf_share_of_faq_traffic": 0.003376,
+      "in_offline_pack": false,
+      "answer_id": "ANS-093",
+      "slots": {
+        "prob": [
+          "my courses are not showing on lms",
+          "a registered course is missing from my lms",
+          "lms is not showing my new courses"
+        ],
+        "rprob": [
+          "lms par mere courses show nahi ho rahe",
+          "lms mein course nazar nahi aa raha"
+        ]
+      },
+      "templates_en": [
+        "{prob}, what should i do",
+        "{prob}, how can i fix this",
+        "{prob}",
+        "help, {prob}",
+        "{prob}, who should i contact",
+        "{prob}, please help"
+      ],
+      "templates_ru": [
+        "{rprob}, {kya} {karun}",
+        "{rprob}, ab {kya} {karna} {hoga}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "my courses are not showing on lms, what should i do"
+    },
+    {
+      "intent_id": 94,
+      "key": "software_licenses",
+      "category": "IT, LMS & accounts",
+      "question_type": "where",
+      "popularity_tier": 3,
+      "zipf_rank": 90,
+      "zipf_share_of_faq_traffic": 0.001613,
+      "in_offline_pack": false,
+      "answer_id": "ANS-094",
+      "slots": {
+        "obj": [
+          "free software licenses",
+          "the student office software license",
+          "licensed software for students"
+        ],
+        "robj": [
+          "software license",
+          "free software"
+        ]
+      },
+      "templates_en": [
+        "where to {get} {obj} from",
+        "where is {obj} available",
+        "which office gives {obj}",
+        "{where} {get} {obj}",
+        "is {obj} available on the student portal",
+        "i {need} {obj}, where can i get it",
+        "where do i find {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}",
+        "{robj} {kahan} se {milega}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "where to get free software licenses from"
+    },
+    {
+      "intent_id": 95,
+      "key": "computer_labs",
+      "category": "IT, LMS & accounts",
+      "question_type": "timing",
+      "popularity_tier": 2,
+      "zipf_rank": 67,
+      "zipf_share_of_faq_traffic": 0.002232,
+      "in_offline_pack": false,
+      "answer_id": "ANS-095",
+      "slots": {
+        "obj": [
+          "computer labs",
+          "it labs",
+          "computer lab"
+        ],
+        "robj": [
+          "computer lab",
+          "lab"
+        ]
+      },
+      "templates_en": [
+        "when does the {obj} open",
+        "what time does the {obj} close",
+        "{obj} timings",
+        "opening hours of the {obj}",
+        "is the {obj} open on saturday",
+        "till what time is the {obj} open"
+      ],
+      "templates_ru": [
+        "{robj} {kab} khulta {hai}",
+        "{robj} kitne baje band hota {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "when does the computer labs open"
+    },
+    {
+      "intent_id": 96,
+      "key": "it_helpdesk",
+      "category": "IT, LMS & accounts",
+      "question_type": "contact",
+      "popularity_tier": 2,
+      "zipf_rank": 78,
+      "zipf_share_of_faq_traffic": 0.001888,
+      "in_offline_pack": false,
+      "answer_id": "ANS-096",
+      "slots": {
+        "obj": [
+          "it helpdesk",
+          "it support team",
+          "it department"
+        ],
+        "robj": [
+          "it helpdesk",
+          "it department"
+        ]
+      },
+      "templates_en": [
+        "where is the {obj} office",
+        "what is the email of the {obj}",
+        "how do i reach the {obj}",
+        "{obj} contact details",
+        "who should i talk to at the {obj}",
+        "phone number of the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} se rabta {kaise} {karein}",
+        "{robj} ka number {kya} {hai}",
+        "{robj} ka office {kahan} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "where is the it helpdesk office"
+    },
+    {
+      "intent_id": 97,
+      "key": "portal_login_problem",
+      "category": "IT, LMS & accounts",
+      "question_type": "problem",
+      "popularity_tier": 1,
+      "zipf_rank": 3,
+      "zipf_share_of_faq_traffic": 0.068008,
+      "in_offline_pack": true,
+      "answer_id": "ANS-097",
+      "slots": {
+        "prob": [
+          "i cannot log in to the student portal",
+          "the portal says invalid credentials",
+          "my portal login is not working"
+        ],
+        "rprob": [
+          "portal par login nahi ho raha",
+          "portal invalid password bata raha hai"
+        ]
+      },
+      "templates_en": [
+        "what should i do if {prob}",
+        "{prob}, please help",
+        "help, {prob}",
+        "{prob}, what should i do",
+        "{prob}, how can i fix this",
+        "{prob}, who should i contact",
+        "{prob}"
+      ],
+      "templates_ru": [
+        "{rprob}, {kya} {karun}",
+        "{rprob}, help {karein}",
+        "{rprob}, ab {kya} {karna} {hoga}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what should i do if i cannot log in to the student portal"
+    },
+    {
+      "intent_id": 98,
+      "key": "online_class_link",
+      "category": "IT, LMS & accounts",
+      "question_type": "where",
+      "popularity_tier": 2,
+      "zipf_rank": 43,
+      "zipf_share_of_faq_traffic": 0.003636,
+      "in_offline_pack": false,
+      "answer_id": "ANS-098",
+      "slots": {
+        "obj": [
+          "the online class link",
+          "the virtual class link",
+          "the link for online lectures"
+        ],
+        "robj": [
+          "online class ka link",
+          "class link"
+        ]
+      },
+      "templates_en": [
+        "where to {get} {obj} from",
+        "is {obj} available on the student portal",
+        "where is {obj} available",
+        "where do i find {obj}",
+        "i {need} {obj}, where can i get it",
+        "which office gives {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} milta {hai}",
+        "{robj} {kahan} se {milega}",
+        "{mujhe} {robj} {chahiye}, {kahan} se {milega}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "where to get the online class link from"
+    },
+    {
+      "intent_id": 99,
+      "key": "account_locked",
+      "category": "IT, LMS & accounts",
+      "question_type": "problem",
+      "popularity_tier": 3,
+      "zipf_rank": 107,
+      "zipf_share_of_faq_traffic": 0.001334,
+      "in_offline_pack": false,
+      "answer_id": "ANS-099",
+      "slots": {
+        "prob": [
+          "my account got locked after wrong password attempts",
+          "my lms account is locked",
+          "my account is blocked after too many attempts"
+        ],
+        "rprob": [
+          "galat password ki wajah se account lock ho gaya",
+          "mera account block ho gaya hai"
+        ]
+      },
+      "templates_en": [
+        "{prob}",
+        "{prob}, who should i contact",
+        "help, {prob}",
+        "{prob}, please help",
+        "{prob}, what should i do",
+        "{prob}, how can i fix this"
+      ],
+      "templates_ru": [
+        "{rprob}, help {karein}",
+        "{rprob}, {kya} {karun}",
+        "{rprob}, ab {kya} {karna} {hoga}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "my account got locked after wrong password attempts"
+    },
+    {
+      "intent_id": 100,
+      "key": "counselling",
+      "category": "Student services",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 49,
+      "zipf_share_of_faq_traffic": 0.003149,
+      "in_offline_pack": false,
+      "answer_id": "ANS-100",
+      "slots": {
+        "vp": [
+          "book a counselling session",
+          "talk to the student counsellor",
+          "get an appointment with the counsellor"
+        ],
+        "obj": [
+          "counselling services",
+          "student counselling"
+        ],
+        "robj": [
+          "counselling",
+          "counsellor"
+        ],
+        "rvp": [
+          "counsellor se milne",
+          "counselling session book karne"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "{how} {vp}",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "i want to {vp}, what should i do"
+      ],
+      "templates_ru": [
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "process for counselling services"
+    },
+    {
+      "intent_id": 101,
+      "key": "medical_centre",
+      "category": "Student services",
+      "question_type": "timing",
+      "popularity_tier": 2,
+      "zipf_rank": 79,
+      "zipf_share_of_faq_traffic": 0.001862,
+      "in_offline_pack": false,
+      "answer_id": "ANS-101",
+      "slots": {
+        "obj": [
+          "medical centre",
+          "university clinic",
+          "campus dispensary"
+        ],
+        "robj": [
+          "medical centre",
+          "dispensary"
+        ]
+      },
+      "templates_en": [
+        "{obj} timings",
+        "till what time is the {obj} open",
+        "is the {obj} open on saturday",
+        "opening hours of the {obj}",
+        "what are the timings of the {obj}",
+        "what time does the {obj} close",
+        "when does the {obj} open"
+      ],
+      "templates_ru": [
+        "{robj} {kab} khulta {hai}",
+        "{robj} ki timings {kya} {hain}",
+        "{robj} kitne baje band hota {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "medical centre timings"
+    },
+    {
+      "intent_id": 102,
+      "key": "sports_facilities",
+      "category": "Student services",
+      "question_type": "timing",
+      "popularity_tier": 3,
+      "zipf_rank": 84,
+      "zipf_share_of_faq_traffic": 0.001741,
+      "in_offline_pack": false,
+      "answer_id": "ANS-102",
+      "slots": {
+        "obj": [
+          "sports complex",
+          "gym",
+          "swimming pool"
+        ],
+        "robj": [
+          "gym",
+          "sports complex"
+        ]
+      },
+      "templates_en": [
+        "{obj} timings",
+        "what time does the {obj} close",
+        "what are the timings of the {obj}",
+        "opening hours of the {obj}",
+        "when does the {obj} open",
+        "is the {obj} open on saturday",
+        "till what time is the {obj} open"
+      ],
+      "templates_ru": [
+        "{robj} kitne baje band hota {hai}",
+        "{robj} ki timings {kya} {hain}",
+        "{robj} {kab} khulta {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "sports complex timings"
+    },
+    {
+      "intent_id": 103,
+      "key": "join_society",
+      "category": "Student services",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 41,
+      "zipf_share_of_faq_traffic": 0.003831,
+      "in_offline_pack": true,
+      "answer_id": "ANS-103",
+      "slots": {
+        "vp": [
+          "join a student society",
+          "become a member of a club",
+          "start a new student society"
+        ],
+        "obj": [
+          "society membership",
+          "student clubs"
+        ],
+        "robj": [
+          "society",
+          "club"
+        ],
+        "rvp": [
+          "society join karne",
+          "club ka member banne"
+        ]
+      },
+      "templates_en": [
+        "process for {obj}",
+        "i want to {vp}, what should i do",
+        "what is the procedure for {obj}",
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "process for society membership"
+    },
+    {
+      "intent_id": 104,
+      "key": "internship_help",
+      "category": "Student services",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 64,
+      "zipf_share_of_faq_traffic": 0.002347,
+      "in_offline_pack": false,
+      "answer_id": "ANS-104",
+      "slots": {
+        "vp": [
+          "find an internship",
+          "get an internship letter from the university",
+          "apply for internships through the university"
+        ],
+        "obj": [
+          "internship placement",
+          "internship letter"
+        ],
+        "robj": [
+          "internship"
+        ],
+        "rvp": [
+          "internship dhoondne",
+          "internship letter lene"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "{how} {vp}",
+        "i want to {vp}, what should i do"
+      ],
+      "templates_ru": [
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "i need to find an internship, how does it work"
+    },
+    {
+      "intent_id": 105,
+      "key": "job_fair",
+      "category": "Student services",
+      "question_type": "schedule",
+      "popularity_tier": 3,
+      "zipf_rank": 97,
+      "zipf_share_of_faq_traffic": 0.001486,
+      "in_offline_pack": false,
+      "answer_id": "ANS-105",
+      "slots": {
+        "obj": [
+          "job fair",
+          "career fair",
+          "career expo"
+        ],
+        "robj": [
+          "job fair",
+          "career fair"
+        ]
+      },
+      "templates_en": [
+        "when will the {obj} be announced",
+        "is the {obj} schedule out",
+        "what is the date of the {obj}",
+        "{obj} date",
+        "has the {obj} been announced",
+        "any update about the {obj}",
+        "when is the {obj}"
+      ],
+      "templates_ru": [
+        "{robj} ki date {kya} {hai}",
+        "{robj} {kab} {hai}",
+        "{robj} {kab} aye ga"
+      ],
+      "n_templates": 10,
+      "canonical_question": "when will the job fair be announced"
+    },
+    {
+      "intent_id": 106,
+      "key": "lost_and_found",
+      "category": "Student services",
+      "question_type": "where",
+      "popularity_tier": 3,
+      "zipf_rank": 113,
+      "zipf_share_of_faq_traffic": 0.001256,
+      "in_offline_pack": false,
+      "answer_id": "ANS-106",
+      "slots": {
+        "obj": [
+          "the lost and found",
+          "my lost belongings",
+          "lost items on campus"
+        ],
+        "robj": [
+          "lost and found",
+          "gumshuda saman"
+        ]
+      },
+      "templates_en": [
+        "where do i find {obj}",
+        "i {need} {obj}, where can i get it",
+        "is {obj} available on the student portal",
+        "where is {obj} available",
+        "{where} {get} {obj}",
+        "which office gives {obj}"
+      ],
+      "templates_ru": [
+        "{robj} {kahan} se {milega}",
+        "{robj} {kahan} milta {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "where do i find the lost and found"
+    },
+    {
+      "intent_id": 107,
+      "key": "cafeteria_timings",
+      "category": "Student services",
+      "question_type": "timing",
+      "popularity_tier": 2,
+      "zipf_rank": 58,
+      "zipf_share_of_faq_traffic": 0.002616,
+      "in_offline_pack": false,
+      "answer_id": "ANS-107",
+      "slots": {
+        "obj": [
+          "cafeteria",
+          "canteen",
+          "food court"
+        ],
+        "robj": [
+          "cafeteria",
+          "canteen"
+        ]
+      },
+      "templates_en": [
+        "what are the timings of the {obj}",
+        "is the {obj} open on saturday",
+        "{obj} timings",
+        "opening hours of the {obj}",
+        "when does the {obj} open",
+        "till what time is the {obj} open"
+      ],
+      "templates_ru": [
+        "{robj} {kab} khulta {hai}",
+        "{robj} ki timings {kya} {hain}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "what are the timings of the cafeteria"
+    },
+    {
+      "intent_id": 108,
+      "key": "complaint",
+      "category": "Student services",
+      "question_type": "howto",
+      "popularity_tier": 3,
+      "zipf_rank": 119,
+      "zipf_share_of_faq_traffic": 0.001187,
+      "in_offline_pack": false,
+      "answer_id": "ANS-108",
+      "slots": {
+        "vp": [
+          "file a complaint",
+          "submit a complaint about a staff member",
+          "report a problem anonymously"
+        ],
+        "obj": [
+          "complaint process",
+          "student complaints"
+        ],
+        "robj": [
+          "complaint",
+          "shikayat"
+        ],
+        "rvp": [
+          "complaint karne",
+          "shikayat darj karwane"
+        ]
+      },
+      "templates_en": [
+        "can you {tell} how to {vp}",
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "what is the procedure for {obj}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "can you tell me how to file a complaint"
+    },
+    {
+      "intent_id": 109,
+      "key": "orientation",
+      "category": "Student services",
+      "question_type": "schedule",
+      "popularity_tier": 2,
+      "zipf_rank": 56,
+      "zipf_share_of_faq_traffic": 0.002719,
+      "in_offline_pack": false,
+      "answer_id": "ANS-109",
+      "slots": {
+        "obj": [
+          "orientation",
+          "orientation day for new students",
+          "freshers orientation"
+        ],
+        "robj": [
+          "orientation",
+          "orientation day"
+        ]
+      },
+      "templates_en": [
+        "has the {obj} been announced",
+        "is the {obj} schedule out",
+        "when will the {obj} be announced",
+        "what is the date of the {obj}",
+        "any update about the {obj}",
+        "{obj} date"
+      ],
+      "templates_ru": [
+        "{robj} {kab} aye ga",
+        "{robj} {kab} {hai}",
+        "{robj} ki date {kya} {hai}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "has the orientation been announced"
+    },
+    {
+      "intent_id": 110,
+      "key": "attendance_requirement",
+      "category": "Academic policies",
+      "question_type": "custom",
+      "popularity_tier": 1,
+      "zipf_rank": 4,
+      "zipf_share_of_faq_traffic": 0.049559,
+      "in_offline_pack": true,
+      "answer_id": "ANS-110",
+      "slots": {},
+      "templates_en": [
+        "what is the minimum attendance required",
+        "how much attendance is compulsory",
+        "attendance rules for students",
+        "minimum attendance to sit the final exam",
+        "attendance policy",
+        "is 75 percent attendance compulsory",
+        "how many classes can i miss",
+        "what percentage of attendance is required"
+      ],
+      "templates_ru": [
+        "{kitni} attendance zaroori {hai}",
+        "attendance policy {kya} {hai}",
+        "{kitni} classes miss kar sakte {hain}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "what is the minimum attendance required"
+    },
+    {
+      "intent_id": 111,
+      "key": "short_attendance",
+      "category": "Academic policies",
+      "question_type": "problem",
+      "popularity_tier": 2,
+      "zipf_rank": 81,
+      "zipf_share_of_faq_traffic": 0.001812,
+      "in_offline_pack": false,
+      "answer_id": "ANS-111",
+      "slots": {
+        "prob": [
+          "my attendance is short",
+          "i have short attendance in one course",
+          "my attendance is below the limit"
+        ],
+        "rprob": [
+          "meri attendance short hai",
+          "attendance kam hai, paper de sakta hun"
+        ]
+      },
+      "templates_en": [
+        "{prob}, how can i fix this",
+        "{prob}, who should i contact",
+        "{prob}, please help",
+        "{prob}",
+        "{prob}, what should i do",
+        "can i sit the final exam with short attendance",
+        "help, {prob}",
+        "what should i do if {prob}"
+      ],
+      "templates_ru": [
+        "{rprob}, {kya} {karun}",
+        "{rprob}, ab {kya} {karna} {hoga}",
+        "{rprob}, help {karein}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "my attendance is short, how can i fix this"
+    },
+    {
+      "intent_id": 112,
+      "key": "plagiarism_policy",
+      "category": "Academic policies",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 98,
+      "zipf_share_of_faq_traffic": 0.001469,
+      "in_offline_pack": false,
+      "answer_id": "ANS-112",
+      "slots": {},
+      "templates_en": [
+        "plagiarism limit for assignments",
+        "how do i check my thesis for plagiarism",
+        "what happens if plagiarism is found",
+        "what similarity index is allowed",
+        "what is the plagiarism policy",
+        "how much plagiarism is acceptable in a thesis",
+        "similarity report for thesis"
+      ],
+      "templates_ru": [
+        "plagiarism check {kaise} hota {hai}",
+        "thesis ka similarity index {kya} hona chahiye",
+        "plagiarism {kitni} allowed {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "plagiarism limit for assignments"
+    },
+    {
+      "intent_id": 113,
+      "key": "academic_probation",
+      "category": "Academic policies",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 105,
+      "zipf_share_of_faq_traffic": 0.001362,
+      "in_offline_pack": false,
+      "answer_id": "ANS-113",
+      "slots": {},
+      "templates_en": [
+        "probation rules",
+        "what happens if my cgpa falls below the minimum",
+        "can i be expelled for low cgpa",
+        "what if my cgpa is below 2",
+        "will i be dropped if my gpa is low",
+        "what is academic probation",
+        "minimum cgpa to continue studies",
+        "how to get off probation"
+      ],
+      "templates_ru": [
+        "{kya} low cgpa par drop kar dete {hain}",
+        "cgpa kam ho jaye to {kya} hota {hai}",
+        "probation {kya} hoti {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "probation rules"
+    },
+    {
+      "intent_id": 114,
+      "key": "repeat_failed_course",
+      "category": "Academic policies",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 55,
+      "zipf_share_of_faq_traffic": 0.002773,
+      "in_offline_pack": false,
+      "answer_id": "ANS-114",
+      "slots": {
+        "vp": [
+          "repeat a failed course",
+          "re register a course i failed",
+          "clear an f grade"
+        ],
+        "obj": [
+          "repeating a failed course",
+          "course repeat"
+        ],
+        "robj": [
+          "fail course",
+          "course repeat"
+        ],
+        "rvp": [
+          "fail course dobara parhne",
+          "course repeat karne"
+        ]
+      },
+      "templates_en": [
+        "what is the procedure for {obj}",
+        "process for {obj}",
+        "i want to {vp}, what should i do",
+        "i {need} to {vp}, how does it work",
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}",
+        "{how} {vp}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{robj} ka process {kya} {hai}"
+      ],
+      "n_templates": 11,
+      "canonical_question": "what is the procedure for repeating a failed course"
+    },
+    {
+      "intent_id": 115,
+      "key": "leave_application",
+      "category": "Academic policies",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 57,
+      "zipf_share_of_faq_traffic": 0.002666,
+      "in_offline_pack": false,
+      "answer_id": "ANS-115",
+      "slots": {
+        "vp": [
+          "apply for leave from classes",
+          "submit a leave application",
+          "get medical leave from classes"
+        ],
+        "obj": [
+          "leave application",
+          "medical leave"
+        ],
+        "robj": [
+          "leave application",
+          "chutti"
+        ],
+        "rvp": [
+          "chutti ki application dene",
+          "leave apply karne"
+        ]
+      },
+      "templates_en": [
+        "i {need} to {vp}, how does it work",
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "what are the steps to {vp}",
+        "what is the procedure for {obj}",
+        "can you {tell} how to {vp}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ke {liye} {kya} {karna} {hoga}",
+        "{robj} ka process {kya} {hai}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "i need to apply for leave from classes, how does it work"
+    },
+    {
+      "intent_id": 116,
+      "key": "convocation_date",
+      "category": "Graduation",
+      "question_type": "schedule",
+      "popularity_tier": 2,
+      "zipf_rank": 38,
+      "zipf_share_of_faq_traffic": 0.004165,
+      "in_offline_pack": true,
+      "answer_id": "ANS-116",
+      "slots": {
+        "obj": [
+          "convocation",
+          "graduation ceremony",
+          "convocation ceremony"
+        ],
+        "robj": [
+          "convocation"
+        ]
+      },
+      "templates_en": [
+        "{obj} date",
+        "when is the {obj}",
+        "has the {obj} been announced",
+        "is the {obj} schedule out",
+        "what is the date of the {obj}",
+        "when will the {obj} be announced"
+      ],
+      "templates_ru": [
+        "{robj} ki date {kya} {hai}",
+        "{robj} {kab} aye ga"
+      ],
+      "n_templates": 8,
+      "canonical_question": "convocation date"
+    },
+    {
+      "intent_id": 117,
+      "key": "convocation_registration",
+      "category": "Graduation",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 48,
+      "zipf_share_of_faq_traffic": 0.003221,
+      "in_offline_pack": false,
+      "answer_id": "ANS-117",
+      "slots": {
+        "vp": [
+          "register for convocation",
+          "apply for the convocation",
+          "get my convocation gown"
+        ],
+        "obj": [
+          "convocation registration",
+          "convocation form"
+        ],
+        "robj": [
+          "convocation registration",
+          "convocation form"
+        ],
+        "rvp": [
+          "convocation ke liye register karne",
+          "convocation form jama karwane"
+        ]
+      },
+      "templates_en": [
+        "{how} {vp}",
+        "i want to {vp}, what should i do",
+        "what is the procedure for {obj}",
+        "process for {obj}",
+        "can you {tell} how to {vp}",
+        "what are the steps to {vp}"
+      ],
+      "templates_ru": [
+        "{mujhe} {rvp} ka tareeqa {batayen}",
+        "{rvp} ka tareeqa {kya} {hai}"
+      ],
+      "n_templates": 8,
+      "canonical_question": "how can i register for convocation"
+    },
+    {
+      "intent_id": 118,
+      "key": "degree_clearance",
+      "category": "Graduation",
+      "question_type": "howto",
+      "popularity_tier": 2,
+      "zipf_rank": 47,
+      "zipf_share_of_faq_traffic": 0.003297,
+      "in_offline_pack": false,
+      "answer_id": "ANS-118",
+      "slots": {
+        "vp": [
+          "get my clearance form signed",
+          "complete the degree clearance",
+          "get no dues clearance"
+        ],
+        "obj": [
+          "clearance form",
+          "degree clearance"
+        ],
+        "robj": [
+          "clearance form",
+          "clearance"
+        ],
+        "rvp": [
+          "clearance form sign karwane",
+          "clearance karwane"
+        ]
+      },
+      "templates_en": [
+        "what is the procedure for {obj}",
+        "i {need} to {vp}, how does it work",
+        "i want to {vp}, what should i do",
+        "what are the steps to {vp}",
+        "can you {tell} how to {vp}",
+        "{how} {vp}",
+        "process for {obj}"
+      ],
+      "templates_ru": [
+        "{rvp} ka tareeqa {kya} {hai}",
+        "{robj} ka process {kya} {hai}",
+        "{mujhe} {rvp} ka tareeqa {batayen}"
+      ],
+      "n_templates": 10,
+      "canonical_question": "what is the procedure for clearance form"
+    },
+    {
+      "intent_id": 119,
+      "key": "graduation_requirements",
+      "category": "Graduation",
+      "question_type": "custom",
+      "popularity_tier": 3,
+      "zipf_rank": 116,
+      "zipf_share_of_faq_traffic": 0.00122,
+      "in_offline_pack": false,
+      "answer_id": "ANS-119",
+      "slots": {},
+      "templates_en": [
+        "do i need an internship to graduate",
+        "is a final year project compulsory",
+        "what are the degree completion requirements",
+        "minimum cgpa to graduate",
+        "how many credit hours are needed to graduate",
+        "graduation requirements for bs"
+      ],
+      "templates_ru": [
+        "{kya} fyp compulsory {hai}",
+        "graduation ke {liye} {kya} zaroori {hai}",
+        "degree complete karne ke {liye} {kitni} credit hours {chahiye}"
+      ],
+      "n_templates": 9,
+      "canonical_question": "do i need an internship to graduate"
+    }
+  ],
+  "one_off_generator": {
+    "note": "personal / case-specific questions; each distinct core question (before typing noise) has its own answer id",
+    "no_specifics_share": 0.4,
+    "specific_detail_p": 0.6,
+    "extra_clause_p": 0.45,
+    "frames_en": [
+      "my {doc} application{on_date} is still pending{ref_clause}{extra}",
+      "i applied for my {doc}{on_date} but have not received it yet{ref_clause}{extra}",
+      "i paid my {feeitem}{on_date} through {channel} but it is not showing on my portal yet{extra}",
+      "my {feeitem} payment by {channel} is still not reflected{since}{extra}",
+      "i was ill{on_date} and missed the {course} {assess}, can my case be considered{extra}",
+      "i could not attend my {course}{code_opt} {assess} because of {reason2}, can i take it later{extra}",
+      "the {course} teacher has not uploaded the {item} on lms{week_clause}{extra}",
+      "{item} for {course}{code_opt} are still not on lms, who should i ask{extra}",
+      "can my {relative} collect my {doc} because i will be in {city}{until}{extra}",
+      "i am in {city} right now, can my {relative} pick up my {doc} for me{ref_clause}{extra}",
+      "i got {grade} in {course}{code_opt} but my {assess} marks seem to be missing{extra}",
+      "my {assess} marks in {course}{code_opt} are not added to my total{extra}",
+      "the {facility} in my hostel room{room_opt} has not been working{since}{extra}",
+      "{facility} in our hostel room{room_opt} is broken and nobody came to fix it{extra}",
+      "i need a letter for {purpose} addressed to {org}{before}{extra}",
+      "can the university give me a letter for {purpose}{before}{extra}",
+      "my scholarship installment{for_month} has not reached my bank account{acct_opt}{extra}",
+      "i have not received my scholarship money yet{since}{extra}",
+      "i want to change my {changething} after the {event} because of {reason}{reg_opt}{extra}",
+      "is it too late to change my {changething}{before}, i have {reason}{extra}",
+      "my {doc} shows the wrong {field}{before_corr}{extra}",
+      "there is a mistake in the {field} printed on my {doc}{ref_clause}{extra}",
+      "will {course}{code_opt} be offered in the {season} semester, i need it to graduate{extra}",
+      "i need {course}{code_opt} to complete my degree, is it offered in {season}{extra}",
+      "my {assess} for {course} clashes with {course2}{on_date}, what should i do{extra}",
+      "{course} and {course2} papers are at the same time{on_date}{extra}",
+      "i paid the {feeitem} twice by mistake{on_date}, how do i get one payment back{extra}",
+      "my {feeitem} was deducted two times from my account{on_date}{extra}",
+      "my {relative} is in hospital, can i get an extension for the {course} {assess}{due}{extra}",
+      "because of a family emergency i need more time for my {course} {assess}{due}{extra}",
+      "our fyp supervisor{group_opt} has left the university, who will supervise us now{extra}",
+      "our project supervisor resigned, what happens to our fyp{group_opt}{extra}",
+      "my attendance for {course}{on_date} was marked absent but i was present{extra}",
+      "i was marked absent in {course}{on_date} by mistake, how can it be corrected{extra}"
+    ],
+    "frames_ru": [
+      "mera {doc}{ru_since} pending {hai}{ref_clause}{extra}",
+      "{doc} ke liye{ru_on_date} apply kiya tha lekin abhi tak nahi mila{extra}",
+      "{course}{code_opt} ke {assess} mein mere marks kam lage hain, {grade} aya {hai}{extra}",
+      "maine{ru_on_date} {feeitem} jama karwai thi lekin portal par show nahi ho rahi{extra}",
+      "hostel room{room_opt} mein {facility} kharab {hai}, koi theek karne nahi aya{extra}",
+      "{course} aur {course2} ka paper{ru_on_date} ek hi time par {hai}{extra}",
+      "{course} ki class mein{ru_on_date} main present tha lekin absent laga diya{extra}",
+      "mere {relative} hospital mein hain, {course}{code_opt} ka {assess} baad mein de sakta hun {kya}{extra}",
+      "scholarship ke paise{ru_since} abhi tak account mein nahi aaye{extra}",
+      "mujhe {purpose} ke liye university se letter chahiye{before}{extra}"
+    ],
+    "optional_details": {
+      "on_date": " on {date}",
+      "since": " since {date}",
+      "ref_clause": ", reference number {ref}",
+      "until": " until {date}",
+      "code_opt": " {code}",
+      "room_opt": " {room}",
+      "acct_opt": " ending {digits}",
+      "group_opt": " for group {ref}",
+      "due": " due on {date}",
+      "week_clause": " since week {week}",
+      "before": " before {date}",
+      "before_corr": ", it must be corrected before {date}",
+      "for_month": " for {month}",
+      "reg_opt": ", my registration number ends with {digits}",
+      "ru_on_date": " {date} ko",
+      "ru_since": " {date} se"
+    }
+  }
+}

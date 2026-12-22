@@ -1,0 +1,4000 @@
+{
+  "title": "S8 - Semantic answer cache for TUF Assist at the campus edge",
+  "question": "How large should the campus-edge answer cache be and which similarity threshold should it use to answer as many questions as possible locally while keeping wrong cached answers at or below 1 % of questions - and what share of questions can the edge still answer during a WAN outage?",
+  "setup": {
+    "data": "synthetic only - generated FAQ intents, paraphrases, typing noise and one-off personal questions",
+    "faq_space": {
+      "n_intents": 120,
+      "templates_total": 1152,
+      "templates_per_intent": {
+        "min": 8,
+        "mean": 9.6,
+        "max": 12
+      },
+      "categories": [
+        "Academic policies",
+        "Admissions",
+        "Documents & records",
+        "Exams & results",
+        "Fees & payments",
+        "Graduation",
+        "Hostel & transport",
+        "IT, LMS & accounts",
+        "Library",
+        "Registration & timetable",
+        "Scholarships & aid",
+        "Student services"
+      ],
+      "file": "data/faq_intents.json"
+    },
+    "traffic": {
+      "n_questions": 60000,
+      "warmup_questions_excluded": 10000,
+      "zipf_s": 1.1,
+      "one_off_share": 0.25,
+      "equivalent_normal_weekdays": 8.33
+    },
+    "similarity": {
+      "method": "scikit-learn TfidfVectorizer: word 1-2 grams + char_wb 3-5 grams (min_df 2), each block L2-normalised, cosine = 0.5 word + 0.5 char",
+      "idf_fitted_on": "15,000-question history sample (separate random streams)",
+      "n_features": 20055
+    },
+    "cache_policy": "LRU keyed by normalised question text, storing the answer id. Lookup = best cached cosine >= threshold. Hit: return that answer id and refresh its recency (new text not inserted). Miss: cloud RAG answer assumed correct; text inserted, LRU evicted if full.",
+    "policies": {
+      "plain": "Plain LRU (task-literal): every question answered by the cloud is cached",
+      "guarded": "Personal-details guard: a question containing a digit or a month name bypasses the cache (never looked up, never stored) and goes to the cloud / helpdesk",
+      "ideal_filter": "Idealised admission filter (upper bound): answers to one-off personal questions are never cached (oracle knowledge, not implementable as such)"
+    },
+    "headline": "plain LRU on base traffic (task-literal); other policies / traffic are reported separately",
+    "metric_definitions": {
+      "hit_rate": "hits / all questions after warm-up",
+      "false_hit_rate": "hits with a different answer id / all questions after warm-up (the 1 % rule uses this)",
+      "false_share_of_hits": "false hits / hits",
+      "bypass_share": "questions sent past the cache by the guard / all questions (they count as misses)"
+    },
+    "grid": {
+      "cache_sizes": [
+        50,
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "thresholds": [
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ]
+    },
+    "selection_rule": "maximise hit rate subject to false_hit_rate <= 1 %; ties: lower false-hit rate, then smaller cache, then higher threshold",
+    "assumptions_used": {
+      "students": {
+        "value": 12000,
+        "unit": "students",
+        "status": "assumption"
+      },
+      "questions_per_student_per_weekday": {
+        "value": 0.6,
+        "unit": "questions",
+        "status": "assumption"
+      },
+      "exam_week_factor": {
+        "value": 2.5,
+        "unit": "x normal",
+        "status": "assumption"
+      },
+      "wan_outages_per_month": {
+        "value": 3,
+        "unit": "outages (Poisson mean)",
+        "status": "assumption"
+      },
+      "wan_outage_duration_min": {
+        "value": {
+          "dist": "lognormal",
+          "median": 35,
+          "p95": 240
+        },
+        "status": "assumption"
+      },
+      "semantic_cache_hit_rate_placeholder": {
+        "value": 0.32,
+        "unit": "fraction (replaced by S8 result when available)",
+        "status": "assumption"
+      }
+    },
+    "extra_assumptions": [
+      {
+        "name": "zipf_s",
+        "value": 1.1,
+        "status": "assumption",
+        "note": "task range 1.0-1.2; 1.0 and 1.2 run as sensitivity"
+      },
+      {
+        "name": "one_off_share",
+        "value": 0.25,
+        "status": "assumption",
+        "note": "share of personal / case-specific questions that need their own answer (80/20-style helpdesk heuristic); 0 % and 40 % run as sensitivity"
+      },
+      {
+        "name": "one_off_no_specifics_share",
+        "value": 0.4,
+        "status": "assumption",
+        "note": "personal questions without any digit or date; sets how many the guard can catch"
+      },
+      {
+        "name": "one_off_detail_and_clause_probabilities",
+        "value": {
+          "detail": 0.6,
+          "extra_clause": 0.45
+        },
+        "status": "assumption"
+      },
+      {
+        "name": "roman_urdu_share",
+        "value": 0.3,
+        "status": "assumption"
+      },
+      {
+        "name": "popularity_tiers",
+        "value": "Zipf ranks follow a coarse topic tier (fees, exams, LMS first), random order inside a tier",
+        "status": "assumption"
+      },
+      {
+        "name": "phrasing_skew",
+        "value": {
+          "template": 0.6,
+          "slot": 0.7
+        },
+        "status": "assumption",
+        "note": "k-th phrasing used ~ 1/k^skew"
+      },
+      {
+        "name": "typing_noise",
+        "value": {
+          "context_prefix": 0.08,
+          "ask_prefix": 0.12,
+          "greeting": 0.1,
+          "suffix": 0.1,
+          "chat_speak": 0.08,
+          "typo": 0.15,
+          "second_typo_given_typo": 0.3
+        },
+        "status": "assumption"
+      },
+      {
+        "name": "word_char_weight",
+        "value": 0.5,
+        "status": "assumption"
+      },
+      {
+        "name": "history_sample",
+        "value": 15000,
+        "status": "assumption",
+        "note": "fits the IDF and picks the 40-intent offline pack (top-40 by frequency)"
+      },
+      {
+        "name": "outage_windows",
+        "value": 60,
+        "status": "assumption",
+        "note": "counterfactual windows after warm-up; length = lognormal duration from assumptions.json x 5.0 questions/min (24-h average of a normal weekday)"
+      },
+      {
+        "name": "offline_pack_phrasings",
+        "value": "all templates of each pack intent in canonical wording",
+        "status": "assumption"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "base",
+        "zipf_s": 1.1,
+        "one_off_share": 0.25,
+        "description": "Base: Zipf s = 1.1, 25 % one-off questions"
+      },
+      {
+        "name": "no_one_off",
+        "zipf_s": 1.1,
+        "one_off_share": 0.0,
+        "description": "Task-literal: FAQ intents only, no one-off questions"
+      },
+      {
+        "name": "one_off_40",
+        "zipf_s": 1.1,
+        "one_off_share": 0.4,
+        "description": "More personal questions: 40 % one-off"
+      },
+      {
+        "name": "zipf_1.0",
+        "zipf_s": 1.0,
+        "one_off_share": 0.25,
+        "description": "Flatter popularity: Zipf s = 1.0"
+      },
+      {
+        "name": "zipf_1.2",
+        "zipf_s": 1.2,
+        "one_off_share": 0.25,
+        "description": "Steeper popularity: Zipf s = 1.2"
+      }
+    ],
+    "machine": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.11.9",
+      "processor": "arm",
+      "cpu": "Apple M2",
+      "cores": 8,
+      "ram_gb": 24,
+      "label": "MacBook Air (Apple M2) laptop \u2014 local measurement, not a cloud machine"
+    }
+  },
+  "results": {
+    "recommended_hit_rate": 0.29878,
+    "outage_answerable_fraction": 0.309985972009265,
+    "recommended": {
+      "policy": "plain",
+      "traffic": "base",
+      "cache_size": 4000,
+      "threshold": 0.95,
+      "hit_rate": 0.29878,
+      "correct_hit_rate": 0.29436,
+      "false_hit_rate": 0.00442,
+      "false_share_of_hits": 0.014793493540397619,
+      "bypass_share": 0.0,
+      "n_feasible_configs": 22,
+      "hit_rate_ci95_halfwidth_batch_means": 0.004635794791738641,
+      "false_hit_rate_ci95_halfwidth_batch_means": 0.0007828013058525415,
+      "exact_text_cache_hit_rate_same_size": 0.28512,
+      "semantic_gain_pp_vs_exact_text": 1.3660000000000005,
+      "false_hits_from_one_off_questions_share": 1.0,
+      "llm_calls_avoided_per_normal_weekday": 2151.216,
+      "llm_calls_avoided_per_exam_week_day": 5378.04
+    },
+    "optima": {
+      "plain_base": {
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "hit_rate": 0.29878,
+        "correct_hit_rate": 0.29436,
+        "false_hit_rate": 0.00442,
+        "false_share_of_hits": 0.014793493540397619,
+        "bypass_share": 0.0,
+        "n_feasible_configs": 22
+      },
+      "guarded_base": {
+        "cache_size": 4000,
+        "threshold": 0.9,
+        "hit_rate": 0.37214,
+        "correct_hit_rate": 0.36994,
+        "false_hit_rate": 0.0022,
+        "false_share_of_hits": 0.005911753641102811,
+        "bypass_share": 0.17958,
+        "n_feasible_configs": 31
+      },
+      "ideal_filter_base": {
+        "cache_size": 4000,
+        "threshold": 0.75,
+        "hit_rate": 0.5738,
+        "correct_hit_rate": 0.56822,
+        "false_hit_rate": 0.00558,
+        "false_share_of_hits": 0.009724642732659463,
+        "bypass_share": 0.0,
+        "n_feasible_configs": 45
+      },
+      "plain_no_one_off": {
+        "cache_size": 4000,
+        "threshold": 0.75,
+        "hit_rate": 0.77046,
+        "correct_hit_rate": 0.76334,
+        "false_hit_rate": 0.00712,
+        "false_share_of_hits": 0.009241232510448302,
+        "bypass_share": 0.0,
+        "n_feasible_configs": 42
+      }
+    },
+    "false_hits_from_one_off_questions_share_at_tau_0_80": 0.9595990279465371,
+    "grid": [
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.16626,
+        "correct_hit_rate": 0.13276,
+        "false_hit_rate": 0.0335,
+        "false_share_of_hits": 0.20149163960062555,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.16623333333333334,
+        "false_hit_rate_incl_warmup": 0.033683333333333336
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.1301,
+        "correct_hit_rate": 0.1089,
+        "false_hit_rate": 0.0212,
+        "false_share_of_hits": 0.16295157571099156,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.12998333333333334,
+        "false_hit_rate_incl_warmup": 0.02121666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.10116,
+        "correct_hit_rate": 0.08796,
+        "false_hit_rate": 0.0132,
+        "false_share_of_hits": 0.13048635824436536,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.1005,
+        "false_hit_rate_incl_warmup": 0.01305
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.07608,
+        "correct_hit_rate": 0.0685,
+        "false_hit_rate": 0.00758,
+        "false_share_of_hits": 0.09963196635120926,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.07556666666666667,
+        "false_hit_rate_incl_warmup": 0.007683333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.05802,
+        "correct_hit_rate": 0.05352,
+        "false_hit_rate": 0.0045,
+        "false_share_of_hits": 0.07755946225439503,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.05778333333333333,
+        "false_hit_rate_incl_warmup": 0.004516666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.04312,
+        "correct_hit_rate": 0.04062,
+        "false_hit_rate": 0.0025,
+        "false_share_of_hits": 0.057977736549165125,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.043083333333333335,
+        "false_hit_rate_incl_warmup": 0.00255
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.03046,
+        "correct_hit_rate": 0.02942,
+        "false_hit_rate": 0.00104,
+        "false_share_of_hits": 0.03414313854235062,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.0306,
+        "false_hit_rate_incl_warmup": 0.0010166666666666666
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.02,
+        "correct_hit_rate": 0.01954,
+        "false_hit_rate": 0.00046,
+        "false_share_of_hits": 0.023,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.019866666666666668,
+        "false_hit_rate_incl_warmup": 0.00045
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 50,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.01724,
+        "correct_hit_rate": 0.01716,
+        "false_hit_rate": 8e-05,
+        "false_share_of_hits": 0.0046403712296983765,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.01715,
+        "false_hit_rate_incl_warmup": 6.666666666666667e-05
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.2789,
+        "correct_hit_rate": 0.21824,
+        "false_hit_rate": 0.06066,
+        "false_share_of_hits": 0.217497310864109,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.2774,
+        "false_hit_rate_incl_warmup": 0.06055
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.22328,
+        "correct_hit_rate": 0.18336,
+        "false_hit_rate": 0.03992,
+        "false_share_of_hits": 0.1787889645288427,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.22238333333333332,
+        "false_hit_rate_incl_warmup": 0.03988333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.17756,
+        "correct_hit_rate": 0.1522,
+        "false_hit_rate": 0.02536,
+        "false_share_of_hits": 0.14282496057670646,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.1767,
+        "false_hit_rate_incl_warmup": 0.025233333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.13816,
+        "correct_hit_rate": 0.12272,
+        "false_hit_rate": 0.01544,
+        "false_share_of_hits": 0.1117544875506659,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.13715,
+        "false_hit_rate_incl_warmup": 0.015383333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.10722,
+        "correct_hit_rate": 0.09796,
+        "false_hit_rate": 0.00926,
+        "false_share_of_hits": 0.0863644842380153,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.10618333333333334,
+        "false_hit_rate_incl_warmup": 0.009233333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.0801,
+        "correct_hit_rate": 0.07572,
+        "false_hit_rate": 0.00438,
+        "false_share_of_hits": 0.05468164794007491,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.07961666666666667,
+        "false_hit_rate_incl_warmup": 0.0045
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.05766,
+        "correct_hit_rate": 0.05548,
+        "false_hit_rate": 0.00218,
+        "false_share_of_hits": 0.037807839056538325,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.05728333333333333,
+        "false_hit_rate_incl_warmup": 0.0020833333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.0382,
+        "correct_hit_rate": 0.03742,
+        "false_hit_rate": 0.00078,
+        "false_share_of_hits": 0.020418848167539267,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.037616666666666666,
+        "false_hit_rate_incl_warmup": 0.0007666666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 100,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.0328,
+        "correct_hit_rate": 0.0327,
+        "false_hit_rate": 0.0001,
+        "false_share_of_hits": 0.003048780487804878,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.0324,
+        "false_hit_rate_incl_warmup": 8.333333333333333e-05
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.47094,
+        "correct_hit_rate": 0.34832,
+        "false_hit_rate": 0.12262,
+        "false_share_of_hits": 0.26037287127871916,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.4691166666666667,
+        "false_hit_rate_incl_warmup": 0.122
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.39194,
+        "correct_hit_rate": 0.30912,
+        "false_hit_rate": 0.08282,
+        "false_share_of_hits": 0.2113078532428433,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.3912833333333333,
+        "false_hit_rate_incl_warmup": 0.0824
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.3213,
+        "correct_hit_rate": 0.26734,
+        "false_hit_rate": 0.05396,
+        "false_share_of_hits": 0.167942732648615,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.32135,
+        "false_hit_rate_incl_warmup": 0.05385
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.2582,
+        "correct_hit_rate": 0.22424,
+        "false_hit_rate": 0.03396,
+        "false_share_of_hits": 0.13152594887683966,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.25815,
+        "false_hit_rate_incl_warmup": 0.03415
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.20496,
+        "correct_hit_rate": 0.18424,
+        "false_hit_rate": 0.02072,
+        "false_share_of_hits": 0.10109289617486338,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.2044,
+        "false_hit_rate_incl_warmup": 0.020616666666666665
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.16098,
+        "correct_hit_rate": 0.15006,
+        "false_hit_rate": 0.01092,
+        "false_share_of_hits": 0.06783451360417442,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.16026666666666667,
+        "false_hit_rate_incl_warmup": 0.010883333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.12018,
+        "correct_hit_rate": 0.11496,
+        "false_hit_rate": 0.00522,
+        "false_share_of_hits": 0.04343484772840739,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.11993333333333334,
+        "false_hit_rate_incl_warmup": 0.005166666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.0832,
+        "correct_hit_rate": 0.081,
+        "false_hit_rate": 0.0022,
+        "false_share_of_hits": 0.026442307692307696,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.08278333333333333,
+        "false_hit_rate_incl_warmup": 0.002116666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 250,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.07104,
+        "correct_hit_rate": 0.07052,
+        "false_hit_rate": 0.00052,
+        "false_share_of_hits": 0.007319819819819819,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.07063333333333334,
+        "false_hit_rate_incl_warmup": 0.00048333333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.6231,
+        "correct_hit_rate": 0.4505,
+        "false_hit_rate": 0.1726,
+        "false_share_of_hits": 0.27700208634248114,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.6211,
+        "false_hit_rate_incl_warmup": 0.17123333333333332
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.52782,
+        "correct_hit_rate": 0.40316,
+        "false_hit_rate": 0.12466,
+        "false_share_of_hits": 0.23617900041680878,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.52745,
+        "false_hit_rate_incl_warmup": 0.12318333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.44414,
+        "correct_hit_rate": 0.35946,
+        "false_hit_rate": 0.08468,
+        "false_share_of_hits": 0.19066060251272124,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.4444166666666667,
+        "false_hit_rate_incl_warmup": 0.08428333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.36994,
+        "correct_hit_rate": 0.31452,
+        "false_hit_rate": 0.05542,
+        "false_share_of_hits": 0.1498080769854571,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.36896666666666667,
+        "false_hit_rate_incl_warmup": 0.05513333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.30172,
+        "correct_hit_rate": 0.26724,
+        "false_hit_rate": 0.03448,
+        "false_share_of_hits": 0.11427813867161606,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.3011666666666667,
+        "false_hit_rate_incl_warmup": 0.03423333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.24376,
+        "correct_hit_rate": 0.22524,
+        "false_hit_rate": 0.01852,
+        "false_share_of_hits": 0.0759763702001969,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.24286666666666668,
+        "false_hit_rate_incl_warmup": 0.018333333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.1894,
+        "correct_hit_rate": 0.18036,
+        "false_hit_rate": 0.00904,
+        "false_share_of_hits": 0.04772967265047518,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.18905,
+        "false_hit_rate_incl_warmup": 0.0088
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.13676,
+        "correct_hit_rate": 0.13336,
+        "false_hit_rate": 0.0034,
+        "false_share_of_hits": 0.024861070488446914,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.13628333333333334,
+        "false_hit_rate_incl_warmup": 0.00335
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 500,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.11732,
+        "correct_hit_rate": 0.11628,
+        "false_hit_rate": 0.00104,
+        "false_share_of_hits": 0.008864643709512444,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.11668333333333333,
+        "false_hit_rate_incl_warmup": 0.00095
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.78372,
+        "correct_hit_rate": 0.55882,
+        "false_hit_rate": 0.2249,
+        "false_share_of_hits": 0.28696473230235287,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.77725,
+        "false_hit_rate_incl_warmup": 0.22243333333333334
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.68588,
+        "correct_hit_rate": 0.512,
+        "false_hit_rate": 0.17388,
+        "false_share_of_hits": 0.2535137341809063,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.6811666666666667,
+        "false_hit_rate_incl_warmup": 0.17176666666666668
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.58554,
+        "correct_hit_rate": 0.4625,
+        "false_hit_rate": 0.12304,
+        "false_share_of_hits": 0.21013081941455752,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.5817333333333333,
+        "false_hit_rate_incl_warmup": 0.122
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.49192,
+        "correct_hit_rate": 0.4088,
+        "false_hit_rate": 0.08312,
+        "false_share_of_hits": 0.16897056431940152,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.48918333333333336,
+        "false_hit_rate_incl_warmup": 0.08236666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.40972,
+        "correct_hit_rate": 0.35536,
+        "false_hit_rate": 0.05436,
+        "false_share_of_hits": 0.1326759738357903,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.40718333333333334,
+        "false_hit_rate_incl_warmup": 0.0536
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.33468,
+        "correct_hit_rate": 0.30582,
+        "false_hit_rate": 0.02886,
+        "false_share_of_hits": 0.08623162423807818,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.33313333333333334,
+        "false_hit_rate_incl_warmup": 0.028516666666666666
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.26582,
+        "correct_hit_rate": 0.25184,
+        "false_hit_rate": 0.01398,
+        "false_share_of_hits": 0.052591979535023696,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.26505,
+        "false_hit_rate_incl_warmup": 0.013866666666666666
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.20448,
+        "correct_hit_rate": 0.19934,
+        "false_hit_rate": 0.00514,
+        "false_share_of_hits": 0.02513693270735524,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.20358333333333334,
+        "false_hit_rate_incl_warmup": 0.005183333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 1000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.17558,
+        "correct_hit_rate": 0.17382,
+        "false_hit_rate": 0.00176,
+        "false_share_of_hits": 0.01002392071989976,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.17473333333333332,
+        "false_hit_rate_incl_warmup": 0.0016
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.9094,
+        "correct_hit_rate": 0.64598,
+        "false_hit_rate": 0.26342,
+        "false_share_of_hits": 0.28966351440510224,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.89185,
+        "false_hit_rate_incl_warmup": 0.2575
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.82904,
+        "correct_hit_rate": 0.6104,
+        "false_hit_rate": 0.21864,
+        "false_share_of_hits": 0.2637267200617582,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.8145333333333333,
+        "false_hit_rate_incl_warmup": 0.21335
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.72564,
+        "correct_hit_rate": 0.55688,
+        "false_hit_rate": 0.16876,
+        "false_share_of_hits": 0.23256711316906456,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.7142666666666667,
+        "false_hit_rate_incl_warmup": 0.16505
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.62106,
+        "correct_hit_rate": 0.50208,
+        "false_hit_rate": 0.11898,
+        "false_share_of_hits": 0.19157569316974207,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.6127833333333333,
+        "false_hit_rate_incl_warmup": 0.11661666666666666
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.52178,
+        "correct_hit_rate": 0.44468,
+        "false_hit_rate": 0.0771,
+        "false_share_of_hits": 0.14776342519835947,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.5155,
+        "false_hit_rate_incl_warmup": 0.07601666666666666
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.43258,
+        "correct_hit_rate": 0.3863,
+        "false_hit_rate": 0.04628,
+        "false_share_of_hits": 0.10698599103056082,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.4281333333333333,
+        "false_hit_rate_incl_warmup": 0.04541666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.35154,
+        "correct_hit_rate": 0.32984,
+        "false_hit_rate": 0.0217,
+        "false_share_of_hits": 0.06172839506172839,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.34883333333333333,
+        "false_hit_rate_incl_warmup": 0.0216
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.27794,
+        "correct_hit_rate": 0.26954,
+        "false_hit_rate": 0.0084,
+        "false_share_of_hits": 0.030222350147513847,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.2758833333333333,
+        "false_hit_rate_incl_warmup": 0.008516666666666667
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 2000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.23672,
+        "correct_hit_rate": 0.2338,
+        "false_hit_rate": 0.00292,
+        "false_share_of_hits": 0.012335248394727947,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.23488333333333333,
+        "false_hit_rate_incl_warmup": 0.0027333333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.55,
+        "n_scored": 50000,
+        "hit_rate": 0.95396,
+        "correct_hit_rate": 0.68196,
+        "false_hit_rate": 0.272,
+        "false_share_of_hits": 0.2851272590045704,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.9289833333333334,
+        "false_hit_rate_incl_warmup": 0.26465
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.6,
+        "n_scored": 50000,
+        "hit_rate": 0.91836,
+        "correct_hit_rate": 0.67294,
+        "false_hit_rate": 0.24542,
+        "false_share_of_hits": 0.2672372490091032,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.8901,
+        "false_hit_rate_incl_warmup": 0.236
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.65,
+        "n_scored": 50000,
+        "hit_rate": 0.8457,
+        "correct_hit_rate": 0.63962,
+        "false_hit_rate": 0.20608,
+        "false_share_of_hits": 0.24367979188837652,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.8183833333333334,
+        "false_hit_rate_incl_warmup": 0.19725
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.7,
+        "n_scored": 50000,
+        "hit_rate": 0.75002,
+        "correct_hit_rate": 0.59484,
+        "false_hit_rate": 0.15518,
+        "false_share_of_hits": 0.20690114930268527,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.7274333333333334,
+        "false_hit_rate_incl_warmup": 0.14885
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.75,
+        "n_scored": 50000,
+        "hit_rate": 0.63966,
+        "correct_hit_rate": 0.5337,
+        "false_hit_rate": 0.10596,
+        "false_share_of_hits": 0.1656505018290967,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.6225166666666667,
+        "false_hit_rate_incl_warmup": 0.10173333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.8,
+        "n_scored": 50000,
+        "hit_rate": 0.53752,
+        "correct_hit_rate": 0.47168,
+        "false_hit_rate": 0.06584,
+        "false_share_of_hits": 0.12248846554546806,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.5247666666666667,
+        "false_hit_rate_incl_warmup": 0.06318333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.85,
+        "n_scored": 50000,
+        "hit_rate": 0.4449,
+        "correct_hit_rate": 0.41128,
+        "false_hit_rate": 0.03362,
+        "false_share_of_hits": 0.07556754326815014,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.43515,
+        "false_hit_rate_incl_warmup": 0.032433333333333335
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.9,
+        "n_scored": 50000,
+        "hit_rate": 0.35614,
+        "correct_hit_rate": 0.343,
+        "false_hit_rate": 0.01314,
+        "false_share_of_hits": 0.03689560285281069,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.34873333333333334,
+        "false_hit_rate_incl_warmup": 0.012933333333333333
+      },
+      {
+        "grid": "plain_base",
+        "traffic": "base",
+        "policy": "plain",
+        "matcher": "tfidf_semantic",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.29878,
+        "correct_hit_rate": 0.29436,
+        "false_hit_rate": 0.00442,
+        "false_share_of_hits": 0.014793493540397619,
+        "bypass_share": 0.0,
+        "hit_rate_incl_warmup": 0.2929833333333333,
+        "false_hit_rate_incl_warmup": 0.004233333333333334
+      }
+    ],
+    "other_grids": {
+      "guarded_base": [
+        {
+          "cache_size": 50,
+          "threshold": 0.55,
+          "hit_rate": 0.16978,
+          "correct_hit_rate": 0.15368,
+          "false_hit_rate": 0.0161,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.6,
+          "hit_rate": 0.13686,
+          "correct_hit_rate": 0.12762,
+          "false_hit_rate": 0.00924,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.65,
+          "hit_rate": 0.1088,
+          "correct_hit_rate": 0.10336,
+          "false_hit_rate": 0.00544,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.7,
+          "hit_rate": 0.08462,
+          "correct_hit_rate": 0.08168,
+          "false_hit_rate": 0.00294,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.75,
+          "hit_rate": 0.06588,
+          "correct_hit_rate": 0.0642,
+          "false_hit_rate": 0.00168,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.8,
+          "hit_rate": 0.0495,
+          "correct_hit_rate": 0.04876,
+          "false_hit_rate": 0.00074,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.85,
+          "hit_rate": 0.03556,
+          "correct_hit_rate": 0.03534,
+          "false_hit_rate": 0.00022,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.9,
+          "hit_rate": 0.02338,
+          "correct_hit_rate": 0.02336,
+          "false_hit_rate": 2e-05,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.95,
+          "hit_rate": 0.02068,
+          "correct_hit_rate": 0.02068,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.55,
+          "hit_rate": 0.27256,
+          "correct_hit_rate": 0.24282,
+          "false_hit_rate": 0.02974,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.6,
+          "hit_rate": 0.22448,
+          "correct_hit_rate": 0.20686,
+          "false_hit_rate": 0.01762,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.65,
+          "hit_rate": 0.18458,
+          "correct_hit_rate": 0.17414,
+          "false_hit_rate": 0.01044,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.7,
+          "hit_rate": 0.14836,
+          "correct_hit_rate": 0.1422,
+          "false_hit_rate": 0.00616,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.75,
+          "hit_rate": 0.11838,
+          "correct_hit_rate": 0.11482,
+          "false_hit_rate": 0.00356,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.8,
+          "hit_rate": 0.09108,
+          "correct_hit_rate": 0.08962,
+          "false_hit_rate": 0.00146,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.85,
+          "hit_rate": 0.06686,
+          "correct_hit_rate": 0.06632,
+          "false_hit_rate": 0.00054,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.9,
+          "hit_rate": 0.04484,
+          "correct_hit_rate": 0.0448,
+          "false_hit_rate": 4e-05,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.95,
+          "hit_rate": 0.039,
+          "correct_hit_rate": 0.039,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.55,
+          "hit_rate": 0.43066,
+          "correct_hit_rate": 0.37298,
+          "false_hit_rate": 0.05768,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.6,
+          "hit_rate": 0.36716,
+          "correct_hit_rate": 0.33158,
+          "false_hit_rate": 0.03558,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.65,
+          "hit_rate": 0.31548,
+          "correct_hit_rate": 0.29366,
+          "false_hit_rate": 0.02182,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.7,
+          "hit_rate": 0.26208,
+          "correct_hit_rate": 0.24866,
+          "false_hit_rate": 0.01342,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.75,
+          "hit_rate": 0.216,
+          "correct_hit_rate": 0.20782,
+          "false_hit_rate": 0.00818,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.8,
+          "hit_rate": 0.17386,
+          "correct_hit_rate": 0.17032,
+          "false_hit_rate": 0.00354,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.85,
+          "hit_rate": 0.13382,
+          "correct_hit_rate": 0.13242,
+          "false_hit_rate": 0.0014,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.9,
+          "hit_rate": 0.09394,
+          "correct_hit_rate": 0.09382,
+          "false_hit_rate": 0.00012,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.95,
+          "hit_rate": 0.08216,
+          "correct_hit_rate": 0.08216,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.55,
+          "hit_rate": 0.55744,
+          "correct_hit_rate": 0.4762,
+          "false_hit_rate": 0.08124,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.6,
+          "hit_rate": 0.49226,
+          "correct_hit_rate": 0.43482,
+          "false_hit_rate": 0.05744,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.65,
+          "hit_rate": 0.42348,
+          "correct_hit_rate": 0.38624,
+          "false_hit_rate": 0.03724,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.7,
+          "hit_rate": 0.36536,
+          "correct_hit_rate": 0.34236,
+          "false_hit_rate": 0.023,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.75,
+          "hit_rate": 0.30718,
+          "correct_hit_rate": 0.29306,
+          "false_hit_rate": 0.01412,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.8,
+          "hit_rate": 0.25582,
+          "correct_hit_rate": 0.24876,
+          "false_hit_rate": 0.00706,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.85,
+          "hit_rate": 0.2038,
+          "correct_hit_rate": 0.2012,
+          "false_hit_rate": 0.0026,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.9,
+          "hit_rate": 0.1522,
+          "correct_hit_rate": 0.1519,
+          "false_hit_rate": 0.0003,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.95,
+          "hit_rate": 0.13256,
+          "correct_hit_rate": 0.13256,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.55,
+          "hit_rate": 0.6828,
+          "correct_hit_rate": 0.5755,
+          "false_hit_rate": 0.1073,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.6,
+          "hit_rate": 0.61762,
+          "correct_hit_rate": 0.53998,
+          "false_hit_rate": 0.07764,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.65,
+          "hit_rate": 0.54326,
+          "correct_hit_rate": 0.4891,
+          "false_hit_rate": 0.05416,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.7,
+          "hit_rate": 0.47168,
+          "correct_hit_rate": 0.43734,
+          "false_hit_rate": 0.03434,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.75,
+          "hit_rate": 0.40338,
+          "correct_hit_rate": 0.3824,
+          "false_hit_rate": 0.02098,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.8,
+          "hit_rate": 0.34386,
+          "correct_hit_rate": 0.33254,
+          "false_hit_rate": 0.01132,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.85,
+          "hit_rate": 0.28148,
+          "correct_hit_rate": 0.2773,
+          "false_hit_rate": 0.00418,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.9,
+          "hit_rate": 0.22076,
+          "correct_hit_rate": 0.22016,
+          "false_hit_rate": 0.0006,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.95,
+          "hit_rate": 0.19188,
+          "correct_hit_rate": 0.19188,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.55,
+          "hit_rate": 0.77056,
+          "correct_hit_rate": 0.65284,
+          "false_hit_rate": 0.11772,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.6,
+          "hit_rate": 0.72324,
+          "correct_hit_rate": 0.62788,
+          "false_hit_rate": 0.09536,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.65,
+          "hit_rate": 0.65608,
+          "correct_hit_rate": 0.58468,
+          "false_hit_rate": 0.0714,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.7,
+          "hit_rate": 0.58416,
+          "correct_hit_rate": 0.5354,
+          "false_hit_rate": 0.04876,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.75,
+          "hit_rate": 0.50834,
+          "correct_hit_rate": 0.4775,
+          "false_hit_rate": 0.03084,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.8,
+          "hit_rate": 0.43294,
+          "correct_hit_rate": 0.41562,
+          "false_hit_rate": 0.01732,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.85,
+          "hit_rate": 0.36412,
+          "correct_hit_rate": 0.3576,
+          "false_hit_rate": 0.00652,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.9,
+          "hit_rate": 0.2946,
+          "correct_hit_rate": 0.2932,
+          "false_hit_rate": 0.0014,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.95,
+          "hit_rate": 0.25308,
+          "correct_hit_rate": 0.25308,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.55,
+          "hit_rate": 0.78598,
+          "correct_hit_rate": 0.6665,
+          "false_hit_rate": 0.11948,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.6,
+          "hit_rate": 0.76928,
+          "correct_hit_rate": 0.66648,
+          "false_hit_rate": 0.1028,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.65,
+          "hit_rate": 0.73574,
+          "correct_hit_rate": 0.65182,
+          "false_hit_rate": 0.08392,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.7,
+          "hit_rate": 0.6813,
+          "correct_hit_rate": 0.61954,
+          "false_hit_rate": 0.06176,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.75,
+          "hit_rate": 0.60894,
+          "correct_hit_rate": 0.56782,
+          "false_hit_rate": 0.04112,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.8,
+          "hit_rate": 0.53206,
+          "correct_hit_rate": 0.50794,
+          "false_hit_rate": 0.02412,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.85,
+          "hit_rate": 0.4559,
+          "correct_hit_rate": 0.44576,
+          "false_hit_rate": 0.01014,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.9,
+          "hit_rate": 0.37214,
+          "correct_hit_rate": 0.36994,
+          "false_hit_rate": 0.0022,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.95,
+          "hit_rate": 0.315,
+          "correct_hit_rate": 0.315,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        }
+      ],
+      "ideal_filter_base": [
+        {
+          "cache_size": 50,
+          "threshold": 0.55,
+          "hit_rate": 0.17886,
+          "correct_hit_rate": 0.16732,
+          "false_hit_rate": 0.01154,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.6,
+          "hit_rate": 0.14406,
+          "correct_hit_rate": 0.13864,
+          "false_hit_rate": 0.00542,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.65,
+          "hit_rate": 0.11444,
+          "correct_hit_rate": 0.11186,
+          "false_hit_rate": 0.00258,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.7,
+          "hit_rate": 0.08958,
+          "correct_hit_rate": 0.08848,
+          "false_hit_rate": 0.0011,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.75,
+          "hit_rate": 0.0697,
+          "correct_hit_rate": 0.06924,
+          "false_hit_rate": 0.00046,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.8,
+          "hit_rate": 0.053,
+          "correct_hit_rate": 0.05292,
+          "false_hit_rate": 8e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.85,
+          "hit_rate": 0.03836,
+          "correct_hit_rate": 0.03836,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.9,
+          "hit_rate": 0.0255,
+          "correct_hit_rate": 0.0255,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.95,
+          "hit_rate": 0.02248,
+          "correct_hit_rate": 0.02248,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.55,
+          "hit_rate": 0.28078,
+          "correct_hit_rate": 0.2617,
+          "false_hit_rate": 0.01908,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.6,
+          "hit_rate": 0.23316,
+          "correct_hit_rate": 0.22376,
+          "false_hit_rate": 0.0094,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.65,
+          "hit_rate": 0.19138,
+          "correct_hit_rate": 0.1869,
+          "false_hit_rate": 0.00448,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.7,
+          "hit_rate": 0.15452,
+          "correct_hit_rate": 0.15226,
+          "false_hit_rate": 0.00226,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.75,
+          "hit_rate": 0.12422,
+          "correct_hit_rate": 0.12296,
+          "false_hit_rate": 0.00126,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.8,
+          "hit_rate": 0.09626,
+          "correct_hit_rate": 0.09592,
+          "false_hit_rate": 0.00034,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.85,
+          "hit_rate": 0.07152,
+          "correct_hit_rate": 0.07148,
+          "false_hit_rate": 4e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.9,
+          "hit_rate": 0.0484,
+          "correct_hit_rate": 0.0484,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.95,
+          "hit_rate": 0.04228,
+          "correct_hit_rate": 0.04228,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.55,
+          "hit_rate": 0.42276,
+          "correct_hit_rate": 0.39416,
+          "false_hit_rate": 0.0286,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.6,
+          "hit_rate": 0.36874,
+          "correct_hit_rate": 0.35258,
+          "false_hit_rate": 0.01616,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.65,
+          "hit_rate": 0.32084,
+          "correct_hit_rate": 0.3135,
+          "false_hit_rate": 0.00734,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.7,
+          "hit_rate": 0.26976,
+          "correct_hit_rate": 0.26564,
+          "false_hit_rate": 0.00412,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.75,
+          "hit_rate": 0.22206,
+          "correct_hit_rate": 0.21994,
+          "false_hit_rate": 0.00212,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.8,
+          "hit_rate": 0.18108,
+          "correct_hit_rate": 0.1806,
+          "false_hit_rate": 0.00048,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.85,
+          "hit_rate": 0.14118,
+          "correct_hit_rate": 0.14108,
+          "false_hit_rate": 0.0001,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.9,
+          "hit_rate": 0.10042,
+          "correct_hit_rate": 0.10042,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.95,
+          "hit_rate": 0.08786,
+          "correct_hit_rate": 0.08786,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.55,
+          "hit_rate": 0.53834,
+          "correct_hit_rate": 0.50158,
+          "false_hit_rate": 0.03676,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.6,
+          "hit_rate": 0.48038,
+          "correct_hit_rate": 0.4584,
+          "false_hit_rate": 0.02198,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.65,
+          "hit_rate": 0.41876,
+          "correct_hit_rate": 0.40626,
+          "false_hit_rate": 0.0125,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.7,
+          "hit_rate": 0.36436,
+          "correct_hit_rate": 0.358,
+          "false_hit_rate": 0.00636,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.75,
+          "hit_rate": 0.30904,
+          "correct_hit_rate": 0.30634,
+          "false_hit_rate": 0.0027,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.8,
+          "hit_rate": 0.261,
+          "correct_hit_rate": 0.25992,
+          "false_hit_rate": 0.00108,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.85,
+          "hit_rate": 0.209,
+          "correct_hit_rate": 0.20878,
+          "false_hit_rate": 0.00022,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.9,
+          "hit_rate": 0.15954,
+          "correct_hit_rate": 0.15954,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.95,
+          "hit_rate": 0.13974,
+          "correct_hit_rate": 0.13974,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.55,
+          "hit_rate": 0.64042,
+          "correct_hit_rate": 0.60006,
+          "false_hit_rate": 0.04036,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.6,
+          "hit_rate": 0.58464,
+          "correct_hit_rate": 0.55862,
+          "false_hit_rate": 0.02602,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.65,
+          "hit_rate": 0.52232,
+          "correct_hit_rate": 0.50776,
+          "false_hit_rate": 0.01456,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.7,
+          "hit_rate": 0.4608,
+          "correct_hit_rate": 0.45284,
+          "false_hit_rate": 0.00796,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.75,
+          "hit_rate": 0.39884,
+          "correct_hit_rate": 0.39472,
+          "false_hit_rate": 0.00412,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.8,
+          "hit_rate": 0.34102,
+          "correct_hit_rate": 0.33922,
+          "false_hit_rate": 0.0018,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.85,
+          "hit_rate": 0.2841,
+          "correct_hit_rate": 0.28374,
+          "false_hit_rate": 0.00036,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.9,
+          "hit_rate": 0.22674,
+          "correct_hit_rate": 0.22674,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.95,
+          "hit_rate": 0.1984,
+          "correct_hit_rate": 0.1984,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.55,
+          "hit_rate": 0.70344,
+          "correct_hit_rate": 0.6661,
+          "false_hit_rate": 0.03734,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.6,
+          "hit_rate": 0.6701,
+          "correct_hit_rate": 0.6434,
+          "false_hit_rate": 0.0267,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.65,
+          "hit_rate": 0.61774,
+          "correct_hit_rate": 0.6001,
+          "false_hit_rate": 0.01764,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.7,
+          "hit_rate": 0.55766,
+          "correct_hit_rate": 0.54682,
+          "false_hit_rate": 0.01084,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.75,
+          "hit_rate": 0.49046,
+          "correct_hit_rate": 0.48482,
+          "false_hit_rate": 0.00564,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.8,
+          "hit_rate": 0.4259,
+          "correct_hit_rate": 0.42336,
+          "false_hit_rate": 0.00254,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.85,
+          "hit_rate": 0.36132,
+          "correct_hit_rate": 0.36068,
+          "false_hit_rate": 0.00064,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.9,
+          "hit_rate": 0.29694,
+          "correct_hit_rate": 0.29692,
+          "false_hit_rate": 2e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.95,
+          "hit_rate": 0.25666,
+          "correct_hit_rate": 0.25666,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.55,
+          "hit_rate": 0.71248,
+          "correct_hit_rate": 0.67436,
+          "false_hit_rate": 0.03812,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.6,
+          "hit_rate": 0.69794,
+          "correct_hit_rate": 0.67058,
+          "false_hit_rate": 0.02736,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.65,
+          "hit_rate": 0.67178,
+          "correct_hit_rate": 0.65446,
+          "false_hit_rate": 0.01732,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.7,
+          "hit_rate": 0.63006,
+          "correct_hit_rate": 0.61962,
+          "false_hit_rate": 0.01044,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.75,
+          "hit_rate": 0.5738,
+          "correct_hit_rate": 0.56822,
+          "false_hit_rate": 0.00558,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.8,
+          "hit_rate": 0.51026,
+          "correct_hit_rate": 0.5073,
+          "false_hit_rate": 0.00296,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.85,
+          "hit_rate": 0.44392,
+          "correct_hit_rate": 0.44314,
+          "false_hit_rate": 0.00078,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.9,
+          "hit_rate": 0.36916,
+          "correct_hit_rate": 0.36914,
+          "false_hit_rate": 2e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.95,
+          "hit_rate": 0.316,
+          "correct_hit_rate": 0.316,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        }
+      ],
+      "plain_no_one_off": [
+        {
+          "cache_size": 50,
+          "threshold": 0.55,
+          "hit_rate": 0.23804,
+          "correct_hit_rate": 0.22066,
+          "false_hit_rate": 0.01738,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.6,
+          "hit_rate": 0.19032,
+          "correct_hit_rate": 0.18242,
+          "false_hit_rate": 0.0079,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.65,
+          "hit_rate": 0.1534,
+          "correct_hit_rate": 0.14938,
+          "false_hit_rate": 0.00402,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.7,
+          "hit_rate": 0.11948,
+          "correct_hit_rate": 0.118,
+          "false_hit_rate": 0.00148,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.75,
+          "hit_rate": 0.0937,
+          "correct_hit_rate": 0.09294,
+          "false_hit_rate": 0.00076,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.8,
+          "hit_rate": 0.07042,
+          "correct_hit_rate": 0.07028,
+          "false_hit_rate": 0.00014,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.85,
+          "hit_rate": 0.05128,
+          "correct_hit_rate": 0.05126,
+          "false_hit_rate": 2e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.9,
+          "hit_rate": 0.0345,
+          "correct_hit_rate": 0.0345,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 50,
+          "threshold": 0.95,
+          "hit_rate": 0.03052,
+          "correct_hit_rate": 0.03052,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.55,
+          "hit_rate": 0.37472,
+          "correct_hit_rate": 0.34776,
+          "false_hit_rate": 0.02696,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.6,
+          "hit_rate": 0.31058,
+          "correct_hit_rate": 0.29782,
+          "false_hit_rate": 0.01276,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.65,
+          "hit_rate": 0.25596,
+          "correct_hit_rate": 0.2498,
+          "false_hit_rate": 0.00616,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.7,
+          "hit_rate": 0.20594,
+          "correct_hit_rate": 0.20318,
+          "false_hit_rate": 0.00276,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.75,
+          "hit_rate": 0.16434,
+          "correct_hit_rate": 0.163,
+          "false_hit_rate": 0.00134,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.8,
+          "hit_rate": 0.12742,
+          "correct_hit_rate": 0.1271,
+          "false_hit_rate": 0.00032,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.85,
+          "hit_rate": 0.09522,
+          "correct_hit_rate": 0.09516,
+          "false_hit_rate": 6e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.9,
+          "hit_rate": 0.0642,
+          "correct_hit_rate": 0.0642,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.95,
+          "hit_rate": 0.05638,
+          "correct_hit_rate": 0.05638,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.55,
+          "hit_rate": 0.56994,
+          "correct_hit_rate": 0.53078,
+          "false_hit_rate": 0.03916,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.6,
+          "hit_rate": 0.4936,
+          "correct_hit_rate": 0.47282,
+          "false_hit_rate": 0.02078,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.65,
+          "hit_rate": 0.42478,
+          "correct_hit_rate": 0.41416,
+          "false_hit_rate": 0.01062,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.7,
+          "hit_rate": 0.35838,
+          "correct_hit_rate": 0.35334,
+          "false_hit_rate": 0.00504,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.75,
+          "hit_rate": 0.29846,
+          "correct_hit_rate": 0.296,
+          "false_hit_rate": 0.00246,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.8,
+          "hit_rate": 0.24184,
+          "correct_hit_rate": 0.24118,
+          "false_hit_rate": 0.00066,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.85,
+          "hit_rate": 0.18674,
+          "correct_hit_rate": 0.1866,
+          "false_hit_rate": 0.00014,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.9,
+          "hit_rate": 0.13438,
+          "correct_hit_rate": 0.13438,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.95,
+          "hit_rate": 0.11786,
+          "correct_hit_rate": 0.11786,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.55,
+          "hit_rate": 0.719,
+          "correct_hit_rate": 0.67128,
+          "false_hit_rate": 0.04772,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.6,
+          "hit_rate": 0.642,
+          "correct_hit_rate": 0.61374,
+          "false_hit_rate": 0.02826,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.65,
+          "hit_rate": 0.56016,
+          "correct_hit_rate": 0.54496,
+          "false_hit_rate": 0.0152,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.7,
+          "hit_rate": 0.48812,
+          "correct_hit_rate": 0.47984,
+          "false_hit_rate": 0.00828,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.75,
+          "hit_rate": 0.41448,
+          "correct_hit_rate": 0.41022,
+          "false_hit_rate": 0.00426,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.8,
+          "hit_rate": 0.34886,
+          "correct_hit_rate": 0.34744,
+          "false_hit_rate": 0.00142,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.85,
+          "hit_rate": 0.28028,
+          "correct_hit_rate": 0.27996,
+          "false_hit_rate": 0.00032,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.9,
+          "hit_rate": 0.21188,
+          "correct_hit_rate": 0.21188,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.95,
+          "hit_rate": 0.18668,
+          "correct_hit_rate": 0.18668,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.55,
+          "hit_rate": 0.8552,
+          "correct_hit_rate": 0.80378,
+          "false_hit_rate": 0.05142,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.6,
+          "hit_rate": 0.78314,
+          "correct_hit_rate": 0.74868,
+          "false_hit_rate": 0.03446,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.65,
+          "hit_rate": 0.70022,
+          "correct_hit_rate": 0.67988,
+          "false_hit_rate": 0.02034,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.7,
+          "hit_rate": 0.61992,
+          "correct_hit_rate": 0.6076,
+          "false_hit_rate": 0.01232,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.75,
+          "hit_rate": 0.53494,
+          "correct_hit_rate": 0.52874,
+          "false_hit_rate": 0.0062,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.8,
+          "hit_rate": 0.45632,
+          "correct_hit_rate": 0.454,
+          "false_hit_rate": 0.00232,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.85,
+          "hit_rate": 0.37882,
+          "correct_hit_rate": 0.37846,
+          "false_hit_rate": 0.00036,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.9,
+          "hit_rate": 0.3029,
+          "correct_hit_rate": 0.3029,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.95,
+          "hit_rate": 0.26514,
+          "correct_hit_rate": 0.26514,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.55,
+          "hit_rate": 0.94526,
+          "correct_hit_rate": 0.89698,
+          "false_hit_rate": 0.04828,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.6,
+          "hit_rate": 0.89844,
+          "correct_hit_rate": 0.86348,
+          "false_hit_rate": 0.03496,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.65,
+          "hit_rate": 0.82786,
+          "correct_hit_rate": 0.8032,
+          "false_hit_rate": 0.02466,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.7,
+          "hit_rate": 0.74588,
+          "correct_hit_rate": 0.73296,
+          "false_hit_rate": 0.01292,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.75,
+          "hit_rate": 0.65668,
+          "correct_hit_rate": 0.64946,
+          "false_hit_rate": 0.00722,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.8,
+          "hit_rate": 0.5693,
+          "correct_hit_rate": 0.5659,
+          "false_hit_rate": 0.0034,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.85,
+          "hit_rate": 0.48434,
+          "correct_hit_rate": 0.48362,
+          "false_hit_rate": 0.00072,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.9,
+          "hit_rate": 0.39884,
+          "correct_hit_rate": 0.39882,
+          "false_hit_rate": 2e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.95,
+          "hit_rate": 0.34532,
+          "correct_hit_rate": 0.34532,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.55,
+          "hit_rate": 0.9619,
+          "correct_hit_rate": 0.91316,
+          "false_hit_rate": 0.04874,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.6,
+          "hit_rate": 0.94368,
+          "correct_hit_rate": 0.90764,
+          "false_hit_rate": 0.03604,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.65,
+          "hit_rate": 0.90714,
+          "correct_hit_rate": 0.88446,
+          "false_hit_rate": 0.02268,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.7,
+          "hit_rate": 0.84856,
+          "correct_hit_rate": 0.83514,
+          "false_hit_rate": 0.01342,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.75,
+          "hit_rate": 0.77046,
+          "correct_hit_rate": 0.76334,
+          "false_hit_rate": 0.00712,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.8,
+          "hit_rate": 0.6838,
+          "correct_hit_rate": 0.68022,
+          "false_hit_rate": 0.00358,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.85,
+          "hit_rate": 0.59178,
+          "correct_hit_rate": 0.59094,
+          "false_hit_rate": 0.00084,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.9,
+          "hit_rate": 0.4947,
+          "correct_hit_rate": 0.49464,
+          "false_hit_rate": 6e-05,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.95,
+          "hit_rate": 0.42312,
+          "correct_hit_rate": 0.42312,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        }
+      ]
+    },
+    "exact_text_baseline": {
+      "plain_base": [
+        {
+          "cache_size": 50,
+          "hit_rate": 0.01692,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "hit_rate": 0.03212,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "hit_rate": 0.06904,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "hit_rate": 0.11378,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "hit_rate": 0.16956,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "hit_rate": 0.22766,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "hit_rate": 0.28512,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        }
+      ],
+      "guarded_base": [
+        {
+          "cache_size": 50,
+          "hit_rate": 0.02036,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 100,
+          "hit_rate": 0.03834,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 250,
+          "hit_rate": 0.08054,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 500,
+          "hit_rate": 0.12956,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 1000,
+          "hit_rate": 0.18728,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 2000,
+          "hit_rate": 0.2465,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        },
+        {
+          "cache_size": 4000,
+          "hit_rate": 0.30456,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.17958
+        }
+      ],
+      "ideal_filter_base": [
+        {
+          "cache_size": 50,
+          "hit_rate": 0.02222,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "hit_rate": 0.04166,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "hit_rate": 0.0862,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "hit_rate": 0.13676,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "hit_rate": 0.19398,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "hit_rate": 0.2508,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "hit_rate": 0.30674,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        }
+      ],
+      "plain_no_one_off": [
+        {
+          "cache_size": 50,
+          "hit_rate": 0.03012,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 100,
+          "hit_rate": 0.05562,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 250,
+          "hit_rate": 0.11584,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 500,
+          "hit_rate": 0.18316,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 1000,
+          "hit_rate": 0.26,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 2000,
+          "hit_rate": 0.3374,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        },
+        {
+          "cache_size": 4000,
+          "hit_rate": 0.4111,
+          "false_hit_rate": 0.0,
+          "bypass_share": 0.0
+        }
+      ]
+    },
+    "guard": {
+      "rule": "bypass if the normalised question contains a digit or a month name",
+      "bypass_share_all_questions": 0.17958,
+      "one_off_questions_caught": 0.6105090311986864,
+      "faq_questions_bypassed": 0.03202680067001675
+    },
+    "sensitivity": [
+      {
+        "scenario": "base",
+        "description": "Base: Zipf s = 1.1, 25 % one-off questions",
+        "zipf_s": 1.1,
+        "one_off_share": 0.25,
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.29878,
+        "correct_hit_rate": 0.29436,
+        "false_hit_rate": 0.00442,
+        "false_share_of_hits": 0.014793493540397619,
+        "bypass_share": 0.0,
+        "exact_text_hit_rate": 0.28512
+      },
+      {
+        "scenario": "no_one_off",
+        "description": "Task-literal: FAQ intents only, no one-off questions",
+        "zipf_s": 1.1,
+        "one_off_share": 0.0,
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.42312,
+        "correct_hit_rate": 0.42312,
+        "false_hit_rate": 0.0,
+        "false_share_of_hits": 0.0,
+        "bypass_share": 0.0,
+        "exact_text_hit_rate": 0.4111
+      },
+      {
+        "scenario": "one_off_40",
+        "description": "More personal questions: 40 % one-off",
+        "zipf_s": 1.1,
+        "one_off_share": 0.4,
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.23878,
+        "correct_hit_rate": 0.23054,
+        "false_hit_rate": 0.00824,
+        "false_share_of_hits": 0.03450875282686992,
+        "bypass_share": 0.0,
+        "exact_text_hit_rate": 0.22172
+      },
+      {
+        "scenario": "zipf_1.0",
+        "description": "Flatter popularity: Zipf s = 1.0",
+        "zipf_s": 1.0,
+        "one_off_share": 0.25,
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.27836,
+        "correct_hit_rate": 0.27402,
+        "false_hit_rate": 0.00434,
+        "false_share_of_hits": 0.015591320592039087,
+        "bypass_share": 0.0,
+        "exact_text_hit_rate": 0.26426
+      },
+      {
+        "scenario": "zipf_1.2",
+        "description": "Steeper popularity: Zipf s = 1.2",
+        "zipf_s": 1.2,
+        "one_off_share": 0.25,
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "n_scored": 50000,
+        "hit_rate": 0.3177,
+        "correct_hit_rate": 0.31322,
+        "false_hit_rate": 0.00448,
+        "false_share_of_hits": 0.014101353478124017,
+        "bypass_share": 0.0,
+        "exact_text_hit_rate": 0.30496
+      }
+    ],
+    "recommended_at_largest_grid_size": true,
+    "outage": {
+      "windows": 60,
+      "plain": {
+        "questions_evaluated": 30653,
+        "bypassed_share": 0.0,
+        "cache_only": {
+          "answered_correct": 0.2930218901901935,
+          "answered_wrong": 0.004175773986232995,
+          "unanswered": 0.7028023358235735
+        },
+        "offline_pack_only": {
+          "answered_correct": 0.12918800769908328,
+          "answered_wrong": 0.0,
+          "unanswered": 0.8708119923009168
+        },
+        "cache_plus_pack": {
+          "answered_correct": 0.309985972009265,
+          "answered_wrong": 0.004175773986232995,
+          "unanswered": 0.685838254004502
+        },
+        "answer_source_share_within_union": {
+          "cache": 0.815576323987539,
+          "offline_pack": 0.18442367601246107
+        },
+        "per_window_answerable_p10_p50_p90": [
+          0.25803807842642795,
+          0.3099060163270906,
+          0.3600815418828762
+        ],
+        "policy": "plain",
+        "cache_size": 4000,
+        "threshold": 0.95
+      },
+      "guarded": {
+        "questions_evaluated": 30653,
+        "bypassed_share": 0.17825335203732098,
+        "cache_only": {
+          "answered_correct": 0.3680227057710501,
+          "answered_wrong": 0.0021857566959188335,
+          "unanswered": 0.629791537533031
+        },
+        "offline_pack_only": {
+          "answered_correct": 0.1425961569830033,
+          "answered_wrong": 0.0,
+          "unanswered": 0.8574038430169967
+        },
+        "cache_plus_pack": {
+          "answered_correct": 0.38302939353407495,
+          "answered_wrong": 0.0021857566959188335,
+          "unanswered": 0.6147848497700061
+        },
+        "answer_source_share_within_union": {
+          "cache": 0.8251185636856369,
+          "offline_pack": 0.17488143631436315
+        },
+        "per_window_answerable_p10_p50_p90": [
+          0.33447722664234464,
+          0.3803249574003408,
+          0.4412617220801364
+        ],
+        "policy": "guarded",
+        "cache_size": 4000,
+        "threshold": 0.9
+      },
+      "offline_pack_only_by_threshold": [
+        {
+          "threshold": 0.55,
+          "answered_correct": 0.4275274850748703,
+          "answered_wrong": 0.033112582781456956
+        },
+        {
+          "threshold": 0.6,
+          "answered_correct": 0.39428440935634357,
+          "answered_wrong": 0.0227710175186768
+        },
+        {
+          "threshold": 0.65,
+          "answered_correct": 0.35728966169706067,
+          "answered_wrong": 0.012037973444687306
+        },
+        {
+          "threshold": 0.7,
+          "answered_correct": 0.3136397742472189,
+          "answered_wrong": 0.006426777150686719
+        },
+        {
+          "threshold": 0.75,
+          "answered_correct": 0.2725997455387727,
+          "answered_wrong": 0.0031644537239421916
+        },
+        {
+          "threshold": 0.8,
+          "answered_correct": 0.23025478745962874,
+          "answered_wrong": 0.001304929370697811
+        },
+        {
+          "threshold": 0.85,
+          "answered_correct": 0.18471275242227514,
+          "answered_wrong": 0.00019573940560467165
+        },
+        {
+          "threshold": 0.9,
+          "answered_correct": 0.1440315792907709,
+          "answered_wrong": 0.0
+        },
+        {
+          "threshold": 0.95,
+          "answered_correct": 0.12918800769908328,
+          "answered_wrong": 0.0
+        }
+      ],
+      "plain_cache_with_pack_threshold_sweep": [
+        {
+          "pack_threshold": 0.55,
+          "answered_correct": 0.5000815580856686,
+          "answered_wrong": 0.026261703585293446,
+          "unanswered": 0.473656738329038
+        },
+        {
+          "pack_threshold": 0.6,
+          "answered_correct": 0.4764297132417708,
+          "answered_wrong": 0.017975402081362345,
+          "unanswered": 0.5055948846768669
+        },
+        {
+          "pack_threshold": 0.65,
+          "answered_correct": 0.4515708087299775,
+          "answered_wrong": 0.011548624930675627,
+          "unanswered": 0.5368805663393469
+        },
+        {
+          "pack_threshold": 0.7,
+          "answered_correct": 0.4239063060711839,
+          "answered_wrong": 0.007960069161256647,
+          "unanswered": 0.5681336247675595
+        },
+        {
+          "pack_threshold": 0.75,
+          "answered_correct": 0.39712263073761134,
+          "answered_wrong": 0.005839558933872704,
+          "unanswered": 0.597037810328516
+        },
+        {
+          "pack_threshold": 0.8,
+          "answered_correct": 0.3709914200893877,
+          "answered_wrong": 0.00476299220304701,
+          "unanswered": 0.6242455877075653
+        },
+        {
+          "pack_threshold": 0.85,
+          "answered_correct": 0.34531693472090824,
+          "answered_wrong": 0.004306266923302776,
+          "unanswered": 0.650376798355789
+        },
+        {
+          "pack_threshold": 0.9,
+          "answered_correct": 0.3228721495449059,
+          "answered_wrong": 0.004175773986232995,
+          "unanswered": 0.6729520764688611
+        },
+        {
+          "pack_threshold": 0.95,
+          "answered_correct": 0.309985972009265,
+          "answered_wrong": 0.004175773986232995,
+          "unanswered": 0.685838254004502
+        }
+      ],
+      "plain_cache_with_tuned_pack_threshold": {
+        "pack_threshold": 0.7,
+        "answered_correct": 0.4239063060711839,
+        "answered_wrong": 0.007960069161256647,
+        "unanswered": 0.5681336247675595
+      },
+      "tuned_pack_note": "secondary variant: cache keeps its threshold, the curated pack uses its own threshold chosen by the same rule (max correct, wrong <= 1 %) on the same outage windows (in-sample choice)",
+      "offline_pack_intents_share_of_traffic_upper_bound": 0.6229,
+      "expected_outage_questions_per_month": 1041.5091795045885,
+      "expected_unanswered_questions_per_month": 718.6559441392865,
+      "rule": "same TF-IDF matcher and threshold; frozen cache (no inserts); best of cache and pack; counted correct only if the answer id matches"
+    },
+    "latency": {
+      "label": "measured on a MacBook Air M2 laptop (local); network excluded",
+      "path": "raw text -> normalise -> exact-key check -> TF-IDF transform -> sparse dot with all cached vectors -> argmax",
+      "recommended_size": {
+        "cache_size": 4000,
+        "n_measured": 1000,
+        "median_ms": 1.6328755,
+        "p95_ms": 2.1770208,
+        "mean_ms": 1.2786412379999998,
+        "median_vectorise_ms": 0.544459,
+        "median_search_ms": 1.19675,
+        "share_exact_key_fast_path": 0.287
+      },
+      "by_size": [
+        {
+          "cache_size": 50,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 0.6122289999999999,
+          "p95_ms": 0.67841315,
+          "mean_ms": 0.6061841433333335,
+          "median_vectorise_ms": 0.528083,
+          "median_search_ms": 0.081625,
+          "share_exact_key_fast_path": 0.023333333333333334
+        },
+        {
+          "cache_size": 100,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 0.6254995,
+          "p95_ms": 0.68232645,
+          "mean_ms": 0.6043787233333334,
+          "median_vectorise_ms": 0.526959,
+          "median_search_ms": 0.096,
+          "share_exact_key_fast_path": 0.043333333333333335
+        },
+        {
+          "cache_size": 250,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 0.66425,
+          "p95_ms": 0.72988955,
+          "mean_ms": 0.6128595733333334,
+          "median_vectorise_ms": 0.5285,
+          "median_search_ms": 0.135417,
+          "share_exact_key_fast_path": 0.09
+        },
+        {
+          "cache_size": 500,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 0.7392295,
+          "p95_ms": 0.8412267499999999,
+          "mean_ms": 0.6459210033333332,
+          "median_vectorise_ms": 0.537458,
+          "median_search_ms": 0.203667,
+          "share_exact_key_fast_path": 0.14666666666666667
+        },
+        {
+          "cache_size": 1000,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 0.8716875,
+          "p95_ms": 1.0247777500000002,
+          "mean_ms": 0.7279390099999999,
+          "median_vectorise_ms": 0.542959,
+          "median_search_ms": 0.339166,
+          "share_exact_key_fast_path": 0.19
+        },
+        {
+          "cache_size": 2000,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 1.1114380000000001,
+          "p95_ms": 1.37523155,
+          "mean_ms": 0.8692429333333332,
+          "median_vectorise_ms": 0.537792,
+          "median_search_ms": 0.612208,
+          "share_exact_key_fast_path": 0.25666666666666665
+        },
+        {
+          "cache_size": 4000,
+          "threshold": 0.95,
+          "n_measured": 300,
+          "median_ms": 1.5760835,
+          "p95_ms": 2.12734135,
+          "mean_ms": 1.1685765433333335,
+          "median_vectorise_ms": 0.53975,
+          "median_search_ms": 1.167792,
+          "share_exact_key_fast_path": 0.33
+        }
+      ]
+    },
+    "traffic_stats": {
+      "unique_texts_base": 36010,
+      "exact_repeat_share_base": 0.3998333333333334,
+      "unique_texts_all_scenarios": 49975,
+      "one_off_share_realised": 0.25375,
+      "distinct_one_off_core_questions": 19440,
+      "top10_intents_share_of_faq_traffic": 0.6103124933525811,
+      "ambiguous_faq_text_collisions": 0
+    },
+    "validation": {
+      "neighbour_lists_vs_sklearn_max_abs_error": 9.509387797201896e-07,
+      "rows_checked": 200,
+      "brute_force_replay_questions": 3000,
+      "brute_force_replay_mismatches": 0,
+      "pair_search": {
+        "n_rows": 49975,
+        "n_features": 20055,
+        "dense_features": 5458,
+        "dense_df_cut": 199,
+        "seconds": 19.2
+      }
+    },
+    "runtime_s": 45.8
+  },
+  "chart_data": {
+    "hit_rate_vs_size": {
+      "policy": "plain",
+      "x_label": "Cache size (cached questions)",
+      "y_label": "Questions answered from cache (%)",
+      "categories": [
+        50,
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "series": [
+        {
+          "name": "\u03c4 = 0.55",
+          "threshold": 0.55,
+          "hit_rate_pct": [
+            16.63,
+            27.89,
+            47.09,
+            62.31,
+            78.37,
+            90.94,
+            95.4
+          ],
+          "false_hit_rate_pct": [
+            3.35,
+            6.066,
+            12.262,
+            17.26,
+            22.49,
+            26.342,
+            27.2
+          ],
+          "meets_1pct_limit": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.60",
+          "threshold": 0.6,
+          "hit_rate_pct": [
+            13.01,
+            22.33,
+            39.19,
+            52.78,
+            68.59,
+            82.9,
+            91.84
+          ],
+          "false_hit_rate_pct": [
+            2.12,
+            3.992,
+            8.282,
+            12.466,
+            17.388,
+            21.864,
+            24.542
+          ],
+          "meets_1pct_limit": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.65",
+          "threshold": 0.65,
+          "hit_rate_pct": [
+            10.12,
+            17.76,
+            32.13,
+            44.41,
+            58.55,
+            72.56,
+            84.57
+          ],
+          "false_hit_rate_pct": [
+            1.32,
+            2.536,
+            5.396,
+            8.468,
+            12.304,
+            16.876,
+            20.608
+          ],
+          "meets_1pct_limit": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.70",
+          "threshold": 0.7,
+          "hit_rate_pct": [
+            7.61,
+            13.82,
+            25.82,
+            36.99,
+            49.19,
+            62.11,
+            75.0
+          ],
+          "false_hit_rate_pct": [
+            0.758,
+            1.544,
+            3.396,
+            5.542,
+            8.312,
+            11.898,
+            15.518
+          ],
+          "meets_1pct_limit": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.75",
+          "threshold": 0.75,
+          "hit_rate_pct": [
+            5.8,
+            10.72,
+            20.5,
+            30.17,
+            40.97,
+            52.18,
+            63.97
+          ],
+          "false_hit_rate_pct": [
+            0.45,
+            0.926,
+            2.072,
+            3.448,
+            5.436,
+            7.71,
+            10.596
+          ],
+          "meets_1pct_limit": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.80",
+          "threshold": 0.8,
+          "hit_rate_pct": [
+            4.31,
+            8.01,
+            16.1,
+            24.38,
+            33.47,
+            43.26,
+            53.75
+          ],
+          "false_hit_rate_pct": [
+            0.25,
+            0.438,
+            1.092,
+            1.852,
+            2.886,
+            4.628,
+            6.584
+          ],
+          "meets_1pct_limit": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.85",
+          "threshold": 0.85,
+          "hit_rate_pct": [
+            3.05,
+            5.77,
+            12.02,
+            18.94,
+            26.58,
+            35.15,
+            44.49
+          ],
+          "false_hit_rate_pct": [
+            0.104,
+            0.218,
+            0.522,
+            0.904,
+            1.398,
+            2.17,
+            3.362
+          ],
+          "meets_1pct_limit": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.90",
+          "threshold": 0.9,
+          "hit_rate_pct": [
+            2.0,
+            3.82,
+            8.32,
+            13.68,
+            20.45,
+            27.79,
+            35.61
+          ],
+          "false_hit_rate_pct": [
+            0.046,
+            0.078,
+            0.22,
+            0.34,
+            0.514,
+            0.84,
+            1.314
+          ],
+          "meets_1pct_limit": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          "highlight": false
+        },
+        {
+          "name": "\u03c4 = 0.95",
+          "threshold": 0.95,
+          "hit_rate_pct": [
+            1.72,
+            3.28,
+            7.1,
+            11.73,
+            17.56,
+            23.67,
+            29.88
+          ],
+          "false_hit_rate_pct": [
+            0.008,
+            0.01,
+            0.052,
+            0.104,
+            0.176,
+            0.292,
+            0.442
+          ],
+          "meets_1pct_limit": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlight": true
+        }
+      ],
+      "exact_text_baseline": {
+        "name": "Exact-text cache",
+        "hit_rate_pct": [
+          1.69,
+          3.21,
+          6.9,
+          11.38,
+          16.96,
+          22.77,
+          28.51
+        ]
+      },
+      "recommended": {
+        "cache_size": 4000,
+        "threshold": 0.95,
+        "hit_rate_pct": 29.88,
+        "false_hit_rate_pct": 0.442
+      }
+    },
+    "threshold_tradeoff": {
+      "x_label": "Wrong cached answers (% of questions)",
+      "y_label": "Questions answered from cache (%)",
+      "x_scale": "log (values below 0.01 % drawn at 0.01 %)",
+      "limit_pct": 1.0,
+      "thresholds": [
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ],
+      "series": [
+        {
+          "grid": "ideal_filter_base",
+          "name": "Idealised filter (upper bound)",
+          "cache_size": 4000,
+          "highlight": false,
+          "false_hit_rate_pct": [
+            3.812,
+            2.736,
+            1.732,
+            1.044,
+            0.558,
+            0.296,
+            0.078,
+            0.002,
+            0.0
+          ],
+          "hit_rate_pct": [
+            71.248,
+            69.794,
+            67.178,
+            63.006,
+            57.38,
+            51.026,
+            44.392,
+            36.916,
+            31.6
+          ],
+          "optimum": {
+            "threshold": 0.75,
+            "hit_rate_pct": 57.38,
+            "false_hit_rate_pct": 0.558
+          }
+        },
+        {
+          "grid": "guarded_base",
+          "name": "Personal-details guard",
+          "cache_size": 4000,
+          "highlight": false,
+          "false_hit_rate_pct": [
+            11.948,
+            10.28,
+            8.392,
+            6.176,
+            4.112,
+            2.412,
+            1.014,
+            0.22,
+            0.0
+          ],
+          "hit_rate_pct": [
+            78.598,
+            76.928,
+            73.574,
+            68.13,
+            60.894,
+            53.206,
+            45.59,
+            37.214,
+            31.5
+          ],
+          "optimum": {
+            "threshold": 0.9,
+            "hit_rate_pct": 37.21,
+            "false_hit_rate_pct": 0.22
+          }
+        },
+        {
+          "grid": "plain_base",
+          "name": "Plain LRU (recommended)",
+          "cache_size": 4000,
+          "highlight": true,
+          "false_hit_rate_pct": [
+            27.2,
+            24.542,
+            20.608,
+            15.518,
+            10.596,
+            6.584,
+            3.362,
+            1.314,
+            0.442
+          ],
+          "hit_rate_pct": [
+            95.396,
+            91.836,
+            84.57,
+            75.002,
+            63.966,
+            53.752,
+            44.49,
+            35.614,
+            29.878
+          ],
+          "optimum": {
+            "threshold": 0.95,
+            "hit_rate_pct": 29.88,
+            "false_hit_rate_pct": 0.442
+          }
+        }
+      ]
+    },
+    "outage_coverage": {
+      "policy": "plain",
+      "categories": [
+        "Frozen cache only",
+        "Offline FAQ pack only",
+        "Cache + FAQ pack"
+      ],
+      "answered_correct_pct": [
+        29.3,
+        12.92,
+        31.0
+      ],
+      "answered_wrong_pct": [
+        0.42,
+        0.0,
+        0.42
+      ],
+      "unanswered_pct": [
+        70.28,
+        87.08,
+        68.58
+      ],
+      "secondary_cache_plus_pack_tuned_pack_threshold": {
+        "pack_threshold": 0.7,
+        "answered_correct_pct": 42.39,
+        "answered_wrong_pct": 0.8,
+        "unanswered_pct": 56.81
+      }
+    },
+    "latency_vs_size": {
+      "categories": [
+        50,
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "median_ms": [
+        0.6122,
+        0.6255,
+        0.6643,
+        0.7392,
+        0.8717,
+        1.1114,
+        1.5761
+      ],
+      "p95_ms": [
+        0.6784,
+        0.6823,
+        0.7299,
+        0.8412,
+        1.0248,
+        1.3752,
+        2.1273
+      ]
+    },
+    "sensitivity": {
+      "categories": [
+        "Base: Zipf s = 1.1, 25 % one-off questions",
+        "Task-literal: FAQ intents only, no one-off questions",
+        "More personal questions: 40 % one-off",
+        "Flatter popularity: Zipf s = 1.0",
+        "Steeper popularity: Zipf s = 1.2"
+      ],
+      "hit_rate_pct": [
+        29.88,
+        42.31,
+        23.88,
+        27.84,
+        31.77
+      ],
+      "false_hit_rate_pct": [
+        0.442,
+        0.0,
+        0.824,
+        0.434,
+        0.448
+      ]
+    },
+    "optima": {
+      "categories": [
+        "Plain LRU (recommended)",
+        "Personal-details guard",
+        "Idealised filter",
+        "Plain LRU, FAQ-only traffic"
+      ],
+      "hit_rate_pct": [
+        29.88,
+        37.21,
+        57.38,
+        77.05
+      ],
+      "false_hit_rate_pct": [
+        0.442,
+        0.22,
+        0.558,
+        0.712
+      ],
+      "cache_size": [
+        4000,
+        4000,
+        4000,
+        4000
+      ],
+      "threshold": [
+        0.95,
+        0.9,
+        0.75,
+        0.75
+      ]
+    }
+  },
+  "figures": [
+    "s8_hit_rate_vs_size",
+    "s8_threshold_tradeoff"
+  ],
+  "tables": [
+    "s8_grid",
+    "s8_sensitivity",
+    "s8_latency",
+    "s8_outage"
+  ],
+  "key_findings": [
+    "Plain LRU edge cache (task setting): best within the 1 % wrong-answer limit is 4,000 cached questions at TF-IDF threshold 0.95, answering 29.9 % of questions at the edge (\u00b10.5 pp) with 0.44 % wrong cached answers (largest size tested; hits were still rising).",
+    "Semantic matching adds 1.4 percentage points over a plain exact-text cache of the same size (28.5 %); at \u03c4 = 0.60 it would answer 91.8 % but 24.5 % of all questions would get a wrong answer.",
+    "Wrong answers come mainly from look-alike personal questions (96 % of wrong hits at \u03c4 = 0.80): a simple rule that sends questions with digits or dates past the cache reaches 4,000 entries, \u03c4 0.90: 37.2 % hits, 0.22 % wrong; an idealised filter would reach 4,000 entries, \u03c4 0.75: 57.4 % hits, 0.56 % wrong.",
+    "On FAQ-only traffic (no personal questions) plain LRU reaches 4,000 entries, \u03c4 0.75: 77.0 % hits, 0.71 % wrong - the hit rate depends strongly on how repetitive real questions are.",
+    "In a WAN outage the edge can still answer 31.0 % of questions correctly (frozen cache alone 29.3 %, 40-intent offline FAQ pack alone 12.9 %) and 0.4 % would get a wrong answer; matching the curated pack at its own threshold (0.70, same 1 % rule) raises this to 42.4 %.",
+    "Median cache lookup on the laptop is 1.63 ms (p95 2.18 ms) at 4,000 entries - a tiny part of the 0.3 s cached-answer target."
+  ],
+  "limitations": [
+    "TF-IDF similarity is lexical: it misses paraphrases that share few words (for example English vs Roman Urdu versions of one question) and cannot tell that two questions differ only in a date or number, so a multilingual embedding model with an entity check would probably do better - not tested here.",
+    "Questions come from templates, slot synonyms and synthetic typing noise; real questions are more varied, so hit rates are likely optimistic. Personal questions have only two wordings per situation (FAQ intents have 8-12), and counting every match between two different personal questions as wrong is deliberately conservative.",
+    "Popularity is stationary (Zipf s = 1.1) and cached answers never go stale; real traffic shifts with the academic calendar, and cached answers must be invalidated when a policy or date changes.",
+    "The 25 % one-off share and the 40 % share of personal questions without digits or dates are assumptions without measured data. The one-off generator was revised once, before these final runs: a first version (one wording per situation, details always present) gave 23.6 % hits at \u03c4 0.95 with 2,000 entries and was judged less varied than the FAQ questions.",
+    "Latency is measured on a MacBook Air M2 laptop with Python and scikit-learn brute-force search (network excluded); the campus edge server, other load and a vector index would give different numbers."
+  ],
+  "labels": {
+    "measured_on_laptop": [
+      "lookup latency (median / p95 ms) - measured on a MacBook Air M2 laptop (local)",
+      "script runtime"
+    ],
+    "computed_on_synthetic_data": [
+      "TF-IDF cosine similarities (real scikit-learn computation)",
+      "hit, correct-hit, false-hit and bypass rates from the LRU simulation",
+      "outage answerable fractions"
+    ],
+    "modelled_assumption": [
+      "traffic volume (12,000 students x 0.6 questions/day)",
+      "Zipf popularity",
+      "one-off share and share without digits/dates",
+      "Roman Urdu share and typing noise",
+      "WAN outage count and duration (assumptions.json)",
+      "LLM calls avoided per day (hit rate x modelled traffic)"
+    ],
+    "prices": "none used in S8"
+  },
+  "_meta": {
+    "key": "s8_semantic_cache",
+    "generated": "2026-12-10 17:02:18",
+    "seed": 20261210
+  }
+}

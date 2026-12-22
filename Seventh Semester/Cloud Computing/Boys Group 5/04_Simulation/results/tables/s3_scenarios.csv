@@ -1,0 +1,5 @@
+scenario,name,tier,inference_runs_on,our_design,p50_ms,p95_ms,p99_ms,mean_ms,mean_device_preprocessing_ms,mean_upload_transfer_ms,mean_network_rtt_ms,mean_server_preprocessing_ms,mean_inference_ms,wan_upload_kb_per_scan,wan_upstream_mb_per_day,works_during_wan_outage,scans_hit_per_month_by_wan_outages_mean,label
+A,On device / scanner (Pi-5-class),device,"scanner CPU (Raspberry Pi 5 class, 1 core)",no,34.58,36.57,59.16,35.4,30.11,0.0,0.0,0.0,5.28,0.0,0.0,yes,0.0,modelled: laptop-measured compute x illustrative factors + modelled network
+B,Campus edge server,edge,campus edge server CPU (4 threads),yes,31.77,38.03,57.11,33.01,27.85,0.75,2.49,0.98,0.95,0.0,0.0,yes,0.0,modelled: laptop-measured compute x illustrative factors + modelled network
+C,"Cloud GPU, raw upload",cloud,cloud L4 GPU,no,1160.68,4743.39,8477.22,1689.66,0.0,1600.26,55.28,30.12,4.0,2400.0,7200.0,no,427.1,modelled: laptop-measured compute x illustrative factors + modelled network
+D,"Cloud GPU, edge-preprocessed",cloud,cloud L4 GPU,no,99.22,176.86,238.29,107.14,27.75,19.36,55.06,0.98,4.0,28.0,84.0,no,427.1,modelled: laptop-measured compute x illustrative factors + modelled network

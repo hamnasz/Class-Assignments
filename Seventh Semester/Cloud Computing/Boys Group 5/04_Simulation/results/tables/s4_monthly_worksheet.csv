@@ -1,0 +1,16 @@
+component,assumption,quantity,quantity_unit,unit_price_usd,price_unit,monthly_usd,quantity_status,price_status,status
+Chatbot LLM serving - P3 autoscale + night zero + cache,simulated month: replicas x hours incl. cold starts (billed from provisioning),560.159,L4 GPU-h,0.7068,USD/h g2-standard-4 (us-central1 list),395.92,modelled,verified,modelled
+EarlyAlert serving - (ii) weekly batch prediction + 1 replica in business hours,22 business days x 10 h + 15 min deploy lead; 4 weekly batch jobs x 15 min,226.5,CPU node-h,0.097,USD/h n2-standard-2 class,21.97,assumption,illustrative,assumption
+Vector index / search,"1 small always-on CPU node (~50k passages, < 1 GB index)",720.0,CPU node-h,0.097,USD/h n2-standard-2 class,69.84,assumption,illustrative,assumption
+Data lake storage - Standard (age 0-30 days),100 GiB new data per month,100.0,GiB-month,0.02,USD/GiB-month (us-central1 list),2.0,assumption,verified,assumption
+Data lake storage - Nearline (age 30-90 days),lifecycle rule moves objects after 30 days,200.0,GiB-month,0.01,USD/GiB-month (us-central1 list),2.0,assumption,verified,assumption
+Data lake storage - Coldline (age > 90 days),lifecycle rule moves objects after 90 days,1562.645,GiB-month,0.004,USD/GiB-month (us-central1 list),6.25,assumption,verified,assumption
+BigQuery feature + analytics storage,25 GiB; queries within the free monthly allowance,25.0,GiB-month,0.02,USD/GiB-month (GCS Standard rate used as proxy),0.5,assumption,illustrative,assumption
+Cloud Logging ingestion - INFO + 5 % sampled redacted payloads,"10.5 GiB/month ingested, first 50 GiB free -> 0.0 GiB billable",0.0,GiB,0.5,USD/GiB after the free allotment,0.0,assumption,verified,assumption
+Internet egress (cloud -> campus),"191,012 cloud answers x 4 KiB + 12 GiB edge sync + 2 GiB other",14.729,GiB,0.12,USD/GiB (0-10 TiB tier),1.77,modelled,verified,modelled
+Monitoring (Cloud Monitoring + Model Monitoring),"allowance: Prometheus samples, alerting, drift jobs",1.0,allowance,10.0,USD/month,10.0,assumption,illustrative,assumption
+Training (amortised): LibraryVision fine-tune + EarlyAlert retrain + pipelines - L4 Spot + checkpoints,"one training cycle per term, amortised over 6 months (see s4_training_cycle)",0.167,cycles/month,1.5824,USD per cycle,0.26,modelled,illustrative,modelled
+"Campus edge server (amortised, on-prem)",server + 1x L4 over 36 months incl. power (not cloud spend),1.0,server-month,210.0,USD/month,210.0,assumption,assumption,assumption
+TOTAL incl. campus edge (amortised),,,,,,720.51,,,modelled
+of which cloud spend (excl. campus edge),,,,,,510.51,,,modelled
+Budget target (cloud AI spend),,,,,,2500.0,,,assumption

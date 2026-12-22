@@ -1,0 +1,11 @@
+service,metric,design,availability_pct,unserved_pct,unserved_count,unserved_unit,mc_p5_availability_pct,mc_median_availability_pct,mc_p95_availability_pct,target_pct,target_basis,months_below_target_this_semester,mc_months_below_target_pct,note
+TUF Assist,questions answered correctly when asked (request-weighted),Cloud-only,99.135,0.865,6511,questions,98.932,99.588,99.873,99.5,monthly (SPEC),1,32.6,
+TUF Assist,questions answered correctly when asked (request-weighted),Hybrid edge-cloud (our design),99.401,0.599,4511,questions,99.263,99.716,99.913,99.5,monthly (SPEC),1,21.2,
+EarlyAlert dashboard,business-hour minutes the advisor risk list opens (Mon-Fri 09-17),Cloud-only,99.167,0.833,344,business-hour minutes,98.653,99.644,99.993,99.0,business hours (SPEC),1,15.1,
+EarlyAlert dashboard,business-hour minutes the advisor risk list opens (Mon-Fri 09-17),Hybrid edge-cloud (our design),100.0,0.0,0,business-hour minutes,100.0,100.0,100.0,99.0,business hours (SPEC),0,0.0,hybrid 100 % = unaffected by WAN outages (edge-server failures not modelled)
+LibraryVision tagging,scans tagged without waiting for the WAN (scan-weighted),Cloud-only,99.409,0.591,2121,scans,98.748,99.613,99.953,,no target stated,,,
+LibraryVision tagging,scans tagged without waiting for the WAN (scan-weighted),Hybrid edge-cloud (our design),100.0,0.0,0,scans,100.0,100.0,100.0,,no target stated,,,hybrid 100 % = unaffected by WAN outages (edge-server failures not modelled)
+TUF Assist (any reply),"questions that got any reply, incl. 'try later'",Cloud-only,99.135,0.865,6511,questions,,,,,,,,connection error during outages
+TUF Assist (any reply),"questions that got any reply, incl. 'try later'",Hybrid edge-cloud (our design),100.0,0.0,0,questions,,,,,,,,"4,485 got 'try later' + ticket; 26 got a wrong cached answer"
+Telemetry / log sync,"events lost (all queued at the edge, then synced)",Cloud-only,,,,events,,,,,,,,n/a: no campus-side processing to log; campus requests simply fail
+Telemetry / log sync,"events lost (all queued at the edge, then synced)",Hybrid edge-cloud (our design),100.0,0.0,0,events,,,,,,,,"delayed, not lost: max backlog 141.7 MB, drained in 63 s at 18 Mbps"

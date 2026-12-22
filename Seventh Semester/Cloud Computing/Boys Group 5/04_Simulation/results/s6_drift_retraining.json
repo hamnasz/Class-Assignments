@@ -1,0 +1,3052 @@
+{
+  "title": "S6 - EarlyAlert drift monitoring and retraining policies (T5-T12)",
+  "question": "After deployment, which monitoring signals (feature PSI, KS tests, score PSI, term-end ROC-AUC) reveal data drift and concept drift for EarlyAlert, and which retraining policy - never, every term on the latest two terms, or drift-triggered - keeps ROC-AUC near the best with the fewest retrains?",
+  "setup": {
+    "monitored_model": {
+      "registry_alias_used": "challenger",
+      "version": "v1",
+      "algorithm": "LogisticRegression (standardised numeric + one-hot program)",
+      "params": {
+        "C": 1.0,
+        "penalty": "l2 (sklearn default)",
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "scaling": "StandardScaler",
+        "class_weight": null,
+        "calibration": null
+      },
+      "family": "logreg",
+      "artifact": "artifacts/earlyalert/v1.joblib",
+      "registry_aliases_at_run_time": {
+        "champion": null,
+        "challenger": "v1"
+      },
+      "why": "champion alias empty -> challenger, the model S1's model card describes"
+    },
+    "s1_inputs": {
+      "registry": "artifacts/earlyalert/registry.json",
+      "data": "data/earlyalert_T1-T4.csv",
+      "s1_result": "results/s1_earlyalert.json",
+      "integrity_checks": {
+        "data_sha256_matches_registry": true,
+        "artifact_sha256_matches_registry": true,
+        "generator_sha256_matches_registry": true
+      },
+      "training_reference_terms": [
+        "T1",
+        "T2"
+      ],
+      "validation_baseline": {
+        "term": "T3",
+        "roc_auc": 0.875,
+        "source": "registry versions.v1.metrics_validation_T3"
+      }
+    },
+    "data": {
+      "generator": "sims/earlyalert_data.py",
+      "function": "generate_cohort",
+      "status": "synthetic",
+      "future_terms": [
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "n_per_term": 3000,
+      "streams": "s6_future_f00 .. s6_future_f19 (generate_cohort adds |term<t>)",
+      "t4_from": "S1 data file (shared by every future)",
+      "n_futures": 20
+    },
+    "prices_used": {
+      "cpu_16vcpu_hour": {
+        "value": 0.776,
+        "unit": "USD/h (GCP n2-standard-16 = 4 x n2-standard-4 at $0.194)",
+        "status": "illustrative",
+        "source": "Google Compute pricing page could not be fetched; figure from search snippet",
+        "path": "prices.gpu_hour.cpu_16vcpu"
+      },
+      "note": "read from config/assumptions.json at run time"
+    },
+    "from_assumptions_json": {
+      "startup_overhead_min_cpu_16vcpu": {
+        "value": 3.0,
+        "status": "assumption",
+        "note": "provisioning + image pull + data staging",
+        "path": "training.startup_overhead_min.cpu_16vcpu"
+      }
+    },
+    "machine": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.11.9",
+      "processor": "arm",
+      "cpu": "Apple M2",
+      "cores": 8,
+      "ram_gb": 24,
+      "label": "MacBook Air (Apple M2) laptop \u2014 local measurement, not a cloud machine",
+      "load_average_1_5_15_at_start": [
+        3.75,
+        2.97,
+        2.98
+      ],
+      "load_average_1_5_15_at_end": [
+        3.7,
+        3.0,
+        2.99
+      ],
+      "note": "other simulations may run concurrently on the same laptop; CPU times are indicative"
+    },
+    "extra_assumptions": {
+      "drift_schedule": {
+        "value": {
+          "T5": {
+            "video_minutes_scale": 1.6,
+            "attendance_shift": -0.05
+          },
+          "T6": {
+            "video_minutes_scale": 2.0,
+            "attendance_shift": -0.05,
+            "logins_scale": 1.3
+          },
+          "T7": {
+            "video_minutes_scale": 2.1,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.45
+          },
+          "T8": {
+            "video_minutes_scale": 2.2,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.55
+          },
+          "T9": {
+            "video_minutes_scale": 2.3,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.6,
+            "concept_shift": 1.0
+          },
+          "T10": {
+            "video_minutes_scale": 2.4,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.6,
+            "concept_shift": 1.0
+          },
+          "T11": {
+            "video_minutes_scale": 2.5,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.6,
+            "concept_shift": 1.0
+          },
+          "T12": {
+            "video_minutes_scale": 2.6,
+            "attendance_shift": -0.1,
+            "logins_scale": 1.6,
+            "concept_shift": 1.0
+          }
+        },
+        "status": "assumption",
+        "t5_start_state": {
+          "value": {
+            "video_minutes_scale": 1.6,
+            "attendance_shift": -0.05
+          },
+          "source": "results/s1_earlyalert.json setup.extra_assumptions.drift_schedule"
+        },
+        "events": [
+          {
+            "term": 6,
+            "short": "LMS release",
+            "kind": "covariate (measurement)",
+            "detail": "new LMS release: recorded video minutes x1.25 then +0.1 per term; mobile-app sessions counted as logins (x1.30 at T6 rising to x1.60 by T9)"
+          },
+          {
+            "term": 7,
+            "short": "Attendance tracking",
+            "kind": "covariate (recorded value; the 75 % rule uses it)",
+            "detail": "QR/biometric check-in marks late arrivals absent: per-session recorded attendance -0.05"
+          },
+          {
+            "term": 9,
+            "short": "Grading policy (concept)",
+            "kind": "concept",
+            "detail": "grading-policy change: quiz and late-work weights on risk x2, attendance-bar and engagement weights x0.5; feature distributions unchanged by this event"
+          }
+        ],
+        "note": "fixed before any S6 result was computed (a prototype then ran it unchanged); not tuned to a target outcome"
+      },
+      "decision_clock": {
+        "value": "features at week 6, labels at term end; decisions at the end of term t; retrain on (t-1, t); new model first serves t+1; T5 is served by the S1 model under every policy",
+        "status": "assumption"
+      },
+      "psi": {
+        "value": {
+          "bins": "10 quantile bins of the reference (edges merged when tied)",
+          "empty_bin_floor": 0.0001,
+          "assignment": "right-closed bins",
+          "categorical": "program categories are the bins"
+        },
+        "status": "assumption (common practice)"
+      },
+      "psi_bands": {
+        "value": {
+          "stable": "< 0.10",
+          "moderate": "0.10-0.25",
+          "significant": "> 0.25"
+        },
+        "status": "industry convention (rule of thumb, not a statistical test)"
+      },
+      "tests": {
+        "value": "two-sample KS for numeric features and the risk score; chi-square for program",
+        "status": "assumption"
+      },
+      "score_reference": {
+        "value": "5-fold out-of-fold scores of the same recipe on the training window (avoids in-sample optimism)",
+        "status": "assumption"
+      },
+      "policy_c_triggers": {
+        "value": {
+          "key_feature_psi_gt": 0.25,
+          "n_features_psi_gt_0.10": 2,
+          "auc_drop_vs_validation_baseline_gt": 0.03
+        },
+        "status": "task spec"
+      },
+      "policy_c_reference_reset": {
+        "value": "after a retrain, PSI is measured against the new model's 2-term training window and the AUC baseline becomes its 5-fold out-of-fold AUC",
+        "status": "assumption (otherwise (c) would equal (b) under lasting drift)"
+      },
+      "key_features": {
+        "value": [
+          "prior_cgpa",
+          "submission_rate",
+          "quiz_avg",
+          "attendance_rate"
+        ],
+        "rule": "permutation importance >= 0.005 ROC-AUC",
+        "importance": {
+          "prior_cgpa": 0.0488,
+          "submission_rate": 0.0255,
+          "quiz_avg": 0.0199,
+          "attendance_rate": 0.0191,
+          "video_minutes_per_week": 0.0032,
+          "late_ratio": 0.001,
+          "program": 0.0009,
+          "active_minutes_per_week": 0.0004,
+          "forum_posts": 0.0002,
+          "logins_per_week": 0.0,
+          "credit_load": -0.0
+        },
+        "source": "S1 permutation importance of v1 (ROC-AUC drop, 10 repeats, T4)",
+        "status": "assumption (declared before the policy comparison was run; S1's importance list had been seen)"
+      },
+      "retrain_recipe": {
+        "value": "registry family + hyperparameters refit on the latest 2 labelled terms; no calibration step (as in S1); deployed without S1 gates (comparison only)",
+        "status": "task spec + assumption"
+      },
+      "advisor_capacity_share": {
+        "value": 0.2,
+        "status": "assumption (same as S1)"
+      },
+      "n_futures": {
+        "value": 20,
+        "by_family": {
+          "logreg": 20,
+          "hgb": 8,
+          "rf": 4
+        },
+        "status": "assumption"
+      },
+      "bootstrap": {
+        "value": "Poisson bootstrap, 1000 replicates per term, paired across policies (future 0)",
+        "status": "assumption"
+      },
+      "recommendation_rule": {
+        "value": "among policies with mean AUC (all futures) within 0.005 of the best and never more than 0.015 below the best policy in any term, pick the fewest mean retrains (ties: higher mean AUC)",
+        "status": "assumption (declared before the policy comparison was run; a prototype of the frozen model's T5-T12 AUC had been seen, not policies (b) or (c))"
+      },
+      "cloud_cost_model": {
+        "value": "retrains x (start-up overhead + measured wall time) x cpu_16vcpu hourly price",
+        "status": "illustrative"
+      },
+      "diagnostic_trigger_variants": {
+        "value": {
+          "c": "(c) spec: PSI rules or AUC drop > 0.03",
+          "c_auc0.02": "PSI rules or AUC drop > 0.02",
+          "c_auc0.01": "PSI rules or AUC drop > 0.01",
+          "auc_only0.01": "AUC drop > 0.01 only (no PSI rules)"
+        },
+        "status": "assumption (sensitivity runs; not part of the task's three policies, figures or recommendation)"
+      },
+      "university_scale": {
+        "value": "cohort counts x 4 (12000 students, config scenario.students) assuming the same rates",
+        "status": "assumption"
+      },
+      "recommendation_tolerance_sensitivity": {
+        "value": [
+          0.001,
+          0.002,
+          0.003,
+          0.004,
+          0.005,
+          0.0075,
+          0.01
+        ],
+        "status": "reporting only (the declared rule uses 0.005)"
+      }
+    }
+  },
+  "results": {
+    "reproducibility_check": {
+      "compared": "raw base model predictions on T3",
+      "max_abs_diff": 0.0,
+      "note": "the refit is the same pipeline, so retrains change only the training data",
+      "reproduced": true
+    },
+    "score_reference_check": {
+      "psi_in_sample_vs_oof_scores": 0.0005,
+      "oof_auc_T1T2": 0.8618
+    },
+    "data_summary_future0": {
+      "T4": {
+        "base_rate": 0.17,
+        "attendance_below_75pct": 0.2143,
+        "video_minutes_mean": 84.904,
+        "logins_mean": 4.9418,
+        "attendance_mean": 0.8139,
+        "quiz_mean": 63.5053
+      },
+      "T5": {
+        "base_rate": 0.1913,
+        "attendance_below_75pct": 0.2313,
+        "video_minutes_mean": 80.5224,
+        "logins_mean": 4.8268,
+        "attendance_mean": 0.8099,
+        "quiz_mean": 62.6575
+      },
+      "T6": {
+        "base_rate": 0.182,
+        "attendance_below_75pct": 0.217,
+        "video_minutes_mean": 104.8342,
+        "logins_mean": 6.2776,
+        "attendance_mean": 0.8133,
+        "quiz_mean": 62.8447
+      },
+      "T7": {
+        "base_rate": 0.19,
+        "attendance_below_75pct": 0.3283,
+        "video_minutes_mean": 106.5322,
+        "logins_mean": 6.9616,
+        "attendance_mean": 0.7616,
+        "quiz_mean": 62.7452
+      },
+      "T8": {
+        "base_rate": 0.1877,
+        "attendance_below_75pct": 0.335,
+        "video_minutes_mean": 114.4153,
+        "logins_mean": 7.4526,
+        "attendance_mean": 0.7607,
+        "quiz_mean": 63.1812
+      },
+      "T9": {
+        "base_rate": 0.201,
+        "attendance_below_75pct": 0.335,
+        "video_minutes_mean": 118.2501,
+        "logins_mean": 7.5389,
+        "attendance_mean": 0.7612,
+        "quiz_mean": 62.6812
+      },
+      "T10": {
+        "base_rate": 0.1773,
+        "attendance_below_75pct": 0.3167,
+        "video_minutes_mean": 123.6171,
+        "logins_mean": 7.6758,
+        "attendance_mean": 0.7665,
+        "quiz_mean": 63.1062
+      },
+      "T11": {
+        "base_rate": 0.1987,
+        "attendance_below_75pct": 0.3263,
+        "video_minutes_mean": 127.8382,
+        "logins_mean": 7.6326,
+        "attendance_mean": 0.762,
+        "quiz_mean": 62.7745
+      },
+      "T12": {
+        "base_rate": 0.1957,
+        "attendance_below_75pct": 0.349,
+        "video_minutes_mean": 131.8741,
+        "logins_mean": 7.6452,
+        "attendance_mean": 0.7587,
+        "quiz_mean": 62.7427
+      }
+    },
+    "psi_vs_training_reference_future0": {
+      "logins_per_week": {
+        "T5": 0.0018,
+        "T6": 0.193,
+        "T7": 0.3541,
+        "T8": 0.4678,
+        "T9": 0.5088,
+        "T10": 0.5635,
+        "T11": 0.5163,
+        "T12": 0.5384
+      },
+      "active_minutes_per_week": {
+        "T5": 0.0055,
+        "T6": 0.0035,
+        "T7": 0.0016,
+        "T8": 0.0008,
+        "T9": 0.0055,
+        "T10": 0.0035,
+        "T11": 0.0051,
+        "T12": 0.0055
+      },
+      "video_minutes_per_week": {
+        "T5": 0.3217,
+        "T6": 0.8843,
+        "T7": 0.9587,
+        "T8": 1.1006,
+        "T9": 1.1985,
+        "T10": 1.3459,
+        "T11": 1.4174,
+        "T12": 1.6067
+      },
+      "forum_posts": {
+        "T5": 0.0034,
+        "T6": 0.003,
+        "T7": 0.0028,
+        "T8": 0.0006,
+        "T9": 0.0037,
+        "T10": 0.0011,
+        "T11": 0.0031,
+        "T12": 0.001
+      },
+      "submission_rate": {
+        "T5": 0.0016,
+        "T6": 0.0015,
+        "T7": 0.0012,
+        "T8": 0.0011,
+        "T9": 0.0009,
+        "T10": 0.0008,
+        "T11": 0.0006,
+        "T12": 0.0024
+      },
+      "late_ratio": {
+        "T5": 0.0017,
+        "T6": 0.003,
+        "T7": 0.003,
+        "T8": 0.0021,
+        "T9": 0.0033,
+        "T10": 0.0033,
+        "T11": 0.0014,
+        "T12": 0.0058
+      },
+      "quiz_avg": {
+        "T5": 0.0052,
+        "T6": 0.0047,
+        "T7": 0.008,
+        "T8": 0.0062,
+        "T9": 0.0049,
+        "T10": 0.0077,
+        "T11": 0.0056,
+        "T12": 0.0069
+      },
+      "attendance_rate": {
+        "T5": 0.2977,
+        "T6": 0.2757,
+        "T7": 0.9185,
+        "T8": 0.9386,
+        "T9": 0.9305,
+        "T10": 0.9141,
+        "T11": 0.9529,
+        "T12": 0.9481
+      },
+      "prior_cgpa": {
+        "T5": 0.0048,
+        "T6": 0.002,
+        "T7": 0.0071,
+        "T8": 0.0044,
+        "T9": 0.0066,
+        "T10": 0.0018,
+        "T11": 0.0021,
+        "T12": 0.004
+      },
+      "credit_load": {
+        "T5": 0.002,
+        "T6": 0.0055,
+        "T7": 0.0039,
+        "T8": 0.0041,
+        "T9": 0.0023,
+        "T10": 0.0034,
+        "T11": 0.0036,
+        "T12": 0.0029
+      },
+      "program": {
+        "T5": 0.0015,
+        "T6": 0.0037,
+        "T7": 0.0025,
+        "T8": 0.0009,
+        "T9": 0.0025,
+        "T10": 0.0048,
+        "T11": 0.0015,
+        "T12": 0.0013
+      },
+      "risk_score": {
+        "T5": 0.011,
+        "T6": 0.0053,
+        "T7": 0.0171,
+        "T8": 0.0127,
+        "T9": 0.014,
+        "T10": 0.007,
+        "T11": 0.0125,
+        "T12": 0.0083
+      }
+    },
+    "psi_vs_training_reference_mean_all_futures": {
+      "logins_per_week": {
+        "T5": 0.0049,
+        "T6": 0.187,
+        "T7": 0.3598,
+        "T8": 0.4859,
+        "T9": 0.558,
+        "T10": 0.5615,
+        "T11": 0.5538,
+        "T12": 0.5494
+      },
+      "active_minutes_per_week": {
+        "T5": 0.0059,
+        "T6": 0.0054,
+        "T7": 0.0043,
+        "T8": 0.005,
+        "T9": 0.0055,
+        "T10": 0.0043,
+        "T11": 0.0049,
+        "T12": 0.0045
+      },
+      "video_minutes_per_week": {
+        "T5": 0.3523,
+        "T6": 0.8286,
+        "T7": 0.9489,
+        "T8": 1.0802,
+        "T9": 1.2184,
+        "T10": 1.3296,
+        "T11": 1.4554,
+        "T12": 1.5656
+      },
+      "forum_posts": {
+        "T5": 0.0019,
+        "T6": 0.0021,
+        "T7": 0.0019,
+        "T8": 0.0022,
+        "T9": 0.0017,
+        "T10": 0.002,
+        "T11": 0.0022,
+        "T12": 0.0017
+      },
+      "submission_rate": {
+        "T5": 0.0016,
+        "T6": 0.0019,
+        "T7": 0.0017,
+        "T8": 0.0016,
+        "T9": 0.0013,
+        "T10": 0.0015,
+        "T11": 0.0014,
+        "T12": 0.0017
+      },
+      "late_ratio": {
+        "T5": 0.0022,
+        "T6": 0.0023,
+        "T7": 0.0028,
+        "T8": 0.0027,
+        "T9": 0.0023,
+        "T10": 0.0023,
+        "T11": 0.0024,
+        "T12": 0.0028
+      },
+      "quiz_avg": {
+        "T5": 0.0048,
+        "T6": 0.0044,
+        "T7": 0.0046,
+        "T8": 0.005,
+        "T9": 0.006,
+        "T10": 0.0058,
+        "T11": 0.0053,
+        "T12": 0.0067
+      },
+      "attendance_rate": {
+        "T5": 0.2853,
+        "T6": 0.2823,
+        "T7": 0.9268,
+        "T8": 0.912,
+        "T9": 0.9288,
+        "T10": 0.9169,
+        "T11": 0.929,
+        "T12": 0.9138
+      },
+      "prior_cgpa": {
+        "T5": 0.0051,
+        "T6": 0.0049,
+        "T7": 0.0045,
+        "T8": 0.004,
+        "T9": 0.0047,
+        "T10": 0.0043,
+        "T11": 0.005,
+        "T12": 0.0053
+      },
+      "credit_load": {
+        "T5": 0.0027,
+        "T6": 0.003,
+        "T7": 0.0025,
+        "T8": 0.0026,
+        "T9": 0.0031,
+        "T10": 0.0024,
+        "T11": 0.0021,
+        "T12": 0.003
+      },
+      "program": {
+        "T5": 0.0022,
+        "T6": 0.0022,
+        "T7": 0.0026,
+        "T8": 0.002,
+        "T9": 0.0026,
+        "T10": 0.0021,
+        "T11": 0.0024,
+        "T12": 0.0022
+      },
+      "risk_score": {
+        "T5": 0.0073,
+        "T6": 0.006,
+        "T7": 0.0136,
+        "T8": 0.0142,
+        "T9": 0.0136,
+        "T10": 0.0116,
+        "T11": 0.0113,
+        "T12": 0.0103
+      }
+    },
+    "tests_future0": {
+      "logins_per_week": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0117,
+          "p_value": 0.947
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.1695,
+          "p_value": 1.35e-50
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.2417,
+          "p_value": 6.09e-103
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.2732,
+          "p_value": 8.65e-132
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.2893,
+          "p_value": 4.84e-148
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.2928,
+          "p_value": 1.09e-151
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.2858,
+          "p_value": 1.94e-144
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.2868,
+          "p_value": 1.83e-145
+        }
+      },
+      "active_minutes_per_week": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0153,
+          "p_value": 0.733
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0168,
+          "p_value": 0.62
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0208,
+          "p_value": 0.349
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0115,
+          "p_value": 0.953
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0243,
+          "p_value": 0.186
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0232,
+          "p_value": 0.232
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0173,
+          "p_value": 0.583
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0132,
+          "p_value": 0.877
+        }
+      },
+      "video_minutes_per_week": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.2335,
+          "p_value": 4.59e-96
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.3813,
+          "p_value": 8.3e-260
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.4015,
+          "p_value": 7.69e-289
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.425,
+          "p_value": 6.72e-321
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.4502,
+          "p_value": 6.09e-321
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.4615,
+          "p_value": 5.8e-321
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.4753,
+          "p_value": 5.44e-321
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.4957,
+          "p_value": 4.92e-321
+        }
+      },
+      "forum_posts": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0083,
+          "p_value": 0.999
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0097,
+          "p_value": 0.992
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0135,
+          "p_value": 0.858
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0042,
+          "p_value": 1.0
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0148,
+          "p_value": 0.769
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0162,
+          "p_value": 0.671
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0092,
+          "p_value": 0.996
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.007,
+          "p_value": 1.0
+        }
+      },
+      "submission_rate": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.014,
+          "p_value": 0.826
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0143,
+          "p_value": 0.804
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0097,
+          "p_value": 0.992
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0083,
+          "p_value": 0.999
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.007,
+          "p_value": 1.0
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0093,
+          "p_value": 0.995
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.009,
+          "p_value": 0.997
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0193,
+          "p_value": 0.442
+        }
+      },
+      "late_ratio": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0053,
+          "p_value": 1.0
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0137,
+          "p_value": 0.847
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0152,
+          "p_value": 0.745
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0155,
+          "p_value": 0.721
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0162,
+          "p_value": 0.671
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0152,
+          "p_value": 0.745
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0083,
+          "p_value": 0.999
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0168,
+          "p_value": 0.62
+        }
+      },
+      "quiz_avg": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0177,
+          "p_value": 0.558
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0167,
+          "p_value": 0.633
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0198,
+          "p_value": 0.409
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0157,
+          "p_value": 0.708
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0232,
+          "p_value": 0.232
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0168,
+          "p_value": 0.62
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0195,
+          "p_value": 0.431
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0145,
+          "p_value": 0.793
+        }
+      },
+      "attendance_rate": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.2057,
+          "p_value": 1.83e-74
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.2115,
+          "p_value": 9.34e-79
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.3655,
+          "p_value": 3.52e-238
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.3648,
+          "p_value": 2.72e-237
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.3605,
+          "p_value": 1.46e-231
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.3588,
+          "p_value": 2.23e-229
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.3622,
+          "p_value": 9.33e-234
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.3662,
+          "p_value": 4.53e-239
+        }
+      },
+      "prior_cgpa": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0162,
+          "p_value": 0.671
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0163,
+          "p_value": 0.658
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0187,
+          "p_value": 0.487
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.018,
+          "p_value": 0.534
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0183,
+          "p_value": 0.51
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0075,
+          "p_value": 1.0
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0098,
+          "p_value": 0.99
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0267,
+          "p_value": 0.116
+        }
+      },
+      "credit_load": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0098,
+          "p_value": 0.99
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0178,
+          "p_value": 0.546
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0128,
+          "p_value": 0.895
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0242,
+          "p_value": 0.192
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0067,
+          "p_value": 1.0
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0185,
+          "p_value": 0.498
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.0108,
+          "p_value": 0.972
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0077,
+          "p_value": 1.0
+        }
+      },
+      "program": {
+        "T5": {
+          "test": "chi-square",
+          "stat": 2.9821,
+          "p_value": 0.703
+        },
+        "T6": {
+          "test": "chi-square",
+          "stat": 7.4224,
+          "p_value": 0.191
+        },
+        "T7": {
+          "test": "chi-square",
+          "stat": 5.0576,
+          "p_value": 0.409
+        },
+        "T8": {
+          "test": "chi-square",
+          "stat": 1.9117,
+          "p_value": 0.861
+        },
+        "T9": {
+          "test": "chi-square",
+          "stat": 5.0425,
+          "p_value": 0.411
+        },
+        "T10": {
+          "test": "chi-square",
+          "stat": 9.4485,
+          "p_value": 0.0925
+        },
+        "T11": {
+          "test": "chi-square",
+          "stat": 2.9972,
+          "p_value": 0.7
+        },
+        "T12": {
+          "test": "chi-square",
+          "stat": 2.6092,
+          "p_value": 0.76
+        }
+      },
+      "risk_score": {
+        "T5": {
+          "test": "KS",
+          "stat": 0.0378,
+          "p_value": 0.00646
+        },
+        "T6": {
+          "test": "KS",
+          "stat": 0.0198,
+          "p_value": 0.409
+        },
+        "T7": {
+          "test": "KS",
+          "stat": 0.0585,
+          "p_value": 2.23e-06
+        },
+        "T8": {
+          "test": "KS",
+          "stat": 0.0537,
+          "p_value": 1.95e-05
+        },
+        "T9": {
+          "test": "KS",
+          "stat": 0.0525,
+          "p_value": 3.21e-05
+        },
+        "T10": {
+          "test": "KS",
+          "stat": 0.0383,
+          "p_value": 0.00555
+        },
+        "T11": {
+          "test": "KS",
+          "stat": 0.044,
+          "p_value": 0.000857
+        },
+        "T12": {
+          "test": "KS",
+          "stat": 0.0393,
+          "p_value": 0.00407
+        }
+      }
+    },
+    "first_term_significant_psi": {
+      "logins_per_week": "T7",
+      "active_minutes_per_week": null,
+      "video_minutes_per_week": "T5",
+      "forum_posts": null,
+      "submission_rate": null,
+      "late_ratio": null,
+      "quiz_avg": null,
+      "attendance_rate": "T5",
+      "prior_cgpa": null,
+      "credit_load": null,
+      "program": null
+    },
+    "largest_psi_feature": "video_minutes_per_week",
+    "noise_floor_psi_undrifted_features": {
+      "future0_max": 0.008,
+      "all_futures_max": 0.0139,
+      "features": [
+        "active_minutes_per_week",
+        "forum_posts",
+        "submission_rate",
+        "late_ratio",
+        "quiz_avg",
+        "prior_cgpa",
+        "credit_load",
+        "program"
+      ]
+    },
+    "ks_vs_psi": {
+      "feature_terms_with_p_below_0.01": 23,
+      "of_which_psi_below_0.10": 0,
+      "examples": [],
+      "risk_score_terms_with_ks_p_below_0.01": [
+        "T5",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "note": "p-values are 0.0 when below floating-point range (underflow)"
+    },
+    "attendance_psi_bins": {
+      "term": "T11",
+      "psi": 0.9529,
+      "edges": [
+        0.667,
+        0.792,
+        0.833,
+        0.875,
+        0.917,
+        0.958,
+        1.0
+      ],
+      "reference_share": [
+        0.1033,
+        0.1615,
+        0.0917,
+        0.125,
+        0.1518,
+        0.1948,
+        0.1718,
+        0.0
+      ],
+      "term_share": [
+        0.2443,
+        0.324,
+        0.1403,
+        0.135,
+        0.1017,
+        0.0443,
+        0.0103,
+        0.0
+      ],
+      "contribution": [
+        0.1213,
+        0.1131,
+        0.0207,
+        0.0008,
+        0.0201,
+        0.2228,
+        0.454,
+        0.0
+      ],
+      "floor_clipped_bins": 0,
+      "bins_used": 7
+    },
+    "t9_concept_drift_check": {
+      "psi_change_T8_to_T9_vs_T1T2": {
+        "logins_per_week": 0.041,
+        "active_minutes_per_week": 0.0046,
+        "video_minutes_per_week": 0.0978,
+        "forum_posts": 0.0032,
+        "submission_rate": -0.0001,
+        "late_ratio": 0.0012,
+        "quiz_avg": -0.0014,
+        "attendance_rate": -0.0081,
+        "prior_cgpa": 0.0021,
+        "credit_load": -0.0018,
+        "program": 0.0015,
+        "risk_score": 0.0013
+      },
+      "features_with_ongoing_creep_at_T9": [
+        "logins_per_week",
+        "video_minutes_per_week"
+      ],
+      "max_abs_psi_change_other_features": 0.0081,
+      "max_abs_psi_change_other_features_all_futures": 0.0444,
+      "score_psi_T8_T9": [
+        0.0127,
+        0.014
+      ],
+      "never_retrain_auc_T8_T9_mean_of_futures": [
+        0.8729,
+        0.8673
+      ],
+      "never_retrain_auc_drop_T9_vs_T8_mean_of_futures": 0.0056,
+      "note": "T8 and T9 are different student cohorts, so this drop also contains cohort-sampling noise",
+      "c_auc_rule_fired_at_T9_in_futures": "0/20",
+      "c_any_rule_fired_T9_T12_in_futures": [
+        "0/20",
+        "0/20",
+        "0/20",
+        "0/20"
+      ]
+    },
+    "policies": {
+      "a": {
+        "label": "(a) Never retrain",
+        "description": "keep the S1 model for all terms",
+        "future0_per_term": [
+          {
+            "term": 5,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8751,
+            "recall_at_top20": 0.6585,
+            "tp_at_top20": 378,
+            "ece": 0.0093,
+            "mean_predicted": 0.185,
+            "observed_rate": 0.1913,
+            "share_ge_s1_high_cutoff": 0.2243,
+            "retrain_after": false
+          },
+          {
+            "term": 6,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8862,
+            "recall_at_top20": 0.6777,
+            "tp_at_top20": 370,
+            "ece": 0.018,
+            "mean_predicted": 0.1761,
+            "observed_rate": 0.182,
+            "share_ge_s1_high_cutoff": 0.208,
+            "retrain_after": false
+          },
+          {
+            "term": 7,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8727,
+            "recall_at_top20": 0.6789,
+            "tp_at_top20": 387,
+            "ece": 0.024,
+            "mean_predicted": 0.1913,
+            "observed_rate": 0.19,
+            "share_ge_s1_high_cutoff": 0.2257,
+            "retrain_after": false
+          },
+          {
+            "term": 8,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8826,
+            "recall_at_top20": 0.6785,
+            "tp_at_top20": 382,
+            "ece": 0.0149,
+            "mean_predicted": 0.1908,
+            "observed_rate": 0.1877,
+            "share_ge_s1_high_cutoff": 0.2297,
+            "retrain_after": false
+          },
+          {
+            "term": 9,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8669,
+            "recall_at_top20": 0.6119,
+            "tp_at_top20": 369,
+            "ece": 0.022,
+            "mean_predicted": 0.1902,
+            "observed_rate": 0.201,
+            "share_ge_s1_high_cutoff": 0.2293,
+            "retrain_after": false
+          },
+          {
+            "term": 10,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.868,
+            "recall_at_top20": 0.6598,
+            "tp_at_top20": 351,
+            "ece": 0.0124,
+            "mean_predicted": 0.1813,
+            "observed_rate": 0.1773,
+            "share_ge_s1_high_cutoff": 0.2087,
+            "retrain_after": false
+          },
+          {
+            "term": 11,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8748,
+            "recall_at_top20": 0.6628,
+            "tp_at_top20": 395,
+            "ece": 0.0186,
+            "mean_predicted": 0.1881,
+            "observed_rate": 0.1987,
+            "share_ge_s1_high_cutoff": 0.221,
+            "retrain_after": false
+          },
+          {
+            "term": 12,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8799,
+            "recall_at_top20": 0.6763,
+            "tp_at_top20": 397,
+            "ece": 0.0193,
+            "mean_predicted": 0.1851,
+            "observed_rate": 0.1957,
+            "share_ge_s1_high_cutoff": 0.22,
+            "retrain_after": false
+          }
+        ],
+        "future0_auc_ci95_by_term": [
+          [
+            0.8576,
+            0.8913
+          ],
+          [
+            0.8684,
+            0.903
+          ],
+          [
+            0.8543,
+            0.8904
+          ],
+          [
+            0.8669,
+            0.899
+          ],
+          [
+            0.8503,
+            0.8834
+          ],
+          [
+            0.8497,
+            0.886
+          ],
+          [
+            0.8563,
+            0.8908
+          ],
+          [
+            0.8628,
+            0.8958
+          ]
+        ],
+        "future0_mean_auc": 0.8758,
+        "future0_mean_auc_ci95": [
+          0.8696,
+          0.8819
+        ],
+        "all_futures": {
+          "auc_mean_by_term": [
+            0.8759,
+            0.8716,
+            0.8707,
+            0.8729,
+            0.8673,
+            0.8691,
+            0.8722,
+            0.8724
+          ],
+          "auc_p10_by_term": [
+            0.8683,
+            0.8609,
+            0.8638,
+            0.8625,
+            0.8542,
+            0.8597,
+            0.8617,
+            0.8614
+          ],
+          "auc_p90_by_term": [
+            0.8878,
+            0.8852,
+            0.8808,
+            0.8822,
+            0.8771,
+            0.8819,
+            0.8828,
+            0.8849
+          ],
+          "recall_mean_by_term": [
+            0.6745,
+            0.6742,
+            0.6564,
+            0.6619,
+            0.6396,
+            0.6448,
+            0.6525,
+            0.6496
+          ],
+          "ece_mean_by_term": [
+            0.0174,
+            0.0182,
+            0.018,
+            0.0185,
+            0.0165,
+            0.0165,
+            0.0187,
+            0.0184
+          ],
+          "mean_auc": 0.8715,
+          "mean_auc_sd_between_futures": 0.0031,
+          "mean_auc_T5_T8": 0.8728,
+          "mean_auc_T9_T12": 0.8702,
+          "mean_recall": 0.6567,
+          "mean_ece": 0.0178,
+          "worst_term_ece": 0.0187,
+          "retrains_mean": 0.0,
+          "retrains_min": 0,
+          "retrains_max": 0,
+          "retrains_after_concept_change_mean": 0.0,
+          "retrain_cpu_s_mean": 0.0
+        },
+        "cost": {
+          "retrains_future0": 0,
+          "retrain_cpu_s_future0": 0.0,
+          "retrain_cpu_min_future0": 0.0,
+          "retrain_wall_s_future0": 0.0,
+          "illustrative_cloud_cost_usd_future0": 0.0,
+          "retrains_mean_all_futures": 0.0
+        },
+        "recommendation_check": {
+          "gap_to_best_mean_auc": 0.0035,
+          "worst_term_gap_to_best": 0.0085,
+          "gap_to_best_after_concept_by_term": [
+            0.0037,
+            0.0075,
+            0.0073,
+            0.0085
+          ],
+          "eligible": true
+        }
+      },
+      "b": {
+        "label": "(b) Scheduled: every term",
+        "description": "retrain at the end of every term on the latest 2 terms",
+        "future0_per_term": [
+          {
+            "term": 5,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8751,
+            "recall_at_top20": 0.6585,
+            "tp_at_top20": 378,
+            "ece": 0.0093,
+            "mean_predicted": 0.185,
+            "observed_rate": 0.1913,
+            "share_ge_s1_high_cutoff": 0.2243,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0769,
+            "retrain_wall_s": 0.0775
+          },
+          {
+            "term": 6,
+            "model": "r(T4-T5)",
+            "trained_on": "T4+T5",
+            "auc": 0.8867,
+            "recall_at_top20": 0.6868,
+            "tp_at_top20": 375,
+            "ece": 0.0158,
+            "mean_predicted": 0.1797,
+            "observed_rate": 0.182,
+            "share_ge_s1_high_cutoff": 0.2163,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0769,
+            "retrain_wall_s": 0.078
+          },
+          {
+            "term": 7,
+            "model": "r(T5-T6)",
+            "trained_on": "T5+T6",
+            "auc": 0.8715,
+            "recall_at_top20": 0.6789,
+            "tp_at_top20": 387,
+            "ece": 0.0255,
+            "mean_predicted": 0.2021,
+            "observed_rate": 0.19,
+            "share_ge_s1_high_cutoff": 0.2393,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0668,
+            "retrain_wall_s": 0.0677
+          },
+          {
+            "term": 8,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8827,
+            "recall_at_top20": 0.6679,
+            "tp_at_top20": 376,
+            "ece": 0.0128,
+            "mean_predicted": 0.195,
+            "observed_rate": 0.1877,
+            "share_ge_s1_high_cutoff": 0.2383,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0627,
+            "retrain_wall_s": 0.0627
+          },
+          {
+            "term": 9,
+            "model": "r(T7-T8)",
+            "trained_on": "T7+T8",
+            "auc": 0.8714,
+            "recall_at_top20": 0.6352,
+            "tp_at_top20": 383,
+            "ece": 0.0201,
+            "mean_predicted": 0.1897,
+            "observed_rate": 0.201,
+            "share_ge_s1_high_cutoff": 0.23,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0795,
+            "retrain_wall_s": 0.0795
+          },
+          {
+            "term": 10,
+            "model": "r(T8-T9)",
+            "trained_on": "T8+T9",
+            "auc": 0.8753,
+            "recall_at_top20": 0.6748,
+            "tp_at_top20": 359,
+            "ece": 0.0111,
+            "mean_predicted": 0.1857,
+            "observed_rate": 0.1773,
+            "share_ge_s1_high_cutoff": 0.2213,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0632,
+            "retrain_wall_s": 0.0632
+          },
+          {
+            "term": 11,
+            "model": "r(T9-T10)",
+            "trained_on": "T9+T10",
+            "auc": 0.8824,
+            "recall_at_top20": 0.6661,
+            "tp_at_top20": 397,
+            "ece": 0.0206,
+            "mean_predicted": 0.1923,
+            "observed_rate": 0.1987,
+            "share_ge_s1_high_cutoff": 0.236,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0597,
+            "retrain_wall_s": 0.0597
+          },
+          {
+            "term": 12,
+            "model": "r(T10-T11)",
+            "trained_on": "T10+T11",
+            "auc": 0.8875,
+            "recall_at_top20": 0.6695,
+            "tp_at_top20": 393,
+            "ece": 0.0157,
+            "mean_predicted": 0.1873,
+            "observed_rate": 0.1957,
+            "share_ge_s1_high_cutoff": 0.227,
+            "retrain_after": false
+          }
+        ],
+        "future0_auc_ci95_by_term": [
+          [
+            0.8576,
+            0.8913
+          ],
+          [
+            0.8683,
+            0.9031
+          ],
+          [
+            0.8535,
+            0.8899
+          ],
+          [
+            0.8664,
+            0.8994
+          ],
+          [
+            0.8547,
+            0.8879
+          ],
+          [
+            0.8569,
+            0.8918
+          ],
+          [
+            0.8653,
+            0.8987
+          ],
+          [
+            0.8715,
+            0.9032
+          ]
+        ],
+        "future0_mean_auc": 0.8791,
+        "future0_mean_auc_ci95": [
+          0.8732,
+          0.885
+        ],
+        "all_futures": {
+          "auc_mean_by_term": [
+            0.8759,
+            0.872,
+            0.8708,
+            0.8733,
+            0.8709,
+            0.8766,
+            0.8795,
+            0.8809
+          ],
+          "auc_p10_by_term": [
+            0.8683,
+            0.8615,
+            0.8631,
+            0.864,
+            0.8579,
+            0.8694,
+            0.8679,
+            0.8691
+          ],
+          "auc_p90_by_term": [
+            0.8878,
+            0.8867,
+            0.8839,
+            0.8821,
+            0.8831,
+            0.8892,
+            0.8933,
+            0.8902
+          ],
+          "recall_mean_by_term": [
+            0.6745,
+            0.6728,
+            0.6567,
+            0.6624,
+            0.6471,
+            0.6606,
+            0.6628,
+            0.6677
+          ],
+          "ece_mean_by_term": [
+            0.0174,
+            0.0186,
+            0.0183,
+            0.0187,
+            0.016,
+            0.0175,
+            0.0216,
+            0.0185
+          ],
+          "mean_auc": 0.875,
+          "mean_auc_sd_between_futures": 0.0032,
+          "mean_auc_T5_T8": 0.873,
+          "mean_auc_T9_T12": 0.877,
+          "mean_recall": 0.6631,
+          "mean_ece": 0.0183,
+          "worst_term_ece": 0.0216,
+          "retrains_mean": 7.0,
+          "retrains_min": 7,
+          "retrains_max": 7,
+          "retrains_after_concept_change_mean": 3.0,
+          "retrain_cpu_s_mean": 0.4528
+        },
+        "cost": {
+          "retrains_future0": 7,
+          "retrain_cpu_s_future0": 0.4856,
+          "retrain_cpu_min_future0": 0.008094,
+          "retrain_wall_s_future0": 0.4883,
+          "illustrative_cloud_cost_usd_future0": 0.2717,
+          "retrains_mean_all_futures": 7.0
+        },
+        "recommendation_check": {
+          "gap_to_best_mean_auc": 0.0,
+          "worst_term_gap_to_best": 0.0001,
+          "gap_to_best_after_concept_by_term": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "eligible": true
+        }
+      },
+      "c": {
+        "label": "(c) Drift-triggered",
+        "description": "retrain at term end on the latest 2 terms only if a trigger fired",
+        "future0_per_term": [
+          {
+            "term": 5,
+            "model": "S1 v1",
+            "trained_on": "T1+T2",
+            "auc": 0.8751,
+            "recall_at_top20": 0.6585,
+            "tp_at_top20": 378,
+            "ece": 0.0093,
+            "mean_predicted": 0.185,
+            "observed_rate": 0.1913,
+            "share_ge_s1_high_cutoff": 0.2243,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0769,
+            "retrain_wall_s": 0.0775
+          },
+          {
+            "term": 6,
+            "model": "r(T4-T5)",
+            "trained_on": "T4+T5",
+            "auc": 0.8867,
+            "recall_at_top20": 0.6868,
+            "tp_at_top20": 375,
+            "ece": 0.0158,
+            "mean_predicted": 0.1797,
+            "observed_rate": 0.182,
+            "share_ge_s1_high_cutoff": 0.2163,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0769,
+            "retrain_wall_s": 0.078
+          },
+          {
+            "term": 7,
+            "model": "r(T5-T6)",
+            "trained_on": "T5+T6",
+            "auc": 0.8715,
+            "recall_at_top20": 0.6789,
+            "tp_at_top20": 387,
+            "ece": 0.0255,
+            "mean_predicted": 0.2021,
+            "observed_rate": 0.19,
+            "share_ge_s1_high_cutoff": 0.2393,
+            "retrain_after": true,
+            "retrain_cpu_s": 0.0668,
+            "retrain_wall_s": 0.0677
+          },
+          {
+            "term": 8,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8827,
+            "recall_at_top20": 0.6679,
+            "tp_at_top20": 376,
+            "ece": 0.0128,
+            "mean_predicted": 0.195,
+            "observed_rate": 0.1877,
+            "share_ge_s1_high_cutoff": 0.2383,
+            "retrain_after": false
+          },
+          {
+            "term": 9,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8699,
+            "recall_at_top20": 0.6269,
+            "tp_at_top20": 378,
+            "ece": 0.0172,
+            "mean_predicted": 0.1958,
+            "observed_rate": 0.201,
+            "share_ge_s1_high_cutoff": 0.2367,
+            "retrain_after": false
+          },
+          {
+            "term": 10,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8696,
+            "recall_at_top20": 0.6541,
+            "tp_at_top20": 348,
+            "ece": 0.0152,
+            "mean_predicted": 0.1858,
+            "observed_rate": 0.1773,
+            "share_ge_s1_high_cutoff": 0.2197,
+            "retrain_after": false
+          },
+          {
+            "term": 11,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8791,
+            "recall_at_top20": 0.6661,
+            "tp_at_top20": 397,
+            "ece": 0.0157,
+            "mean_predicted": 0.1938,
+            "observed_rate": 0.1987,
+            "share_ge_s1_high_cutoff": 0.228,
+            "retrain_after": false
+          },
+          {
+            "term": 12,
+            "model": "r(T6-T7)",
+            "trained_on": "T6+T7",
+            "auc": 0.8832,
+            "recall_at_top20": 0.6712,
+            "tp_at_top20": 394,
+            "ece": 0.0113,
+            "mean_predicted": 0.1922,
+            "observed_rate": 0.1957,
+            "share_ge_s1_high_cutoff": 0.229,
+            "retrain_after": false
+          }
+        ],
+        "future0_auc_ci95_by_term": [
+          [
+            0.8576,
+            0.8913
+          ],
+          [
+            0.8683,
+            0.9031
+          ],
+          [
+            0.8535,
+            0.8899
+          ],
+          [
+            0.8664,
+            0.8994
+          ],
+          [
+            0.8533,
+            0.8862
+          ],
+          [
+            0.8502,
+            0.8872
+          ],
+          [
+            0.8614,
+            0.8948
+          ],
+          [
+            0.8666,
+            0.8994
+          ]
+        ],
+        "future0_mean_auc": 0.8772,
+        "future0_mean_auc_ci95": [
+          0.871,
+          0.8833
+        ],
+        "all_futures": {
+          "auc_mean_by_term": [
+            0.8759,
+            0.872,
+            0.8709,
+            0.8733,
+            0.8705,
+            0.8725,
+            0.8752,
+            0.876
+          ],
+          "auc_p10_by_term": [
+            0.8683,
+            0.8615,
+            0.8636,
+            0.864,
+            0.8589,
+            0.8646,
+            0.8647,
+            0.8657
+          ],
+          "auc_p90_by_term": [
+            0.8878,
+            0.8867,
+            0.8839,
+            0.8821,
+            0.8804,
+            0.8862,
+            0.8864,
+            0.8883
+          ],
+          "recall_mean_by_term": [
+            0.6745,
+            0.6728,
+            0.6571,
+            0.6624,
+            0.6455,
+            0.6509,
+            0.6573,
+            0.654
+          ],
+          "ece_mean_by_term": [
+            0.0174,
+            0.0186,
+            0.0188,
+            0.0187,
+            0.0154,
+            0.0175,
+            0.0177,
+            0.015
+          ],
+          "mean_auc": 0.8733,
+          "mean_auc_sd_between_futures": 0.0034,
+          "mean_auc_T5_T8": 0.873,
+          "mean_auc_T9_T12": 0.8736,
+          "mean_recall": 0.6593,
+          "mean_ece": 0.0174,
+          "worst_term_ece": 0.0188,
+          "retrains_mean": 2.6,
+          "retrains_min": 2,
+          "retrains_max": 3,
+          "retrains_after_concept_change_mean": 0.0,
+          "retrain_cpu_s_mean": 0.1729
+        },
+        "cost": {
+          "retrains_future0": 3,
+          "retrain_cpu_s_future0": 0.2206,
+          "retrain_cpu_min_future0": 0.003676,
+          "retrain_wall_s_future0": 0.2232,
+          "illustrative_cloud_cost_usd_future0": 0.1164,
+          "retrains_mean_all_futures": 2.6
+        },
+        "recommendation_check": {
+          "gap_to_best_mean_auc": 0.0017,
+          "worst_term_gap_to_best": 0.0049,
+          "gap_to_best_after_concept_by_term": [
+            0.0005,
+            0.004,
+            0.0043,
+            0.0049
+          ],
+          "eligible": true
+        }
+      }
+    },
+    "paired_differences_all_futures": {
+      "b_minus_a": {
+        "mean_auc_diff": 0.0035,
+        "sd_between_futures": 0.0008,
+        "share_of_futures_positive": 1.0,
+        "by_term_mean": [
+          0.0,
+          0.0004,
+          0.0,
+          0.0004,
+          0.0037,
+          0.0075,
+          0.0073,
+          0.0085
+        ],
+        "T9_T12_mean": 0.0068,
+        "T10_T12_by_term_range": [
+          0.0073,
+          0.0085
+        ],
+        "extra_at_risk_students_reached_per_term_university_scale": {
+          "T5_T12_mean": 15.0,
+          "T9_T12_mean": 30.4,
+          "note": "top-20 % list, cohort counts x 4 (= 12000 students / 3000)"
+        }
+      },
+      "c_minus_a": {
+        "mean_auc_diff": 0.0018,
+        "sd_between_futures": 0.0009,
+        "share_of_futures_positive": 0.95,
+        "by_term_mean": [
+          0.0,
+          0.0004,
+          0.0001,
+          0.0004,
+          0.0032,
+          0.0035,
+          0.003,
+          0.0036
+        ],
+        "T9_T12_mean": 0.0033,
+        "T10_T12_by_term_range": [
+          0.003,
+          0.0036
+        ],
+        "extra_at_risk_students_reached_per_term_university_scale": {
+          "T5_T12_mean": 6.125,
+          "T9_T12_mean": 12.45,
+          "note": "top-20 % list, cohort counts x 4 (= 12000 students / 3000)"
+        }
+      },
+      "b_minus_c": {
+        "mean_auc_diff": 0.0017,
+        "sd_between_futures": 0.0007,
+        "share_of_futures_positive": 1.0,
+        "by_term_mean": [
+          0.0,
+          0.0,
+          -0.0001,
+          0.0,
+          0.0005,
+          0.004,
+          0.0043,
+          0.0049
+        ],
+        "T9_T12_mean": 0.0034,
+        "T10_T12_by_term_range": [
+          0.004,
+          0.0049
+        ],
+        "extra_at_risk_students_reached_per_term_university_scale": {
+          "T5_T12_mean": 8.875,
+          "T9_T12_mean": 17.95,
+          "note": "top-20 % list, cohort counts x 4 (= 12000 students / 3000)"
+        }
+      }
+    },
+    "paired_differences_future0_bootstrap": {
+      "b_minus_a": {
+        "mean_auc_diff": 0.0033,
+        "ci95": [
+          0.0021,
+          0.0044
+        ]
+      },
+      "c_minus_a": {
+        "mean_auc_diff": 0.0015,
+        "ci95": [
+          0.0006,
+          0.0023
+        ]
+      },
+      "b_minus_c": {
+        "mean_auc_diff": 0.0019,
+        "ci95": [
+          0.0011,
+          0.0026
+        ]
+      }
+    },
+    "term_auc_ci95_halfwidth_future0": 0.0171,
+    "policy_c_trigger_log_future0": [
+      {
+        "term": 5,
+        "model_in_service": "S1 v1",
+        "reference": "T1+T2",
+        "baseline_auc": 0.875,
+        "auc": 0.8751,
+        "auc_drop": -0.0001,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.3217,
+        "max_feature": "video_minutes_per_week",
+        "features_psi_gt_0.10": [
+          "attendance_rate",
+          "video_minutes_per_week"
+        ],
+        "key_features_psi_gt_0.25": [
+          "attendance_rate"
+        ],
+        "rules": {
+          "key_feature_psi_gt_0.25": true,
+          "two_or_more_features_psi_gt_0.10": true,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": true,
+        "retrained": true,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0018,
+          "active_minutes_per_week": 0.0055,
+          "submission_rate": 0.0016,
+          "late_ratio": 0.0017,
+          "quiz_avg": 0.0052,
+          "forum_posts": 0.0034,
+          "attendance_rate": 0.2977,
+          "video_minutes_per_week": 0.3217,
+          "prior_cgpa": 0.0048,
+          "credit_load": 0.002,
+          "program": 0.0015
+        }
+      },
+      {
+        "term": 6,
+        "model_in_service": "r(T4-T5)",
+        "reference": "T4+T5",
+        "baseline_auc": 0.8797,
+        "auc": 0.8867,
+        "auc_drop": -0.0069,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.1658,
+        "max_feature": "logins_per_week",
+        "features_psi_gt_0.10": [
+          "logins_per_week",
+          "video_minutes_per_week"
+        ],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": true,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": true,
+        "retrained": true,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.1658,
+          "active_minutes_per_week": 0.0025,
+          "submission_rate": 0.0027,
+          "late_ratio": 0.005,
+          "quiz_avg": 0.0026,
+          "forum_posts": 0.0046,
+          "attendance_rate": 0.002,
+          "video_minutes_per_week": 0.1327,
+          "prior_cgpa": 0.005,
+          "credit_load": 0.007,
+          "program": 0.0019
+        }
+      },
+      {
+        "term": 7,
+        "model_in_service": "r(T5-T6)",
+        "reference": "T5+T6",
+        "baseline_auc": 0.8801,
+        "auc": 0.8715,
+        "auc_drop": 0.0086,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.2009,
+        "max_feature": "attendance_rate",
+        "features_psi_gt_0.10": [
+          "logins_per_week",
+          "attendance_rate"
+        ],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": true,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": true,
+        "retrained": true,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.1396,
+          "active_minutes_per_week": 0.0022,
+          "submission_rate": 0.0022,
+          "late_ratio": 0.0052,
+          "quiz_avg": 0.004,
+          "forum_posts": 0.0064,
+          "attendance_rate": 0.2009,
+          "video_minutes_per_week": 0.06,
+          "prior_cgpa": 0.0067,
+          "credit_load": 0.0029,
+          "program": 0.0008
+        }
+      },
+      {
+        "term": 8,
+        "model_in_service": "r(T6-T7)",
+        "reference": "T6+T7",
+        "baseline_auc": 0.8782,
+        "auc": 0.8827,
+        "auc_drop": -0.0045,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.0621,
+        "max_feature": "attendance_rate",
+        "features_psi_gt_0.10": [],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": false,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": false,
+        "retrained": false,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0407,
+          "active_minutes_per_week": 0.0026,
+          "submission_rate": 0.001,
+          "late_ratio": 0.0052,
+          "quiz_avg": 0.0049,
+          "forum_posts": 0.0008,
+          "attendance_rate": 0.0621,
+          "video_minutes_per_week": 0.0122,
+          "prior_cgpa": 0.007,
+          "credit_load": 0.0096,
+          "program": 0.0022
+        }
+      },
+      {
+        "term": 9,
+        "model_in_service": "r(T6-T7)",
+        "reference": "T6+T7",
+        "baseline_auc": 0.8782,
+        "auc": 0.8699,
+        "auc_drop": 0.0083,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.0605,
+        "max_feature": "attendance_rate",
+        "features_psi_gt_0.10": [],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": false,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": false,
+        "retrained": false,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0456,
+          "active_minutes_per_week": 0.0038,
+          "submission_rate": 0.0021,
+          "late_ratio": 0.0066,
+          "quiz_avg": 0.0031,
+          "forum_posts": 0.0015,
+          "attendance_rate": 0.0605,
+          "video_minutes_per_week": 0.0292,
+          "prior_cgpa": 0.0044,
+          "credit_load": 0.0047,
+          "program": 0.0054
+        }
+      },
+      {
+        "term": 10,
+        "model_in_service": "r(T6-T7)",
+        "reference": "T6+T7",
+        "baseline_auc": 0.8782,
+        "auc": 0.8696,
+        "auc_drop": 0.0086,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.0615,
+        "max_feature": "logins_per_week",
+        "features_psi_gt_0.10": [],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": false,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": false,
+        "retrained": false,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0615,
+          "active_minutes_per_week": 0.0024,
+          "submission_rate": 0.0012,
+          "late_ratio": 0.0052,
+          "quiz_avg": 0.0068,
+          "forum_posts": 0.0031,
+          "attendance_rate": 0.0519,
+          "video_minutes_per_week": 0.0474,
+          "prior_cgpa": 0.0021,
+          "credit_load": 0.0085,
+          "program": 0.0016
+        }
+      },
+      {
+        "term": 11,
+        "model_in_service": "r(T6-T7)",
+        "reference": "T6+T7",
+        "baseline_auc": 0.8782,
+        "auc": 0.8791,
+        "auc_drop": -0.001,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.0735,
+        "max_feature": "video_minutes_per_week",
+        "features_psi_gt_0.10": [],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": false,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": false,
+        "retrained": false,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0562,
+          "active_minutes_per_week": 0.0031,
+          "submission_rate": 0.0013,
+          "late_ratio": 0.0027,
+          "quiz_avg": 0.0095,
+          "forum_posts": 0.0036,
+          "attendance_rate": 0.0619,
+          "video_minutes_per_week": 0.0735,
+          "prior_cgpa": 0.0029,
+          "credit_load": 0.001,
+          "program": 0.0007
+        }
+      },
+      {
+        "term": 12,
+        "model_in_service": "r(T6-T7)",
+        "reference": "T6+T7",
+        "baseline_auc": 0.8782,
+        "auc": 0.8832,
+        "auc_drop": -0.0051,
+        "auc_drop_threshold": 0.03,
+        "max_feature_psi": 0.1026,
+        "max_feature": "video_minutes_per_week",
+        "features_psi_gt_0.10": [
+          "video_minutes_per_week"
+        ],
+        "key_features_psi_gt_0.25": [],
+        "rules": {
+          "key_feature_psi_gt_0.25": false,
+          "two_or_more_features_psi_gt_0.10": false,
+          "auc_drop_gt_threshold": false
+        },
+        "fired": false,
+        "retrained": false,
+        "note": "",
+        "psi_vs_own_reference": {
+          "logins_per_week": 0.0526,
+          "active_minutes_per_week": 0.0021,
+          "submission_rate": 0.0023,
+          "late_ratio": 0.0069,
+          "quiz_avg": 0.0084,
+          "forum_posts": 0.0012,
+          "attendance_rate": 0.0679,
+          "video_minutes_per_week": 0.1026,
+          "prior_cgpa": 0.0108,
+          "credit_load": 0.0037,
+          "program": 0.0053
+        }
+      }
+    ],
+    "policy_c_all_futures": {
+      "fired_count_by_term": [
+        20,
+        12,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rule_counts_by_term": {
+        "key_feature_psi_gt_0.25": [
+          19,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "two_or_more_features_psi_gt_0.10": [
+          20,
+          12,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "auc_drop_gt_threshold": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "new_model_share_by_term": [
+        0.0,
+        1.0,
+        0.6,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "retrains_decided_from_T9_mean": 0.0,
+      "n_futures": 20
+    },
+    "trigger_variants_diagnostic": {
+      "c": {
+        "label": "(c) spec: PSI rules or AUC drop > 0.03",
+        "auc_drop_threshold": 0.03,
+        "psi_rules": true,
+        "mean_auc": 0.8733,
+        "mean_auc_T9_T12": 0.8736,
+        "retrains_mean": 2.6,
+        "retrains_after_T9_decision_mean": 0.0,
+        "auc_rule_fired_by_term": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "futures_with_a_retrain_decided_from_T9": 0,
+        "retrains_triggered_by_auc_rule_alone": 0,
+        "minus_a_mean_auc": 0.0018,
+        "minus_b_mean_auc": -0.0017,
+        "spec_policy": true
+      },
+      "c_auc0.02": {
+        "label": "PSI rules or AUC drop > 0.02",
+        "auc_drop_threshold": 0.02,
+        "psi_rules": true,
+        "mean_auc": 0.8734,
+        "mean_auc_T9_T12": 0.8737,
+        "retrains_mean": 2.8,
+        "retrains_after_T9_decision_mean": 0.05,
+        "auc_rule_fired_by_term": [
+          0,
+          4,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "futures_with_a_retrain_decided_from_T9": 1,
+        "retrains_triggered_by_auc_rule_alone": 4,
+        "minus_a_mean_auc": 0.0019,
+        "minus_b_mean_auc": -0.0016,
+        "spec_policy": false
+      },
+      "c_auc0.01": {
+        "label": "PSI rules or AUC drop > 0.01",
+        "auc_drop_threshold": 0.01,
+        "psi_rules": true,
+        "mean_auc": 0.8735,
+        "mean_auc_T9_T12": 0.8741,
+        "retrains_mean": 3.05,
+        "retrains_after_T9_decision_mean": 0.2,
+        "auc_rule_fired_by_term": [
+          1,
+          10,
+          5,
+          0,
+          2,
+          1,
+          1,
+          1
+        ],
+        "futures_with_a_retrain_decided_from_T9": 4,
+        "retrains_triggered_by_auc_rule_alone": 9,
+        "minus_a_mean_auc": 0.002,
+        "minus_b_mean_auc": -0.0015,
+        "spec_policy": false
+      },
+      "auc_only0.01": {
+        "label": "AUC drop > 0.01 only (no PSI rules)",
+        "auc_drop_threshold": 0.01,
+        "psi_rules": false,
+        "mean_auc": 0.8731,
+        "mean_auc_T9_T12": 0.8734,
+        "retrains_mean": 0.85,
+        "retrains_after_T9_decision_mean": 0.25,
+        "auc_rule_fired_by_term": [
+          1,
+          6,
+          3,
+          2,
+          4,
+          0,
+          1,
+          1
+        ],
+        "futures_with_a_retrain_decided_from_T9": 5,
+        "retrains_triggered_by_auc_rule_alone": 17,
+        "minus_a_mean_auc": 0.0016,
+        "minus_b_mean_auc": -0.0019,
+        "spec_policy": false
+      }
+    },
+    "recommendation_tolerance_sensitivity": {
+      "pick_by_mean_auc_tolerance": {
+        "0.001": "b",
+        "0.002": "c",
+        "0.003": "c",
+        "0.004": "a",
+        "0.005": "a",
+        "0.0075": "a",
+        "0.01": "a"
+      },
+      "per_term_tolerance": 0.015
+    },
+    "retrain_job": {
+      "cpu_s_median": 0.0644,
+      "cpu_s_p90": 0.0705,
+      "wall_s_median": 0.0644,
+      "jobs_measured": 140,
+      "contents": "5-fold out-of-fold validation + final fit + new PSI reference",
+      "attribution": "a job for a given (future, window) runs once; its measured CPU time is counted for every policy that deploys that model",
+      "monitoring_cpu_s_per_term_future0": 0.0017
+    },
+    "recommended_policy": {
+      "policy": "a",
+      "label": "(a) Never retrain",
+      "best_mean_auc_policy": "b",
+      "checks": {
+        "a": {
+          "gap_to_best_mean_auc": 0.0035,
+          "worst_term_gap_to_best": 0.0085,
+          "gap_to_best_after_concept_by_term": [
+            0.0037,
+            0.0075,
+            0.0073,
+            0.0085
+          ],
+          "eligible": true
+        },
+        "b": {
+          "gap_to_best_mean_auc": 0.0,
+          "worst_term_gap_to_best": 0.0001,
+          "gap_to_best_after_concept_by_term": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "eligible": true
+        },
+        "c": {
+          "gap_to_best_mean_auc": 0.0017,
+          "worst_term_gap_to_best": 0.0049,
+          "gap_to_best_after_concept_by_term": [
+            0.0005,
+            0.004,
+            0.0043,
+            0.0049
+          ],
+          "eligible": true
+        }
+      }
+    },
+    "runtime_s": 17.585,
+    "simulation_s": 14.9943
+  },
+  "chart_data": {
+    "s6_auc_policies": {
+      "type": "line",
+      "x_categories": [
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "y_label": "ROC-AUC at term end",
+      "note": "mean of 20 independent synthetic futures; decision at term end, a retrained model serves the next term; T9-T12 shaded = after the grading-policy (concept) change",
+      "series": [
+        {
+          "name": "(a) Never retrain",
+          "policy": "a",
+          "values": [
+            0.8759,
+            0.8716,
+            0.8707,
+            0.8729,
+            0.8673,
+            0.8691,
+            0.8722,
+            0.8724
+          ],
+          "p10": [
+            0.8683,
+            0.8609,
+            0.8638,
+            0.8625,
+            0.8542,
+            0.8597,
+            0.8617,
+            0.8614
+          ],
+          "p90": [
+            0.8878,
+            0.8852,
+            0.8808,
+            0.8822,
+            0.8771,
+            0.8819,
+            0.8828,
+            0.8849
+          ],
+          "future0_values": [
+            0.8751,
+            0.8862,
+            0.8727,
+            0.8826,
+            0.8669,
+            0.868,
+            0.8748,
+            0.8799
+          ],
+          "mean_auc": 0.8715,
+          "retrains_mean": 0.0,
+          "color": "#D32A2A",
+          "dash": true,
+          "highlight": true
+        },
+        {
+          "name": "(b) Scheduled: every term",
+          "policy": "b",
+          "values": [
+            0.8759,
+            0.872,
+            0.8708,
+            0.8733,
+            0.8709,
+            0.8766,
+            0.8795,
+            0.8809
+          ],
+          "p10": [
+            0.8683,
+            0.8615,
+            0.8631,
+            0.864,
+            0.8579,
+            0.8694,
+            0.8679,
+            0.8691
+          ],
+          "p90": [
+            0.8878,
+            0.8867,
+            0.8839,
+            0.8821,
+            0.8831,
+            0.8892,
+            0.8933,
+            0.8902
+          ],
+          "future0_values": [
+            0.8751,
+            0.8867,
+            0.8715,
+            0.8827,
+            0.8714,
+            0.8753,
+            0.8824,
+            0.8875
+          ],
+          "mean_auc": 0.875,
+          "retrains_mean": 7.0,
+          "color": "#1F2937",
+          "dash": false,
+          "highlight": false
+        },
+        {
+          "name": "(c) Drift-triggered",
+          "policy": "c",
+          "values": [
+            0.8759,
+            0.872,
+            0.8709,
+            0.8733,
+            0.8705,
+            0.8725,
+            0.8752,
+            0.876
+          ],
+          "p10": [
+            0.8683,
+            0.8615,
+            0.8636,
+            0.864,
+            0.8589,
+            0.8646,
+            0.8647,
+            0.8657
+          ],
+          "p90": [
+            0.8878,
+            0.8867,
+            0.8839,
+            0.8821,
+            0.8804,
+            0.8862,
+            0.8864,
+            0.8883
+          ],
+          "future0_values": [
+            0.8751,
+            0.8867,
+            0.8715,
+            0.8827,
+            0.8699,
+            0.8696,
+            0.8791,
+            0.8832
+          ],
+          "mean_auc": 0.8733,
+          "retrains_mean": 2.6,
+          "color": "#64748B",
+          "dash": false,
+          "highlight": false
+        }
+      ],
+      "reference_lines": [
+        {
+          "name": "S1 validation baseline",
+          "value": 0.875,
+          "color": "#94A3B8"
+        },
+        {
+          "name": "(c) AUC trigger for the S1 model",
+          "value": 0.845,
+          "color": "#CA8A04"
+        }
+      ],
+      "events": [
+        {
+          "term": "T6",
+          "label": "LMS release",
+          "kind": "covariate (measurement)"
+        },
+        {
+          "term": "T7",
+          "label": "Attendance tracking",
+          "kind": "covariate (recorded value; the 75 % rule uses it)"
+        },
+        {
+          "term": "T9",
+          "label": "Grading policy (concept)",
+          "kind": "concept"
+        }
+      ],
+      "shaded_from": "T9",
+      "c_new_model_share_by_term": [
+        0.0,
+        1.0,
+        0.6,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "highlight_note": "red = pick of the declared rule at 0.005 mean-AUC tolerance; picks by tolerance: {'0.001': 'b', '0.002': 'c', '0.003': 'c', '0.004': 'a', '0.005': 'a', '0.0075': 'a', '0.01': 'a'}",
+      "y_range": [
+        0.833,
+        0.9109
+      ]
+    },
+    "s6_psi_heatmap": {
+      "type": "heatmap",
+      "rows": [
+        "LMS logins / week",
+        "LMS active minutes / week",
+        "Video minutes / week",
+        "Forum posts",
+        "Submission rate",
+        "Late-submission ratio",
+        "Quiz average",
+        "Attendance rate",
+        "Prior CGPA",
+        "Credit load",
+        "Program mix",
+        "Risk score (model output)"
+      ],
+      "row_keys": [
+        "logins_per_week",
+        "active_minutes_per_week",
+        "video_minutes_per_week",
+        "forum_posts",
+        "submission_rate",
+        "late_ratio",
+        "quiz_avg",
+        "attendance_rate",
+        "prior_cgpa",
+        "credit_load",
+        "program",
+        "risk_score"
+      ],
+      "key_feature_rows": [
+        "Prior CGPA",
+        "Submission rate",
+        "Quiz average",
+        "Attendance rate"
+      ],
+      "columns": [
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "values": [
+        [
+          0.0018,
+          0.193,
+          0.3541,
+          0.4678,
+          0.5088,
+          0.5635,
+          0.5163,
+          0.5384
+        ],
+        [
+          0.0055,
+          0.0035,
+          0.0016,
+          0.0008,
+          0.0055,
+          0.0035,
+          0.0051,
+          0.0055
+        ],
+        [
+          0.3217,
+          0.8843,
+          0.9587,
+          1.1006,
+          1.1985,
+          1.3459,
+          1.4174,
+          1.6067
+        ],
+        [
+          0.0034,
+          0.003,
+          0.0028,
+          0.0006,
+          0.0037,
+          0.0011,
+          0.0031,
+          0.001
+        ],
+        [
+          0.0016,
+          0.0015,
+          0.0012,
+          0.0011,
+          0.0009,
+          0.0008,
+          0.0006,
+          0.0024
+        ],
+        [
+          0.0017,
+          0.003,
+          0.003,
+          0.0021,
+          0.0033,
+          0.0033,
+          0.0014,
+          0.0058
+        ],
+        [
+          0.0052,
+          0.0047,
+          0.008,
+          0.0062,
+          0.0049,
+          0.0077,
+          0.0056,
+          0.0069
+        ],
+        [
+          0.2977,
+          0.2757,
+          0.9185,
+          0.9386,
+          0.9305,
+          0.9141,
+          0.9529,
+          0.9481
+        ],
+        [
+          0.0048,
+          0.002,
+          0.0071,
+          0.0044,
+          0.0066,
+          0.0018,
+          0.0021,
+          0.004
+        ],
+        [
+          0.002,
+          0.0055,
+          0.0039,
+          0.0041,
+          0.0023,
+          0.0034,
+          0.0036,
+          0.0029
+        ],
+        [
+          0.0015,
+          0.0037,
+          0.0025,
+          0.0009,
+          0.0025,
+          0.0048,
+          0.0015,
+          0.0013
+        ],
+        [
+          0.011,
+          0.0053,
+          0.0171,
+          0.0127,
+          0.014,
+          0.007,
+          0.0125,
+          0.0083
+        ]
+      ],
+      "bands": [
+        {
+          "name": "stable",
+          "lt": 0.1
+        },
+        {
+          "name": "moderate",
+          "from": 0.1,
+          "to": 0.25
+        },
+        {
+          "name": "significant",
+          "gt": 0.25
+        }
+      ],
+      "band_note": "conventional PSI bands (industry rule of thumb, not a statistical test)",
+      "colour_stops": [
+        {
+          "psi": 0.0,
+          "color": "#FFFFFF"
+        },
+        {
+          "psi": 0.1,
+          "color": "#efdcb4"
+        },
+        {
+          "psi": 0.25,
+          "color": "#e78a8a"
+        },
+        {
+          "psi": 2.0,
+          "color": "#9F1D1D"
+        }
+      ],
+      "column_events": [
+        {
+          "term": "T6",
+          "label": "LMS release"
+        },
+        {
+          "term": "T7",
+          "label": "Attendance tracking"
+        },
+        {
+          "term": "T9",
+          "label": "Grading policy (concept)"
+        }
+      ],
+      "reference": "T1+T2 (training data of S1 v1); risk score vs 5-fold out-of-fold scores",
+      "future": 0
+    }
+  },
+  "figures": [
+    "s6_auc_policies",
+    "s6_psi_heatmap"
+  ],
+  "tables": [
+    "s6_psi",
+    "s6_policies",
+    "s6_policy_summary"
+  ],
+  "key_findings": [
+    "Inputs drift a lot: against the training data (T1+T2) PSI is already 0.30 for attendance at T5 (S1's own T3-T4 drift) and reaches 1.61 for video minutes, 0.95 for attendance, 0.56 for LMS logins (conventional 'significant' > 0.25), while the 8 undrifted features stay <= 0.014 in all 20 futures.",
+    "Performance barely moves: the never-retrained S1 v1 keeps ROC-AUC between 0.867 and 0.876 per term (mean of 20 futures; one term's 95 % CI is +/-0.017) and ECE <= 0.019 (gate 0.05), always far above its 0.845 AUC trigger. The T9 grading-policy change is invisible to input monitoring (T8->T9 PSI change <= 0.008 outside the ongoing video/login creep, score PSI 0.013 -> 0.014); the frozen model's mean AUC goes from 0.873 (T5-T8) to 0.870 (T9-T12) while scheduled retraining goes from 0.873 to 0.877, so the change mostly raises what a retrained model can reach rather than degrading the old one.",
+    "Mean ROC-AUC over T5-T12: (a) never 0.872, (b) every term 0.875 (7 retrains), (c) drift-triggered 0.873 (2.6 retrains); (b) beat (a) in 100 % of futures by +0.0035 (T9-T12 +0.0068), about 30 more at-risk students per term in the advisors' top-20 % list after the concept change at the 12,000-student scale.",
+    "Policy (c) retrained 2.6 times on average (after T5, T6, T7 across futures), always with a feature-PSI trigger, and after T9 in 0 of 20 futures: because the old model's AUC hardly falls, its drop-vs-own-baseline rule (> 0.03) fired in 1 of 160 future-terms. A diagnostic 0.01 AUC rule fired 16 times in the 80 future-terms before the change and 5 times in the 80 after it, i.e. mostly false alarms; an AUC-only 0.01 rule matched (c)'s mean AUC (0.873 vs 0.873) with 0.85 instead of 2.6 retrains.",
+    "Retraining compute is negligible: one retrain job (5-fold validation + final fit + new reference) took 0.06 CPU-s (median, measured on the laptop), so (b)'s 7 retrains used 0.49 CPU-s (0.0081 CPU-min); even with a 3-min cloud start-up per job at $0.776/h (illustrative) that is $0.27, so the real cost of a retrain is the S1 gate checks, fairness re-audit and human sign-off.",
+    "Our rule, declared before the policy comparison was run (fewest retrains within 0.005 mean AUC of the best and never more than 0.015 below it in a term), picks (a) Never retrain (no retraining, monitoring stays on), but only on the 8-term average: (b) beats (a) in 100 % of futures, (a) trails the best by more than 0.005 in T10, T11, T12, and the pick becomes (b) Scheduled: every term at 0.001 and (c) Drift-triggered at 0.003 tolerance."
+  ],
+  "limitations": [
+    "The S1 registry had no champion at run time (no version passed the fairness gates), so S6 monitors the challenger v1; the method is family-agnostic, but the numbers belong to this model and this synthetic world.",
+    "Drift sizes, the T9 concept change (concept_shift = 1, the generator's maximum) and the 2-term window are design assumptions on synthetic students; a real grading or LMS change could hurt the model more or less than here.",
+    "PSI bands (0.10 / 0.25) and the trigger thresholds are conventions, not statistical tests; quantile bins merge on discrete features (attendance uses 7 of 10 bins), which changes PSI's scale; KS p-values only say that a shift exists (here all 23 feature-terms with p < 0.01 also had PSI >= 0.10).",
+    "Retrained models go into service without the S1 calibration/fairness gates, a fairness re-audit or human sign-off, so that the policies can be compared; in production each retrain must pass them first.",
+    "CPU times are measured on a MacBook Air M2 with other simulations possibly running; the dollar figure uses an illustrative price and an assumed start-up overhead from config/assumptions.json, not a cloud measurement."
+  ],
+  "labels": {
+    "measured_on_laptop": "retrain_cpu_s / retrain_wall_s / retrain_job.* / monitoring_cpu_s_per_term - measured on a MacBook Air M2 laptop (local; process CPU time incl. all threads), with other simulations possibly running; not a cloud measurement",
+    "computed_on_synthetic_data": "PSI, KS / chi-square p-values, ROC-AUC, recall@top20, ECE, bootstrap CIs, retrain counts - computed on synthetic students (no real data)",
+    "modelled": "drift schedule and concept change (assumption); illustrative cloud cost = assumed start-up overhead + laptop wall time at an illustrative price; no network delays or cloud GPU speeds",
+    "prices": "prices.gpu_hour.cpu_16vcpu = $0.776/h, status 'illustrative' (config/assumptions.json, read at run time)",
+    "conventions": "PSI bands 0.10 / 0.25 are industry conventions, not statistical tests"
+  },
+  "_meta": {
+    "key": "s6_drift_retraining",
+    "generated": "2026-12-10 17:30:17",
+    "seed": 20261210
+  }
+}
