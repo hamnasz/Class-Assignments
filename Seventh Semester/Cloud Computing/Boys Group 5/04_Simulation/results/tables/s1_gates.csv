@@ -1,0 +1,19 @@
+version,gate,kind,metric,op,threshold,value,passed
+v1,ROC-AUC,performance,roc_auc,>=,0.8,0.8875,True
+v1,Recall@top20,performance,recall_at_capacity,>=,0.6,0.7098,True
+v1,ECE (10 bins),calibration,ece,<=,0.05,0.0211,True
+v1,Max subgroup recall gap,fairness,max_recall_gap,<=,0.05,0.0832,False
+v1,Max subgroup FPR gap,fairness,max_fpr_gap,<=,0.05,0.0202,True
+v1,Single-row latency p50 (ms),operational,latency_ms_p50,<=,50.0,2.1241,True
+v2,ROC-AUC,performance,roc_auc,>=,0.8,0.8721,True
+v2,Recall@top20,performance,recall_at_capacity,>=,0.6,0.6941,True
+v2,ECE (10 bins),calibration,ece,<=,0.05,0.0276,True
+v2,Max subgroup recall gap,fairness,max_recall_gap,<=,0.05,0.111,False
+v2,Max subgroup FPR gap,fairness,max_fpr_gap,<=,0.05,0.0289,True
+v2,Single-row latency p50 (ms),operational,latency_ms_p50,<=,50.0,10.9088,True
+v3,ROC-AUC,performance,roc_auc,>=,0.8,0.8819,True
+v3,Recall@top20,performance,recall_at_capacity,>=,0.6,0.7039,True
+v3,ECE (10 bins),calibration,ece,<=,0.05,0.016,True
+v3,Max subgroup recall gap,fairness,max_recall_gap,<=,0.05,0.0602,False
+v3,Max subgroup FPR gap,fairness,max_fpr_gap,<=,0.05,0.0167,True
+v3,Single-row latency p50 (ms),operational,latency_ms_p50,<=,50.0,3.0908,True

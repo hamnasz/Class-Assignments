@@ -1,0 +1,10 @@
+outage,start_day,weekday,start,end,duration_min,questions_affected,hybrid_answered_at_edge,hybrid_wrong_cached,hybrid_try_later_ticket,cloud_only_failed,advisor_business_minutes_lost_cloud_only,scans_delayed_cloud_only,hybrid_edge_backlog_mb_at_recovery,hybrid_drain_s_at_18mbps,hybrid_drain_s_at_4mbps,cloud_only_scanner_queue_mb_at_recovery
+1,12,Fri,22:15,22:43,28,217,66,1,150,217,0,0,5.068,2.3,10.2,0.0
+2,23,Tue,19:04,19:28,24,120,29,1,90,120,0,0,4.08,1.8,8.2,0.0
+3,54,Fri,23:51,00:28,37,86,28,0,58,86,0,0,5.894,2.6,11.9,0.0
+4,103,Fri,08:51,08:53,2,9,2,0,7,9,0,0,0.336,0.1,0.7,0.0
+5,106,Mon,14:00,14:51,51,441,154,2,285,441,51,330,9.744,4.3,19.6,9.24
+6,109,Thu,13:15,14:32,77,695,213,3,479,695,77,476,14.806,6.6,29.8,13.328
+7,113,Mon,04:42,08:11,209,178,56,1,121,178,0,0,32.062,14.3,64.5,0.0
+8,116,Thu,13:24,02:53,809,4763,1452,18,3293,4763,216,1315,141.717,63.1,284.9,36.82
+9,118,Sat,03:20,03:41,21,2,0,0,2,2,0,0,3.158,1.4,6.3,0.0

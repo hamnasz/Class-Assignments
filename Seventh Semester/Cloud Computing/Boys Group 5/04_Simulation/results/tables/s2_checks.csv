@@ -1,0 +1,20 @@
+check,expected_status,observed_status,passed,detail
+GET /v1/models with the advisor token,200,200,True,
+predict without a token,401,401,True,
+advisor calls POST /admin/rollback (admin only),403,403,True,
+attendance_rate = 1.7,422,422,True,
+GET /healthz needs no token,200,200,True,
+predict with an unknown token,401,401,True,
+predict with a non-Bearer scheme,401,401,True,
+advisor uses the X-Model-Version override (admin only),403,403,True,
+extra field 'gender' (evaluation-only attribute),422,422,True,
+student_key that is not a pseudonymised key,422,422,True,
+batch with 1001 rows,422,422,True,
+batch with 0 rows,422,422,True,
+admin pins an unknown version (v9),422,422,True,
+unknown path,404,404,True,
+JSON body sent without 'Content-Type: application/json',422,422,True,
+S1 worked example reproduced through the API,200,200,True,"API 0.5463 high [('attendance_rate', 27.01), ('prior_cgpa', 19.04), ('submission_rate', 14.94)] vs S1 0.5463 high [('attendance_rate', 27.0123), ('prior_cgpa', 19.0415), ('submission_rate', 14.9422)]"
+rollback when there is no previous version,409,409,True,
+"promote v3, next prediction served by v3",200,200,True,served v3
+"rollback, next prediction served by v1 again",200,200,True,served v1

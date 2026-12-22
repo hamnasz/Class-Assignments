@@ -1,0 +1,7 @@
+item,basis,quantity,unit,unit_price_usd,price_unit,selected_usd,naive_on_demand_usd,status
+LibraryVision fine-tune (1x L4),"6 runs x 0.554 h Spot (S5 mean incl. interruptions, 10-min checkpoints); naive: 6 x 0.544 h on-demand",3.3269,GPU-h,0.4241,USD/h L4 Spot = 0.7068 x (1 - 0.40),1.4109,2.3089,modelled (S5) x Spot price illustrative (discount); on-demand price verified
+"EarlyAlert retrain (CPU job, 2 vCPU)",3 candidate fits x 3.00 billed min (S5: provisioning dominates),0.1502,node-h,0.097,USD/h cpu_serving_hour,0.0146,0.0146,modelled (S5 timing measured on laptop) x illustrative price
+Pipeline run fees (Vertex AI Pipelines),2 pipeline runs (one per model),2.0,runs,0.03,USD per run (illustrative),0.06,0.06,assumption x illustrative price
+"Pipeline CPU steps (validate, transform, evaluate, fairness, register, check)",2 runs x 6 steps x 5 min on 2 vCPU,1.0,node-h,0.097,USD/h cpu_serving_hour,0.097,0.097,assumption x illustrative price
+TOTAL per training cycle,,,,,,1.5824,2.4804,modelled
+Amortised per month (cycle / 6),,,,,,0.2637,0.4134,modelled

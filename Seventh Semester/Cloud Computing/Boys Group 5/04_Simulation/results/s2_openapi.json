@@ -1,0 +1,929 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EarlyAlert risk API (local demo)",
+    "description": "Academic early-warning predictions for advisors (decision support: the model recommends, an advisor decides). LOCAL DEMO for the CCP 'Cloud for AI' simulations: synthetic students, demo bearer tokens (not secrets), models from the S1 file-based registry, served on 127.0.0.1 only. In the cloud design this contract sits behind the API gateway (university SSO -> JWT) on a Vertex AI CPU endpoint.",
+    "version": "1.0.0-demo"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness and readiness (no auth)",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Registered versions, registry aliases and serving aliases",
+        "operationId": "list_models_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "authenticated, but the role may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/earlyalert/predict": {
+      "post": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Risk prediction for one student",
+        "operationId": "predict_v1_earlyalert_predict_post",
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-model-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "pin a model version for testing (admin role only)",
+              "title": "X-Model-Version"
+            },
+            "description": "pin a model version for testing (admin role only)"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "optional client request id (1-64 chars of A-Z a-z 0-9 . _ : -); it drives the deterministic 90/10 champion/challenger split",
+              "title": "X-Request-Id"
+            },
+            "description": "optional client request id (1-64 chars of A-Z a-z 0-9 . _ : -); it drives the deterministic 90/10 champion/challenger split"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentFeatures"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "authenticated, but the role may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "input failed validation (field-level messages)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/earlyalert/predict:batch": {
+      "post": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Risk predictions for up to 1000 students (always the champion unless pinned)",
+        "operationId": "predict_batch_v1_earlyalert_predict_batch_post",
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-model-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "pin a model version for testing (admin role only)",
+              "title": "X-Model-Version"
+            },
+            "description": "pin a model version for testing (admin role only)"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "optional client request id (1-64 chars of A-Z a-z 0-9 . _ : -); it drives the deterministic 90/10 champion/challenger split",
+              "title": "X-Request-Id"
+            },
+            "description": "optional client request id (1-64 chars of A-Z a-z 0-9 . _ : -); it drives the deterministic 90/10 champion/challenger split"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "authenticated, but the role may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "input failed validation (field-level messages)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/promote": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Point the serving champion alias at another version",
+        "operationId": "promote_admin_promote_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PromoteRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "authenticated, but the role may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "input failed validation (field-level messages)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "nothing to promote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ]
+      }
+    },
+    "/admin/rollback": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Move the serving champion alias back to the previous version",
+        "operationId": "rollback_admin_rollback_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "authenticated, but the role may not do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "input failed validation (field-level messages)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "no previous version to roll back to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "DemoBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchItem": {
+        "properties": {
+          "student_key": {
+            "type": "string",
+            "title": "Student Key"
+          },
+          "risk_probability": {
+            "type": "number",
+            "title": "Risk Probability"
+          },
+          "risk_band": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Band"
+          },
+          "top_factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "type": "array",
+            "title": "Top Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "student_key",
+          "risk_probability",
+          "risk_band",
+          "top_factors"
+        ],
+        "title": "BatchItem"
+      },
+      "BatchRequest": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StudentFeatures"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Rows",
+            "description": "1 to 1000 students scored in one call"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "title": "BatchRequest"
+      },
+      "BatchResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "model_alias": {
+            "type": "string",
+            "enum": [
+              "champion",
+              "override"
+            ],
+            "title": "Model Alias"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          },
+          "band_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Band Counts"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItem"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "model_name",
+          "model_version",
+          "model_alias",
+          "n_rows",
+          "band_counts",
+          "results",
+          "latency_ms",
+          "note"
+        ],
+        "title": "BatchResponse"
+      },
+      "ErrorBody": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "message",
+          "request_id"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorItem": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "problem": {
+            "type": "string",
+            "title": "Problem"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "allowed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "problem",
+          "type"
+        ],
+        "title": "ErrorItem"
+      },
+      "Factor": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          },
+          "reference_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Reference Value",
+            "description": "training-term median (mode for program)"
+          },
+          "risk_if_set_to_reference": {
+            "type": "number",
+            "title": "Risk If Set To Reference"
+          },
+          "contribution_pp": {
+            "type": "number",
+            "title": "Contribution Pp",
+            "description": "risk now minus risk with only this feature at the reference value, in percentage points"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "raises risk",
+              "lowers risk"
+            ],
+            "title": "Effect"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "label",
+          "value",
+          "reference_value",
+          "risk_if_set_to_reference",
+          "contribution_pp",
+          "effect"
+        ],
+        "title": "Factor"
+      },
+      "PredictResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "model_alias": {
+            "type": "string",
+            "enum": [
+              "champion",
+              "challenger",
+              "override"
+            ],
+            "title": "Model Alias"
+          },
+          "risk_probability": {
+            "type": "number",
+            "title": "Risk Probability"
+          },
+          "risk_band": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Band"
+          },
+          "top_factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "type": "array",
+            "title": "Top Factors"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "description": "server-side time from request arrival to prediction ready (excludes response serialisation and network)"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "model_name",
+          "model_version",
+          "model_alias",
+          "risk_probability",
+          "risk_band",
+          "top_factors",
+          "latency_ms",
+          "note"
+        ],
+        "title": "PredictResponse"
+      },
+      "PromoteRequest": {
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "version to promote; default = the current serving challenger"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PromoteRequest"
+      },
+      "StudentFeatures": {
+        "properties": {
+          "student_key": {
+            "type": "string",
+            "pattern": "^psk-[0-9a-f]{10}$",
+            "title": "Student Key",
+            "description": "pseudonymised key issued by the campus edge server ('psk-' + 10 hex characters); raw student ids are not accepted"
+          },
+          "logins_per_week": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Logins Per Week",
+            "description": "mean LMS logins per week, teaching weeks 1-6; allowed 0 to 100"
+          },
+          "active_minutes_per_week": {
+            "type": "number",
+            "maximum": 1500.0,
+            "minimum": 0.0,
+            "title": "Active Minutes Per Week",
+            "description": "mean LMS active minutes per week (the LMS caps a week at 1,500); allowed 0 to 1500"
+          },
+          "submission_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Submission Rate",
+            "description": "share of assignments due in weeks 1-6 that were submitted; allowed 0 to 1"
+          },
+          "late_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Late Ratio",
+            "description": "share of submitted assignments that were late; allowed 0 to 1"
+          },
+          "quiz_avg": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Quiz Avg",
+            "description": "average quiz score; allowed 0 to 100"
+          },
+          "forum_posts": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Forum Posts",
+            "description": "discussion-forum posts in weeks 1-6 (whole number); allowed 0 to 200"
+          },
+          "attendance_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Attendance Rate",
+            "description": "share of in-person sessions attended in weeks 1-6; allowed 0 to 1"
+          },
+          "video_minutes_per_week": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Video Minutes Per Week",
+            "description": "mean recorded-lecture minutes streamed per week; allowed 0 to 2000"
+          },
+          "prior_cgpa": {
+            "type": "number",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Prior Cgpa",
+            "description": "cumulative GPA before this term; allowed 0 to 4"
+          },
+          "credit_load": {
+            "type": "integer",
+            "maximum": 21.0,
+            "minimum": 12.0,
+            "title": "Credit Load",
+            "description": "credit hours this term (whole number); allowed 12 to 21"
+          },
+          "program": {
+            "type": "string",
+            "enum": [
+              "CS",
+              "AI",
+              "SE",
+              "DS",
+              "BBA",
+              "PharmD"
+            ],
+            "title": "Program",
+            "description": "degree program"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "student_key",
+          "logins_per_week",
+          "active_minutes_per_week",
+          "submission_rate",
+          "late_ratio",
+          "quiz_avg",
+          "forum_posts",
+          "attendance_rate",
+          "video_minutes_per_week",
+          "prior_cgpa",
+          "credit_load",
+          "program"
+        ],
+        "title": "StudentFeatures",
+        "description": "One student-term: LMS aggregates for teaching weeks 1-6 + prior CGPA + credit load + program, keyed by a\npseudonymised student key. Unknown fields are rejected, so evaluation-only attributes (gender, first_gen,\nremote_connectivity) can never reach the model.",
+        "examples": [
+          {
+            "active_minutes_per_week": 122.9,
+            "attendance_rate": 0.875,
+            "credit_load": 17,
+            "forum_posts": 1,
+            "late_ratio": 0.143,
+            "logins_per_week": 4.0,
+            "prior_cgpa": 2.93,
+            "program": "CS",
+            "quiz_avg": 63.1,
+            "student_key": "psk-0123456789",
+            "submission_rate": 0.875,
+            "video_minutes_per_week": 50.3
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "DemoBearer": {
+        "type": "http",
+        "description": "Demo bearer token from sims/serving/demo_config.json (local demo only, not a secret)",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health"
+    },
+    {
+      "name": "models"
+    },
+    {
+      "name": "predictions"
+    },
+    {
+      "name": "admin",
+      "description": "alias management (admin role)"
+    }
+  ]
+}

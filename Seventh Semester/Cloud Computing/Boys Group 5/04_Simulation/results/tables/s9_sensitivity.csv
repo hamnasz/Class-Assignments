@@ -1,0 +1,11 @@
+scenario,edge_answer_share_f,chat_cloud_only_answered_pct,chat_hybrid_answered_pct,questions_failed_cloud_only,questions_unanswered_hybrid,worst_day_failed_cloud_only,hybrid_max_backlog_mb,hybrid_max_drain_s,note
+"Base (expected values, plotted semester's outages)",0.31,99.15,99.413,6410,4423,4405,141.31,62.9,f from S8 (plain cache + FAQ pack); every outage question affected
+"S8 guard rule (questions with digits/dates bypass the cache, tau 0.9)",0.383,99.15,99.475,6410,3955,4405,141.31,62.9,read from S8 results
+S8 offline FAQ pack matched at its own threshold 0.70,0.4239,99.15,99.51,6410,3693,4405,141.31,62.9,read from S8 results
+Planning value f = 0.60,0.6,99.15,99.66,6410,2564,4405,141.31,62.9,"task-brief fallback, NOT supported by S8 (S8 variants give 0.31-0.42)"
+Only 50 % of questions from campus devices,0.31,99.575,99.707,3205,2211,2203,141.31,62.9,off-campus users on mobile data reach the cloud directly in both designs
+"Exam calendar (midterm + final weeks x2.5, results day x4)",0.31,99.137,99.404,8110,5596,4405,141.31,62.9,"weeks at days 57-63 and 106-112, results day 120 (invented placement)"
+"Base rate (3 per month), median semester",0.31,99.588,99.716,3103,2141,1139,39.06,17.4,"median of 2,000 simulated semesters (stream s9_outages) - the like-for-like baseline for the x2 row"
+Outage rate x2 (6 per month),0.31,99.121,99.394,6625,4571,1709,55.61,24.7,"median of 1,000 simulated semesters (stream s9_outages_rate_x2)"
+Drain at 4 Mbps (busy-time 5th percentile uplink),0.31,99.15,99.413,6410,4423,4405,141.31,284.1,only the sync drain changes
+Sync also archives the 28 KB resized copy of each scan,0.31,99.15,99.413,6410,4423,4405,179.11,79.7,only the sync volume changes

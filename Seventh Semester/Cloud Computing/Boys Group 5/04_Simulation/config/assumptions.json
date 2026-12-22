@@ -1,0 +1,367 @@
+{
+  "_about": "Every number used by the simulations. status = verified (read on an official pricing page or official price API on 2026-12-10; source noted), illustrative (reasonable estimate, not verified today), or assumption (scenario design choice). Prices in USD.",
+  "scenario": {
+    "students": {
+      "value": 12000,
+      "unit": "students",
+      "status": "assumption"
+    },
+    "staff": {
+      "value": 700,
+      "unit": "faculty and staff",
+      "status": "assumption"
+    },
+    "advisors": {
+      "value": 150,
+      "unit": "advisors",
+      "status": "assumption"
+    },
+    "monthly_budget_target": {
+      "value": 2500,
+      "unit": "USD/month total cloud AI",
+      "status": "assumption"
+    }
+  },
+  "chatbot_traffic": {
+    "questions_per_student_per_weekday": {
+      "value": 0.6,
+      "unit": "questions",
+      "status": "assumption"
+    },
+    "weekend_factor": {
+      "value": 0.55,
+      "unit": "x weekday",
+      "status": "assumption"
+    },
+    "exam_week_factor": {
+      "value": 2.5,
+      "unit": "x normal",
+      "status": "assumption"
+    },
+    "results_day_factor": {
+      "value": 4.0,
+      "unit": "x normal (one day)",
+      "status": "assumption"
+    },
+    "month_layout": {
+      "value": "30 days; days 1-21 normal semester, days 22-28 exam week, day 29 results day, day 30 normal",
+      "status": "assumption"
+    },
+    "diurnal_profile_note": {
+      "value": "two peaks (10:00-16:00, 20:00-23:00), trough 01:00-07:00 (~4% of peak)",
+      "status": "assumption"
+    },
+    "prompt_tokens_mean": {
+      "value": 1800,
+      "unit": "tokens (system prompt + 4 retrieved passages + question)",
+      "status": "assumption"
+    },
+    "output_tokens_mean": {
+      "value": 180,
+      "unit": "tokens per answer (lognormal)",
+      "status": "assumption"
+    },
+    "semantic_cache_hit_rate": {
+      "value": 0.32,
+      "unit": "fraction (replaced by S8 result when available)",
+      "status": "assumption"
+    }
+  },
+  "llm_serving": {
+    "model": {
+      "value": "open-weight ~8B instruct, 4-bit AWQ, vLLM",
+      "status": "assumption"
+    },
+    "l4_replica_capacity_rpm": {
+      "value": 38,
+      "unit": "requests/min per L4 replica at p95 TTFT <= 1.5 s (~16 concurrent streams)",
+      "status": "illustrative",
+      "note": "derived from published vLLM 7-8B throughput on L4 class GPUs; see report references"
+    },
+    "l4_tokens_per_s_per_stream": {
+      "value": 18,
+      "unit": "output tokens/s per stream at ~16 concurrent (4-bit 8B on L4)",
+      "status": "illustrative",
+      "note": "derived from published vLLM 7-8B results: L4 FP16 133-402 tok/s at batch 16-128; A10 349 tok/s at 16 concurrent"
+    },
+    "ttft_s_warm": {
+      "value": 0.45,
+      "unit": "s median time-to-first-token (warm replica, moderate load)",
+      "status": "illustrative"
+    },
+    "cold_start_s": {
+      "value": 150,
+      "unit": "s to start a new GPU replica incl. model load",
+      "status": "illustrative"
+    },
+    "edge_fallback_tokens_per_s": {
+      "value": 18,
+      "unit": "tokens/s, 1-3B 4-bit model on campus edge L4/CPU",
+      "status": "illustrative"
+    },
+    "slo": {
+      "value": "p95 time-to-first-token <= 1.5 s and >= 10 output tokens/s per user (MLPerf server limits: TTFT <= 2 s, TPOT <= 100 ms)",
+      "status": "assumption"
+    }
+  },
+  "network": {
+    "rtt_campus_to_cloud_ms": {
+      "value": {
+        "dist": "lognormal",
+        "median": 48,
+        "p95": 115
+      },
+      "status": "assumption",
+      "note": "Faisalabad to nearest Middle East / India region"
+    },
+    "rtt_lan_edge_ms": {
+      "value": {
+        "dist": "lognormal",
+        "median": 2.0,
+        "p95": 6.0
+      },
+      "status": "assumption"
+    },
+    "uplink_per_device_mbps": {
+      "value": {
+        "dist": "lognormal",
+        "median": 18,
+        "p95_low": 4
+      },
+      "status": "assumption",
+      "note": "effective per-device share of the campus uplink at busy times"
+    },
+    "lan_mbps": {
+      "value": 300,
+      "unit": "Mbps effective LAN to edge server",
+      "status": "assumption"
+    },
+    "wan_outages_per_month": {
+      "value": 3,
+      "unit": "outages (Poisson mean)",
+      "status": "assumption"
+    },
+    "wan_outage_duration_min": {
+      "value": {
+        "dist": "lognormal",
+        "median": 35,
+        "p95": 240
+      },
+      "status": "assumption"
+    }
+  },
+  "images": {
+    "raw_scan_kb": {
+      "value": 2400,
+      "unit": "KB per scanned page/cover (300 dpi JPEG)",
+      "status": "assumption"
+    },
+    "edge_resized_kb": {
+      "value": 28,
+      "unit": "KB at 224x224 JPEG after edge preprocessing",
+      "status": "assumption"
+    },
+    "images_per_day": {
+      "value": 3000,
+      "unit": "library scans per day",
+      "status": "assumption"
+    },
+    "cloud_gpu_cnn_latency_ms": {
+      "value": 4.0,
+      "unit": "ms per image, MobileNet-class CNN on L4 batch 1",
+      "status": "illustrative"
+    },
+    "pi5_slowdown_vs_laptop_1thread": {
+      "value": 3.5,
+      "unit": "x slower than one M2 core (Raspberry Pi 5 class CPU)",
+      "status": "illustrative"
+    }
+  },
+  "training": {
+    "libraryvision_images": {
+      "value": 120000,
+      "unit": "labelled images",
+      "status": "assumption"
+    },
+    "libraryvision_epochs": {
+      "value": 12,
+      "unit": "epochs",
+      "status": "assumption"
+    },
+    "throughput_img_per_s": {
+      "value": {
+        "cpu_16vcpu": 45,
+        "t4": 520,
+        "l4": 900,
+        "a100_40gb": 2300,
+        "h100_80gb": 4200,
+        "tpu_v5e_4chips": 3400
+      },
+      "status": "illustrative",
+      "note": "EfficientNet-B0-class fine-tuning, mixed precision; vendor-published / community benchmark magnitudes"
+    },
+    "startup_overhead_min": {
+      "value": {
+        "cpu_16vcpu": 3,
+        "t4": 6,
+        "l4": 6,
+        "a100_40gb": 8,
+        "h100_80gb": 9,
+        "tpu_v5e_4chips": 10
+      },
+      "status": "assumption",
+      "note": "provisioning + image pull + data staging"
+    },
+    "spot_preemptions_per_hour": {
+      "value": 0.15,
+      "unit": "mean interruptions per hour",
+      "status": "assumption"
+    },
+    "checkpoint_interval_min": {
+      "value": 10,
+      "unit": "min",
+      "status": "assumption"
+    },
+    "restart_overhead_min": {
+      "value": 4,
+      "unit": "min per interruption",
+      "status": "assumption"
+    }
+  },
+  "prices_provisional_note": "Prices updated 2026-12-10 from official sources gathered in our research step; unverified figures are labelled illustrative.",
+  "prices": {
+    "gpu_hour": {
+      "cpu_16vcpu": {
+        "value": 0.776,
+        "unit": "USD/h (GCP n2-standard-16 = 4 x n2-standard-4 at $0.194)",
+        "status": "illustrative",
+        "source": "Google Compute pricing page could not be fetched; figure from search snippet"
+      },
+      "t4": {
+        "value": 0.526,
+        "unit": "USD/h (1x T4; AWS g4dn.xlarge and Azure NC4as_T4_v3 both list this)",
+        "status": "verified",
+        "source": "AWS EC2 price-list feed (us-east-1); Azure Retail Prices API (East US)"
+      },
+      "l4": {
+        "value": 0.7068,
+        "unit": "USD/h (GCP g2-standard-4: 1x L4, 4 vCPU, 16 GiB)",
+        "status": "verified",
+        "source": "Google Cloud Compute Engine GPU pricing (us-central1), localized official page"
+      },
+      "a100_40gb": {
+        "value": 3.6734,
+        "unit": "USD/h (GCP a2-highgpu-1g)",
+        "status": "verified",
+        "source": "Google Cloud Compute Engine pricing (us-central1)"
+      },
+      "h100_80gb": {
+        "value": 11.06,
+        "unit": "USD per GPU-hour (GCP a3-highgpu-8g $88.49 / 8)",
+        "status": "verified",
+        "source": "Google Cloud Compute Engine pricing (us-central1)"
+      },
+      "tpu_v5e_4chips": {
+        "value": 4.8,
+        "unit": "USD/h (4 chips x $1.20 per chip-hour)",
+        "status": "verified",
+        "source": "Cloud TPU pricing (us-central1), localized official page"
+      }
+    },
+    "spot_discount": {
+      "value": 0.4,
+      "unit": "fraction off on-demand (GCP Spot column for g2/a2/a3; prices change up to daily)",
+      "status": "illustrative"
+    },
+    "cpu_serving_hour": {
+      "value": 0.097,
+      "unit": "USD/h (n2-standard-2 class = half of n2-standard-4 $0.194)",
+      "status": "illustrative"
+    },
+    "edge_server_monthly_amortised": {
+      "value": 210,
+      "unit": "USD/month (campus server + 1x L4 over 36 months, incl. power)",
+      "status": "assumption"
+    },
+    "llm_api_per_1m_input": {
+      "value": 0.275,
+      "unit": "USD per 1M input tokens (Gemini 3.1 Flash-Lite, regional endpoint; global $0.25)",
+      "status": "verified",
+      "source": "Google Cloud Gemini platform pricing"
+    },
+    "llm_api_per_1m_output": {
+      "value": 1.65,
+      "unit": "USD per 1M output tokens (Gemini 3.1 Flash-Lite, regional endpoint; global $1.50)",
+      "status": "verified",
+      "source": "Google Cloud Gemini platform pricing"
+    },
+    "storage_standard_gb_month": {
+      "value": 0.02,
+      "unit": "USD/GiB-month GCS Standard (us-central1)",
+      "status": "verified"
+    },
+    "storage_nearline_gb_month": {
+      "value": 0.01,
+      "unit": "USD/GiB-month GCS Nearline (30-day minimum)",
+      "status": "verified"
+    },
+    "storage_coldline_gb_month": {
+      "value": 0.004,
+      "unit": "USD/GiB-month GCS Coldline (90-day minimum)",
+      "status": "verified"
+    },
+    "storage_archive_gb_month": {
+      "value": 0.0012,
+      "unit": "USD/GiB-month GCS Archive (365-day minimum)",
+      "status": "verified"
+    },
+    "egress_per_gb": {
+      "value": 0.12,
+      "unit": "USD/GiB internet egress, 0-10 TiB (Cloud Storage network table)",
+      "status": "verified"
+    },
+    "logging_per_gb": {
+      "value": 0.5,
+      "unit": "USD/GiB Cloud Logging ingestion after the free allotment",
+      "status": "verified"
+    },
+    "spot_hour": {
+      "cpu_16vcpu": {
+        "value": 0.326,
+        "status": "illustrative",
+        "note": "4 x AWS m7i.xlarge Spot snapshot $0.0815"
+      },
+      "t4": {
+        "value": 0.2388,
+        "status": "verified",
+        "note": "AWS g4dn.xlarge Spot snapshot, us-east-1"
+      },
+      "l4": {
+        "value": 0.423,
+        "status": "illustrative",
+        "note": "GCP g2-standard-4 Spot column (not verified)"
+      },
+      "a100_40gb": {
+        "value": 2.204,
+        "status": "illustrative",
+        "note": "GCP a2-highgpu-1g Spot column (not verified)"
+      },
+      "h100_80gb": {
+        "value": 6.588,
+        "status": "illustrative",
+        "note": "GCP a3-highgpu-8g Spot $52.70 / 8 (not verified)"
+      },
+      "tpu_v5e_4chips": {
+        "value": 0.96,
+        "status": "illustrative",
+        "note": "4 x $0.24 per chip-hour (not on an opened page)"
+      }
+    },
+    "cloud_run_l4_gpu_hour": {
+      "value": 0.672,
+      "unit": "USD per GPU-hour on Cloud Run (zonal redundancy off; CPU and memory billed extra)",
+      "status": "verified",
+      "source": "Cloud Run pricing"
+    }
+  }
+}

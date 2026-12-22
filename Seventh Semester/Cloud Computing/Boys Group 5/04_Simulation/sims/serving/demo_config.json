@@ -1,0 +1,19 @@
+{
+  "_note": "DEMO ONLY. Local loopback demo of the EarlyAlert API (simulation S2). The tokens and the log-hashing key below are made-up demo values, NOT secrets, and must never be reused anywhere. In the real design, identity comes from university SSO (OIDC) through the API gateway (JWT carrying the role) and keys live in Secret Manager.",
+  "tokens": [
+    {"name": "advisor-demo", "role": "advisor", "token": "demo-advisor-token-not-a-secret"},
+    {"name": "admin-demo", "role": "admin", "token": "demo-admin-token-not-a-secret"}
+  ],
+  "log_hash_key": "demo-log-pseudonymisation-key-not-a-secret",
+  "traffic_split_pct": {"champion": 90, "challenger": 10},
+  "max_batch_rows": 1000,
+  "top_factors": 3,
+  "roles": {
+    "GET /v1/models": ["advisor", "admin"],
+    "POST /v1/earlyalert/predict": ["advisor", "admin"],
+    "POST /v1/earlyalert/predict:batch": ["advisor", "admin"],
+    "POST /admin/promote": ["admin"],
+    "POST /admin/rollback": ["admin"],
+    "X-Model-Version override header": ["admin"]
+  }
+}

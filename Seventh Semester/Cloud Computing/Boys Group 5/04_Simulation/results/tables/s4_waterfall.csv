@@ -1,0 +1,10 @@
+step,measure,saving_usd,share_of_total_saving,total_after_usd,cloud_only_after_usd,note
+0,Naive baseline,0.0,0.0,2023.99,1813.99,"always-on 3x L4 + no cache, 2 always-on EarlyAlert replicas, all data in Standard, full DEBUG logging, on-demand training"
+1,"Autoscaling (1-6 replicas, 60 % target)",966.9,0.7418,1057.09,847.09,P1 -> P2 without cache: replicas follow arrivals; 1-replica floor; cold starts billed
+2,Night scale-to-zero + edge fallback,127.48,0.0978,929.61,719.61,P2 -> P3 without cache: 0 cloud replicas 01:00-07:00; night questions answered by the edge fallback model (lower answer quality); egress slightly lower
+3,Semantic cache at the edge (S8),36.42,0.0279,893.18,683.18,"P3 without -> with the S8 cache (29.9% by day, 31.0% at night): small GPU saving because the 1-replica floor dominates; fewer cloud answers -> less egress"
+4,EarlyAlert weekly batch + business-hours replica,117.71,0.0903,775.47,565.47,(i) 2 CPU replicas 24/7 -> (ii) weekly batch prediction + 1 replica Mon-Fri 08:00-18:00
+5,Storage lifecycle (Standard -> Nearline -> Coldline),27.0,0.0207,748.47,538.47,"2 TB all in Standard -> Standard 0-30 d, Nearline 30-90 d, Coldline > 90 d; retrieval and early-deletion fees ignored"
+6,Log sampling + INFO level (90-day retention),27.81,0.0213,720.66,510.66,DEBUG full payloads -> INFO metadata + 5 % sampled redacted payloads; falls under the free allotment; retention cost not priced
+7,Spot + checkpointing for training,0.15,0.0001,720.51,510.51,L4 on-demand -> L4 Spot with 10-min checkpoints (S5 hours); training is a tiny share of the bill
+8,"Budgets & alerts (guard, no direct saving)",0.0,0.0,720.51,510.51,no direct saving: budget alerts and anomaly alerts catch runaway spend (e.g. a replica that never scales down)

@@ -1,0 +1,97 @@
+term,feature,feature_label,key_feature,injected_drift,reference,psi,band,bins_used,test,test_stat,p_value,p_below_0.01,ref_mean,term_mean,psi_mean_all_futures,psi_min_all_futures,psi_max_all_futures
+T5,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.0018,stable,10,KS,0.0117,0.947,False,4.7637,4.8268,0.0049,0.0018,0.0119
+T6,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.193,moderate,10,KS,0.1695,1.35e-50,True,4.7637,6.2776,0.187,0.16,0.2016
+T7,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.3541,significant,10,KS,0.2417,6.09e-103,True,4.7637,6.9616,0.3598,0.3235,0.3889
+T8,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.4678,significant,10,KS,0.2732,8.65e-132,True,4.7637,7.4526,0.4859,0.44,0.5265
+T9,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.5088,significant,10,KS,0.2893,4.84e-148,True,4.7637,7.5389,0.558,0.508,0.6126
+T10,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.5635,significant,10,KS,0.2928,1.09e-151,True,4.7637,7.6758,0.5615,0.5178,0.6092
+T11,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.5163,significant,10,KS,0.2858,1.94e-144,True,4.7637,7.6326,0.5538,0.5118,0.6151
+T12,logins_per_week,LMS logins / week,False,"T6 LMS release (login counting), adoption ramp",T1+T2 (training data of S1 v1),0.5384,significant,10,KS,0.2868,1.83e-145,True,4.7637,7.6452,0.5494,0.4862,0.6228
+T5,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0055,stable,10,KS,0.0153,0.733,False,150.0652,154.0098,0.0059,0.0028,0.0091
+T6,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0035,stable,10,KS,0.0168,0.62,False,150.0652,153.1911,0.0054,0.0033,0.0105
+T7,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0016,stable,10,KS,0.0208,0.349,False,150.0652,152.5234,0.0043,0.0016,0.0082
+T8,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0008,stable,10,KS,0.0115,0.953,False,150.0652,152.0197,0.005,0.0008,0.0098
+T9,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0055,stable,10,KS,0.0243,0.186,False,150.0652,150.8092,0.0055,0.0017,0.0104
+T10,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0035,stable,10,KS,0.0232,0.232,False,150.0652,154.6201,0.0043,0.0018,0.0078
+T11,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0051,stable,10,KS,0.0173,0.583,False,150.0652,152.5102,0.0049,0.0023,0.0092
+T12,active_minutes_per_week,LMS active minutes / week,False,none,T1+T2 (training data of S1 v1),0.0055,stable,10,KS,0.0132,0.877,False,150.0652,152.9619,0.0045,0.0025,0.0087
+T5,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),0.3217,significant,10,KS,0.2335,4.59e-96,True,54.0537,80.5224,0.3523,0.3207,0.3884
+T6,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),0.8843,significant,10,KS,0.3813,8.3e-260,True,54.0537,104.8342,0.8286,0.7685,0.8879
+T7,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),0.9587,significant,10,KS,0.4015,7.69e-289,True,54.0537,106.5322,0.9489,0.865,1.0073
+T8,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),1.1006,significant,10,KS,0.425,6.72e-321,True,54.0537,114.4153,1.0802,0.9968,1.1939
+T9,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),1.1985,significant,10,KS,0.4502,6.09e-321,True,54.0537,118.2501,1.2184,1.1246,1.3144
+T10,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),1.3459,significant,10,KS,0.4615,5.8e-321,True,54.0537,123.6171,1.3296,1.233,1.4228
+T11,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),1.4174,significant,10,KS,0.4753,5.44e-321,True,54.0537,127.8382,1.4554,1.3422,1.6536
+T12,video_minutes_per_week,Video minutes / week,False,"S1 T2-T4 trend, T6 LMS release, +0.1/term",T1+T2 (training data of S1 v1),1.6067,significant,10,KS,0.4957,4.92e-321,True,54.0537,131.8741,1.5656,1.4067,1.6503
+T5,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0034,stable,6,KS,0.0083,0.999,False,1.7497,1.739,0.0019,0.0002,0.0042
+T6,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.003,stable,6,KS,0.0097,0.992,False,1.7497,1.7623,0.0021,0.0006,0.0044
+T7,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0028,stable,6,KS,0.0135,0.858,False,1.7497,1.793,0.0019,0.0003,0.0039
+T8,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0006,stable,6,KS,0.0042,1.0,False,1.7497,1.7597,0.0022,0.0003,0.007
+T9,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0037,stable,6,KS,0.0148,0.769,False,1.7497,1.7537,0.0017,0.0002,0.0037
+T10,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0011,stable,6,KS,0.0162,0.671,False,1.7497,1.7847,0.002,0.0002,0.0071
+T11,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.0031,stable,6,KS,0.0092,0.996,False,1.7497,1.722,0.0022,0.0005,0.0048
+T12,forum_posts,Forum posts,False,none,T1+T2 (training data of S1 v1),0.001,stable,6,KS,0.007,1.0,False,1.7497,1.7603,0.0017,0.0006,0.004
+T5,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0016,stable,5,KS,0.014,0.826,False,0.8059,0.8035,0.0016,0.0002,0.0054
+T6,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0015,stable,5,KS,0.0143,0.804,False,0.8059,0.8087,0.0019,0.0002,0.0038
+T7,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0012,stable,5,KS,0.0097,0.992,False,0.8059,0.8077,0.0017,0.0004,0.0039
+T8,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0011,stable,5,KS,0.0083,0.999,False,0.8059,0.8037,0.0016,0.0002,0.0051
+T9,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0009,stable,5,KS,0.007,1.0,False,0.8059,0.8066,0.0013,0.0002,0.0054
+T10,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0008,stable,5,KS,0.0093,0.995,False,0.8059,0.8085,0.0015,0.0003,0.0058
+T11,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0006,stable,5,KS,0.009,0.997,False,0.8059,0.8022,0.0014,0.0003,0.0031
+T12,submission_rate,Submission rate,True,none,T1+T2 (training data of S1 v1),0.0024,stable,5,KS,0.0193,0.442,False,0.8059,0.8002,0.0017,0.0008,0.003
+T5,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0017,stable,8,KS,0.0053,1.0,False,0.18,0.1795,0.0022,0.0008,0.0046
+T6,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.003,stable,8,KS,0.0137,0.847,False,0.18,0.1837,0.0023,0.0006,0.005
+T7,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.003,stable,8,KS,0.0152,0.745,False,0.18,0.181,0.0028,0.0007,0.0061
+T8,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0021,stable,8,KS,0.0155,0.721,False,0.18,0.1769,0.0027,0.0008,0.0043
+T9,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0033,stable,8,KS,0.0162,0.671,False,0.18,0.1828,0.0023,0.0007,0.0056
+T10,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0033,stable,8,KS,0.0152,0.745,False,0.18,0.1756,0.0023,0.001,0.0048
+T11,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0014,stable,8,KS,0.0083,0.999,False,0.18,0.1774,0.0024,0.0003,0.0057
+T12,late_ratio,Late-submission ratio,False,none,T1+T2 (training data of S1 v1),0.0058,stable,8,KS,0.0168,0.62,False,0.18,0.1738,0.0028,0.0006,0.0058
+T5,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0052,stable,10,KS,0.0177,0.558,False,62.9086,62.6575,0.0048,0.0018,0.0139
+T6,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0047,stable,10,KS,0.0167,0.633,False,62.9086,62.8447,0.0044,0.0015,0.0078
+T7,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.008,stable,10,KS,0.0198,0.409,False,62.9086,62.7452,0.0046,0.0018,0.0084
+T8,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0062,stable,10,KS,0.0157,0.708,False,62.9086,63.1812,0.005,0.0017,0.009
+T9,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0049,stable,10,KS,0.0232,0.232,False,62.9086,62.6812,0.006,0.0016,0.011
+T10,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0077,stable,10,KS,0.0168,0.62,False,62.9086,63.1062,0.0058,0.0027,0.0106
+T11,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0056,stable,10,KS,0.0195,0.431,False,62.9086,62.7745,0.0053,0.002,0.0107
+T12,quiz_avg,Quiz average,True,none,T1+T2 (training data of S1 v1),0.0069,stable,10,KS,0.0145,0.793,False,62.9086,62.7427,0.0067,0.0027,0.0113
+T5,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.2977,significant,7,KS,0.2057,1.83e-74,True,0.8643,0.8099,0.2853,0.2481,0.3274
+T6,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.2757,significant,7,KS,0.2115,9.34e-79,True,0.8643,0.8133,0.2823,0.2552,0.3104
+T7,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9185,significant,7,KS,0.3655,3.52e-238,True,0.8643,0.7616,0.9268,0.8696,1.0152
+T8,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9386,significant,7,KS,0.3648,2.72e-237,True,0.8643,0.7607,0.912,0.8547,1.0305
+T9,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9305,significant,7,KS,0.3605,1.46e-231,True,0.8643,0.7612,0.9288,0.8625,1.0603
+T10,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9141,significant,7,KS,0.3588,2.23e-229,True,0.8643,0.7665,0.9169,0.8363,0.9807
+T11,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9529,significant,7,KS,0.3622,9.33e-234,True,0.8643,0.762,0.929,0.8384,1.0743
+T12,attendance_rate,Attendance rate,True,"S1 T3-T4 decline, T7 tracking change",T1+T2 (training data of S1 v1),0.9481,significant,7,KS,0.3662,4.53e-239,True,0.8643,0.7587,0.9138,0.8147,0.9885
+T5,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0048,stable,10,KS,0.0162,0.671,False,2.9193,2.9161,0.0051,0.0024,0.0106
+T6,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.002,stable,10,KS,0.0163,0.658,False,2.9193,2.9104,0.0049,0.002,0.0084
+T7,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0071,stable,10,KS,0.0187,0.487,False,2.9193,2.9184,0.0045,0.0012,0.0099
+T8,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0044,stable,10,KS,0.018,0.534,False,2.9193,2.9291,0.004,0.001,0.0091
+T9,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0066,stable,10,KS,0.0183,0.51,False,2.9193,2.9127,0.0047,0.0016,0.0089
+T10,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0018,stable,10,KS,0.0075,1.0,False,2.9193,2.9201,0.0043,0.0012,0.0086
+T11,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.0021,stable,10,KS,0.0098,0.99,False,2.9193,2.9134,0.005,0.0017,0.0086
+T12,prior_cgpa,Prior CGPA,True,none,T1+T2 (training data of S1 v1),0.004,stable,10,KS,0.0267,0.116,False,2.9193,2.9327,0.0053,0.0016,0.0119
+T5,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.002,stable,6,KS,0.0098,0.99,False,16.7183,16.6993,0.0027,0.0002,0.0054
+T6,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0055,stable,6,KS,0.0178,0.546,False,16.7183,16.7363,0.003,0.0002,0.0055
+T7,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0039,stable,6,KS,0.0128,0.895,False,16.7183,16.7467,0.0025,0.0001,0.0067
+T8,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0041,stable,6,KS,0.0242,0.192,False,16.7183,16.6363,0.0026,0.0005,0.0057
+T9,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0023,stable,6,KS,0.0067,1.0,False,16.7183,16.707,0.0031,0.0004,0.0066
+T10,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0034,stable,6,KS,0.0185,0.498,False,16.7183,16.6993,0.0024,0.0006,0.0045
+T11,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0036,stable,6,KS,0.0108,0.972,False,16.7183,16.742,0.0021,0.0004,0.0043
+T12,credit_load,Credit load,False,none,T1+T2 (training data of S1 v1),0.0029,stable,6,KS,0.0077,1.0,False,16.7183,16.7283,0.003,0.0007,0.007
+T5,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0015,stable,6,chi-square,2.9821,0.703,False,,,0.0022,0.0003,0.0072
+T6,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0037,stable,6,chi-square,7.4224,0.191,False,,,0.0022,0.0005,0.006
+T7,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0025,stable,6,chi-square,5.0576,0.409,False,,,0.0026,0.0006,0.0066
+T8,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0009,stable,6,chi-square,1.9117,0.861,False,,,0.002,0.0006,0.0045
+T9,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0025,stable,6,chi-square,5.0425,0.411,False,,,0.0026,0.0003,0.0046
+T10,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0048,stable,6,chi-square,9.4485,0.0925,False,,,0.0021,0.0006,0.0054
+T11,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0015,stable,6,chi-square,2.9972,0.7,False,,,0.0024,0.0005,0.0046
+T12,program,Program mix,False,none,T1+T2 (training data of S1 v1),0.0013,stable,6,chi-square,2.6092,0.76,False,,,0.0022,0.0006,0.0068
+T5,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.011,stable,10,KS,0.0378,0.00646,True,0.168,0.185,0.0073,0.0033,0.0118
+T6,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.0053,stable,10,KS,0.0198,0.409,False,0.168,0.1761,0.006,0.0021,0.0113
+T7,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.0171,stable,10,KS,0.0585,2.23e-06,True,0.168,0.1913,0.0136,0.0067,0.0205
+T8,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.0127,stable,10,KS,0.0537,1.95e-05,True,0.168,0.1908,0.0142,0.009,0.0207
+T9,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.014,stable,10,KS,0.0525,3.21e-05,True,0.168,0.1902,0.0136,0.0065,0.0225
+T10,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.007,stable,10,KS,0.0383,0.00555,True,0.168,0.1813,0.0116,0.0061,0.0206
+T11,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.0125,stable,10,KS,0.044,0.000857,True,0.168,0.1881,0.0113,0.0056,0.0176
+T12,risk_score,Risk score (model output),False,derived (model output),5-fold out-of-fold scores on T1+T2,0.0083,stable,10,KS,0.0393,0.00407,True,0.168,0.1851,0.0103,0.0051,0.0179

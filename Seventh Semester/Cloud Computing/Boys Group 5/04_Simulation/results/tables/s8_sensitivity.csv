@@ -1,0 +1,6 @@
+scenario,description,zipf_s,one_off_share,policy,cache_size,threshold,n_scored,hit_rate,correct_hit_rate,false_hit_rate,false_share_of_hits,bypass_share,exact_text_hit_rate
+base,"Base: Zipf s = 1.1, 25 % one-off questions",1.10000,0.25000,plain,4000,0.95000,50000,0.29878,0.29436,0.00442,0.01479,0.00000,0.28512
+no_one_off,"Task-literal: FAQ intents only, no one-off questions",1.10000,0.00000,plain,4000,0.95000,50000,0.42312,0.42312,0.00000,0.00000,0.00000,0.41110
+one_off_40,More personal questions: 40 % one-off,1.10000,0.40000,plain,4000,0.95000,50000,0.23878,0.23054,0.00824,0.03451,0.00000,0.22172
+zipf_1.0,Flatter popularity: Zipf s = 1.0,1.00000,0.25000,plain,4000,0.95000,50000,0.27836,0.27402,0.00434,0.01559,0.00000,0.26426
+zipf_1.2,Steeper popularity: Zipf s = 1.2,1.20000,0.25000,plain,4000,0.95000,50000,0.31770,0.31322,0.00448,0.01410,0.00000,0.30496

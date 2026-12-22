@@ -1,0 +1,25 @@
+policy,policy_label,term,model_in_service,model_trained_on,auc_future0,auc_ci95_lo,auc_ci95_hi,recall_at_top20,ece,mean_predicted,observed_rate,share_ge_s1_high_cutoff,auc_mean_all_futures,auc_p10_all_futures,auc_p90_all_futures,retrain_after_term,retrain_reason,retrain_cpu_s,retrain_wall_s,c_reference,c_baseline_auc,c_auc_drop_vs_baseline,c_max_feature_psi_vs_own_reference,c_features_psi_gt_0.10,c_key_features_psi_gt_0.25,c_any_trigger
+a,(a) Never retrain,T5,S1 v1,T1+T2,0.8751,0.8576,0.8913,0.6585,0.0093,0.185,0.1913,0.2243,0.8759,0.8683,0.8878,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T6,S1 v1,T1+T2,0.8862,0.8684,0.903,0.6777,0.018,0.1761,0.182,0.208,0.8716,0.8609,0.8852,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T7,S1 v1,T1+T2,0.8727,0.8543,0.8904,0.6789,0.024,0.1913,0.19,0.2257,0.8707,0.8638,0.8808,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T8,S1 v1,T1+T2,0.8826,0.8669,0.899,0.6785,0.0149,0.1908,0.1877,0.2297,0.8729,0.8625,0.8822,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T9,S1 v1,T1+T2,0.8669,0.8503,0.8834,0.6119,0.022,0.1902,0.201,0.2293,0.8673,0.8542,0.8771,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T10,S1 v1,T1+T2,0.868,0.8497,0.886,0.6598,0.0124,0.1813,0.1773,0.2087,0.8691,0.8597,0.8819,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T11,S1 v1,T1+T2,0.8748,0.8563,0.8908,0.6628,0.0186,0.1881,0.1987,0.221,0.8722,0.8617,0.8828,False,never,0.0,0.0,,,,,,,
+a,(a) Never retrain,T12,S1 v1,T1+T2,0.8799,0.8628,0.8958,0.6763,0.0193,0.1851,0.1957,0.22,0.8724,0.8614,0.8849,False,never,0.0,0.0,,,,,,,
+b,(b) Scheduled: every term,T5,S1 v1,T1+T2,0.8751,0.8576,0.8913,0.6585,0.0093,0.185,0.1913,0.2243,0.8759,0.8683,0.8878,True,schedule,0.0769,0.0775,,,,,,,
+b,(b) Scheduled: every term,T6,r(T4-T5),T4+T5,0.8867,0.8683,0.9031,0.6868,0.0158,0.1797,0.182,0.2163,0.872,0.8615,0.8867,True,schedule,0.0769,0.078,,,,,,,
+b,(b) Scheduled: every term,T7,r(T5-T6),T5+T6,0.8715,0.8535,0.8899,0.6789,0.0255,0.2021,0.19,0.2393,0.8708,0.8631,0.8839,True,schedule,0.0668,0.0677,,,,,,,
+b,(b) Scheduled: every term,T8,r(T6-T7),T6+T7,0.8827,0.8664,0.8994,0.6679,0.0128,0.195,0.1877,0.2383,0.8733,0.864,0.8821,True,schedule,0.0627,0.0627,,,,,,,
+b,(b) Scheduled: every term,T9,r(T7-T8),T7+T8,0.8714,0.8547,0.8879,0.6352,0.0201,0.1897,0.201,0.23,0.8709,0.8579,0.8831,True,schedule,0.0795,0.0795,,,,,,,
+b,(b) Scheduled: every term,T10,r(T8-T9),T8+T9,0.8753,0.8569,0.8918,0.6748,0.0111,0.1857,0.1773,0.2213,0.8766,0.8694,0.8892,True,schedule,0.0632,0.0632,,,,,,,
+b,(b) Scheduled: every term,T11,r(T9-T10),T9+T10,0.8824,0.8653,0.8987,0.6661,0.0206,0.1923,0.1987,0.236,0.8795,0.8679,0.8933,True,schedule,0.0597,0.0597,,,,,,,
+b,(b) Scheduled: every term,T12,r(T10-T11),T10+T11,0.8875,0.8715,0.9032,0.6695,0.0157,0.1873,0.1957,0.227,0.8809,0.8691,0.8902,False,horizon end,0.0,0.0,,,,,,,
+c,(c) Drift-triggered,T5,S1 v1,T1+T2,0.8751,0.8576,0.8913,0.6585,0.0093,0.185,0.1913,0.2243,0.8759,0.8683,0.8878,True,key_feature_psi_gt_0.25; two_or_more_features_psi_gt_0.10,0.0769,0.0775,T1+T2,0.875,-0.0001,0.3217,attendance_rate|video_minutes_per_week,attendance_rate,True
+c,(c) Drift-triggered,T6,r(T4-T5),T4+T5,0.8867,0.8683,0.9031,0.6868,0.0158,0.1797,0.182,0.2163,0.872,0.8615,0.8867,True,two_or_more_features_psi_gt_0.10,0.0769,0.078,T4+T5,0.8797,-0.0069,0.1658,logins_per_week|video_minutes_per_week,,True
+c,(c) Drift-triggered,T7,r(T5-T6),T5+T6,0.8715,0.8535,0.8899,0.6789,0.0255,0.2021,0.19,0.2393,0.8709,0.8636,0.8839,True,two_or_more_features_psi_gt_0.10,0.0668,0.0677,T5+T6,0.8801,0.0086,0.2009,logins_per_week|attendance_rate,,True
+c,(c) Drift-triggered,T8,r(T6-T7),T6+T7,0.8827,0.8664,0.8994,0.6679,0.0128,0.195,0.1877,0.2383,0.8733,0.864,0.8821,False,no trigger,0.0,0.0,T6+T7,0.8782,-0.0045,0.0621,,,False
+c,(c) Drift-triggered,T9,r(T6-T7),T6+T7,0.8699,0.8533,0.8862,0.6269,0.0172,0.1958,0.201,0.2367,0.8705,0.8589,0.8804,False,no trigger,0.0,0.0,T6+T7,0.8782,0.0083,0.0605,,,False
+c,(c) Drift-triggered,T10,r(T6-T7),T6+T7,0.8696,0.8502,0.8872,0.6541,0.0152,0.1858,0.1773,0.2197,0.8725,0.8646,0.8862,False,no trigger,0.0,0.0,T6+T7,0.8782,0.0086,0.0615,,,False
+c,(c) Drift-triggered,T11,r(T6-T7),T6+T7,0.8791,0.8614,0.8948,0.6661,0.0157,0.1938,0.1987,0.228,0.8752,0.8647,0.8864,False,no trigger,0.0,0.0,T6+T7,0.8782,-0.001,0.0735,,,False
+c,(c) Drift-triggered,T12,r(T6-T7),T6+T7,0.8832,0.8666,0.8994,0.6712,0.0113,0.1922,0.1957,0.229,0.876,0.8657,0.8883,False,horizon end,0.0,0.0,T6+T7,0.8782,-0.0051,0.1026,video_minutes_per_week,,False

@@ -1,0 +1,15 @@
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.9.0
+joblib==1.5.3
+matplotlib==3.11.1
+torch==2.14.0
+torchvision==0.29.0
+onnx==1.22.0
+onnxruntime==1.30.0
+fastapi==0.139.0
+uvicorn==0.51.0
+httpx==0.28.1
+pydantic==2.13.4
+pillow==12.3.0

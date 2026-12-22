@@ -1,0 +1,1685 @@
+{
+  "title": "S3 - LibraryVision edge vs cloud inference timing",
+  "question": "Where should LibraryVision scan tagging run - on the scanner, on the campus edge server or on a cloud GPU (raw or edge-resized upload) - judged by end-to-end latency, upstream bandwidth and WAN-outage behaviour, and how much does INT8 quantisation speed up CPU inference?",
+  "setup": {
+    "models": "torchvision mobilenet_v3_small and resnet50, weights=None (random init, seeded) - timing only",
+    "export": "torch.onnx.export legacy TorchScript exporter (dynamo=False because onnxscript is not installed), opset 17; static input 1x3x224x224 for batch-1 latency, dynamic batch axis for throughput",
+    "quantization": "onnxruntime.quantization.quantize_static (QDQ, S8S8, per-channel, MinMax) after quant_pre_process; fallback quantize_dynamic if static fails (method recorded per model)",
+    "runtime": {
+      "onnxruntime": "1.30.0",
+      "torch": "2.14.0",
+      "torchvision": "0.29.0",
+      "onnx": "1.22.0",
+      "provider": "CPUExecutionProvider",
+      "onnxruntime_telemetry": "disabled",
+      "session": "graph optimisation ALL, inter_op_num_threads=1, sequential; intra_op 1 or 4"
+    },
+    "benchmark_protocol": {
+      "batch1_warmup": 20,
+      "batch1_runs": 200,
+      "threads": [
+        1,
+        4
+      ],
+      "threads_meaning": {
+        "1": "edge device proxy",
+        "4": "campus edge server proxy"
+      },
+      "batch1_interleaving": "200 timed runs per configuration in 4 blocks of 50, configuration order alternating per block, 2 untimed re-warm runs per block",
+      "batch32_warmup": 3,
+      "batch32_runs": 15,
+      "batch32_threads": 4,
+      "batch32_interleaving": "3 blocks of 5, 1 untimed re-warm batch per block",
+      "timer": "time.perf_counter_ns around InferenceSession.run"
+    },
+    "monte_carlo": {
+      "requests_per_scenario": 10000,
+      "edge_model": "mobilenet_v3_small INT8 (static QDQ)",
+      "rng_streams": [
+        "s3_torch_init",
+        "s3_calib_images",
+        "s3_bench_input",
+        "s3_fidelity",
+        "s3_scans",
+        "s3_mc_A",
+        "s3_mc_B",
+        "s3_mc_C",
+        "s3_mc_D",
+        "s3_outages"
+      ],
+      "scenario_paths": {
+        "A": "device: resize + normalise (x3.5) -> INT8 1-thread inference (x3.5)",
+        "B": "device: resize + JPEG encode (x3.5) -> 28 KB over 300 Mbps LAN + LAN RTT -> edge: JPEG decode + normalise + INT8 4-thread inference",
+        "C": "2400 KB raw JPEG over per-device uplink + cloud RTT -> cloud: decode + resize + normalise -> GPU 4.0 ms",
+        "D": "device: resize + JPEG encode (x3.5) -> 28 KB over per-device uplink + cloud RTT -> cloud: JPEG decode + normalise -> GPU 4.0 ms"
+      }
+    },
+    "assumptions_used": {
+      "network.rtt_campus_to_cloud_ms": {
+        "value": {
+          "dist": "lognormal",
+          "median": 48,
+          "p95": 115
+        },
+        "status": "assumption",
+        "note": "Faisalabad to nearest Middle East / India region"
+      },
+      "network.rtt_lan_edge_ms": {
+        "value": {
+          "dist": "lognormal",
+          "median": 2.0,
+          "p95": 6.0
+        },
+        "status": "assumption"
+      },
+      "network.uplink_per_device_mbps": {
+        "value": {
+          "dist": "lognormal",
+          "median": 18,
+          "p95_low": 4
+        },
+        "status": "assumption",
+        "note": "effective per-device share of the campus uplink at busy times"
+      },
+      "network.lan_mbps": {
+        "value": 300,
+        "unit": "Mbps effective LAN to edge server",
+        "status": "assumption"
+      },
+      "network.wan_outages_per_month": {
+        "value": 3,
+        "unit": "outages (Poisson mean)",
+        "status": "assumption"
+      },
+      "network.wan_outage_duration_min": {
+        "value": {
+          "dist": "lognormal",
+          "median": 35,
+          "p95": 240
+        },
+        "status": "assumption"
+      },
+      "images.raw_scan_kb": {
+        "value": 2400,
+        "unit": "KB per scanned page/cover (300 dpi JPEG)",
+        "status": "assumption"
+      },
+      "images.edge_resized_kb": {
+        "value": 28,
+        "unit": "KB at 224x224 JPEG after edge preprocessing",
+        "status": "assumption"
+      },
+      "images.images_per_day": {
+        "value": 3000,
+        "unit": "library scans per day",
+        "status": "assumption"
+      },
+      "images.cloud_gpu_cnn_latency_ms": {
+        "value": 4.0,
+        "unit": "ms per image, MobileNet-class CNN on L4 batch 1",
+        "status": "illustrative"
+      },
+      "images.pi5_slowdown_vs_laptop_1thread": {
+        "value": 3.5,
+        "unit": "x slower than one M2 core (Raspberry Pi 5 class CPU)",
+        "status": "illustrative"
+      }
+    },
+    "derived_lognormal_sigma": {
+      "rtt_cloud": 0.5312,
+      "rtt_lan": 0.6679,
+      "uplink": 0.9144,
+      "outage_duration": 1.1705,
+      "method": "sigma = ln(p95/median)/1.645; uplink uses ln(median/p95_low)/1.645"
+    },
+    "prices": "none used in this simulation",
+    "extra_assumptions": [
+      {
+        "name": "units",
+        "value": "1 KB = 1,000 bytes; 1 MB = 10^6 bytes; 1 Mbps = 10^6 bit/s",
+        "status": "assumption"
+      },
+      {
+        "name": "uplink p95_low meaning",
+        "value": "5th percentile of per-device uplink (95 % of draws are faster)",
+        "status": "assumption"
+      },
+      {
+        "name": "device preprocessing slowdown",
+        "value": "resize/normalise/JPEG-encode on the scanner use the same 3.5x Pi-5 factor as inference (same CPU)",
+        "status": "illustrative"
+      },
+      {
+        "name": "server-side CPU steps",
+        "value": "JPEG decode/resize/normalise on the edge server and in the cloud take the laptop single-thread time (one edge/cloud vCPU ~ one M2 core)",
+        "status": "assumption"
+      },
+      {
+        "name": "connections",
+        "value": "warm keep-alive HTTPS: network time = RTT + size/bandwidth; no TCP/TLS handshake or slow start",
+        "status": "assumption"
+      },
+      {
+        "name": "queueing / cold start",
+        "value": "no queueing at edge or cloud (about 0.035 scans/s on average); warm GPU endpoint; constant GPU latency",
+        "status": "assumption"
+      },
+      {
+        "name": "compute sampling",
+        "value": "Monte Carlo compute times resampled from the 200 measured runs (median = measured median); point values median x factor also reported",
+        "status": "assumption"
+      },
+      {
+        "name": "preprocessing",
+        "value": "resize to 224x224 (aspect not kept), PIL bilinear with antialias; JPEG quality 90; 6 full-size synthetic scans (pages and covers) generated before timing, one untimed warm-up call per operation per image",
+        "status": "assumption"
+      },
+      {
+        "name": "INT8 calibration",
+        "value": "32 synthetic scan-like images, MinMax",
+        "status": "assumption"
+      },
+      {
+        "name": "batch-32 throughput",
+        "value": "3 warm-up + 15 timed batches at 4 threads",
+        "status": "assumption"
+      },
+      {
+        "name": "interleaved timing",
+        "value": "timed runs split into blocks (4 for batch 1, 3 for batch 32) alternating across configurations, with untimed re-warm runs per block",
+        "status": "assumption"
+      },
+      {
+        "name": "outage simulation",
+        "value": "10,000 months of 30 days; scans arrive evenly over 24 h (Poisson, images_per_day/1440 per min); FIFO store-and-forward; backlog drains at the median uplink (18 Mbps); outage minutes summed per month",
+        "status": "assumption"
+      },
+      {
+        "name": "scanning hours",
+        "value": "8 h/day (only for the average-Mbps context)",
+        "status": "assumption"
+      },
+      {
+        "name": "campus uplink",
+        "value": "1000 Mbps shared (SPEC section 1)",
+        "status": "assumption"
+      }
+    ]
+  },
+  "results": {
+    "machine": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.11.9",
+      "processor": "arm",
+      "cpu": "Apple M2",
+      "cores": 8,
+      "ram_gb": 24,
+      "label": "MacBook Air (Apple M2) laptop \u2014 local measurement, not a cloud machine"
+    },
+    "benchmark_conditions": {
+      "loadavg_before": [
+        4.09,
+        4.22,
+        3.8
+      ],
+      "loadavg_after": [
+        6.38,
+        4.9,
+        4.08
+      ],
+      "contention_monitor": {
+        "samples": 37,
+        "interval_s": 2.0,
+        "other_busy_cpu_pct_max": 281.8,
+        "other_busy_cpu_pct_mean": 112.0,
+        "other_sims_seen": []
+      },
+      "health_probe_resnet50_int8_4t_median_ms": {
+        "before": 8.644,
+        "after": 9.645,
+        "drift_pct": 11.6
+      },
+      "note": "1/5/15-min load averages (they include this benchmark's own threads); contention_monitor samples other processes' CPU use during the onnxruntime and PIL timing phases; timed runs are interleaved across configurations in blocks so any background load affects FP32 and INT8 alike"
+    },
+    "models": {
+      "mobilenet_v3_small": {
+        "display": "MobileNetV3-small",
+        "params_million": 2.543,
+        "file_mb": {
+          "fp32_static": 10.15,
+          "fp32_dynamic": 10.15,
+          "int8_static": 2.91,
+          "int8_dynamic": 2.91
+        },
+        "sha256_12": {
+          "fp32_static": "f760f33593f7",
+          "fp32_dynamic": "71c28e9c9024",
+          "int8_static": "61dc6bd03aec",
+          "int8_dynamic": "2d9783510b26"
+        },
+        "quantization": {
+          "batch1_model": {
+            "notes": [],
+            "pre_process": "quant_pre_process (shape inference + basic graph optimisation)",
+            "method": "static",
+            "detail": "static QDQ, signed INT8 activations and weights (S8S8), per-channel weights, MinMax calibration on 32 synthetic scan images",
+            "int8_graph_ops": {
+              "DequantizeLinear": 236,
+              "QuantizeLinear": 128,
+              "Conv": 52,
+              "HardSigmoid": 28,
+              "Mul": 28,
+              "GlobalAveragePool": 10,
+              "Add": 6,
+              "Gemm": 2,
+              "Flatten": 1
+            }
+          },
+          "dynamic_batch_model": {
+            "notes": [],
+            "pre_process": "quant_pre_process (shape inference + basic graph optimisation)",
+            "method": "static",
+            "detail": "static QDQ, signed INT8 activations and weights (S8S8), per-channel weights, MinMax calibration on 32 synthetic scan images",
+            "int8_graph_ops": {
+              "DequantizeLinear": 236,
+              "QuantizeLinear": 128,
+              "Conv": 52,
+              "HardSigmoid": 28,
+              "Mul": 28,
+              "GlobalAveragePool": 10,
+              "Add": 6,
+              "Gemm": 2,
+              "Flatten": 1
+            }
+          }
+        },
+        "latency_ms": {
+          "fp32": {
+            "1": {
+              "median": 5.019,
+              "p95": 5.448,
+              "p99": 6.034,
+              "mean": 5.126,
+              "min": 4.867,
+              "max": 14.703,
+              "n": 200
+            },
+            "4": {
+              "median": 1.853,
+              "p95": 2.801,
+              "p99": 3.883,
+              "mean": 2.09,
+              "min": 1.777,
+              "max": 6.619,
+              "n": 200
+            }
+          },
+          "int8": {
+            "1": {
+              "median": 1.467,
+              "p95": 1.646,
+              "p99": 1.892,
+              "mean": 1.509,
+              "min": 1.45,
+              "max": 2.255,
+              "n": 200
+            },
+            "4": {
+              "median": 0.914,
+              "p95": 1.206,
+              "p99": 1.343,
+              "mean": 0.945,
+              "min": 0.898,
+              "max": 1.542,
+              "n": 200
+            }
+          }
+        },
+        "speedup_int8_vs_fp32": {
+          "1": 3.42,
+          "4": 2.03
+        },
+        "throughput_b32_4threads": {
+          "fp32": {
+            "batch": 32,
+            "threads": 4,
+            "batch_ms": {
+              "median": 58.06,
+              "p95": 74.46,
+              "p99": 74.64,
+              "mean": 59.61,
+              "min": 48.26,
+              "max": 74.69,
+              "n": 15
+            },
+            "img_per_s_median": 551.2,
+            "img_per_s_mean": 536.8
+          },
+          "int8": {
+            "batch": 32,
+            "threads": 4,
+            "batch_ms": {
+              "median": 22.79,
+              "p95": 43.62,
+              "p99": 51.31,
+              "mean": 27.89,
+              "min": 21.31,
+              "max": 53.24,
+              "n": 15
+            },
+            "img_per_s_median": 1404.0,
+            "img_per_s_mean": 1147.2
+          }
+        },
+        "throughput_gain_int8": 2.55,
+        "pi5_projection_ms_illustrative": {
+          "fp32": 17.57,
+          "int8": 5.13
+        },
+        "int8_output_sanity_check": {
+          "cosine_similarity_mean": 0.9974,
+          "cosine_similarity_min": 0.9913,
+          "relative_l2_error_mean": 0.0625,
+          "fp32_logit_l2_norm_median": 2.885e-08,
+          "top1_agreement": "8/8",
+          "n_images": 8,
+          "note": "Sanity check of the quantised graph only. Random weights: says nothing about real accuracy. The untrained network has vanishing activations (tiny FP32 logits, BatchNorm is identity in eval mode before training); this does not change timing."
+        }
+      },
+      "resnet50": {
+        "display": "ResNet-50",
+        "params_million": 25.557,
+        "file_mb": {
+          "fp32_static": 102.06,
+          "fp32_dynamic": 102.06,
+          "int8_static": 26.08,
+          "int8_dynamic": 26.08
+        },
+        "sha256_12": {
+          "fp32_static": "3ea5554a09c0",
+          "fp32_dynamic": "626cbfb3387d",
+          "int8_static": "1f68b2c18746",
+          "int8_dynamic": "c479fead4340"
+        },
+        "quantization": {
+          "batch1_model": {
+            "notes": [],
+            "pre_process": "quant_pre_process (shape inference + basic graph optimisation)",
+            "method": "static",
+            "detail": "static QDQ, signed INT8 activations and weights (S8S8), per-channel weights, MinMax calibration on 32 synthetic scan images",
+            "int8_graph_ops": {
+              "DequantizeLinear": 182,
+              "QuantizeLinear": 74,
+              "Conv": 53,
+              "Add": 16,
+              "Flatten": 1,
+              "Gemm": 1,
+              "GlobalAveragePool": 1,
+              "MaxPool": 1
+            }
+          },
+          "dynamic_batch_model": {
+            "notes": [],
+            "pre_process": "quant_pre_process (shape inference + basic graph optimisation)",
+            "method": "static",
+            "detail": "static QDQ, signed INT8 activations and weights (S8S8), per-channel weights, MinMax calibration on 32 synthetic scan images",
+            "int8_graph_ops": {
+              "DequantizeLinear": 182,
+              "QuantizeLinear": 74,
+              "Conv": 53,
+              "Add": 16,
+              "Flatten": 1,
+              "Gemm": 1,
+              "GlobalAveragePool": 1,
+              "MaxPool": 1
+            }
+          }
+        },
+        "latency_ms": {
+          "fp32": {
+            "1": {
+              "median": 94.584,
+              "p95": 107.132,
+              "p99": 119.204,
+              "mean": 97.001,
+              "min": 93.531,
+              "max": 212.187,
+              "n": 200
+            },
+            "4": {
+              "median": 31.584,
+              "p95": 36.303,
+              "p99": 48.388,
+              "mean": 32.547,
+              "min": 30.143,
+              "max": 62.22,
+              "n": 200
+            }
+          },
+          "int8": {
+            "1": {
+              "median": 23.431,
+              "p95": 24.835,
+              "p99": 26.452,
+              "mean": 23.699,
+              "min": 23.201,
+              "max": 33.275,
+              "n": 200
+            },
+            "4": {
+              "median": 8.709,
+              "p95": 8.944,
+              "p99": 10.096,
+              "mean": 8.735,
+              "min": 8.397,
+              "max": 18.251,
+              "n": 200
+            }
+          }
+        },
+        "speedup_int8_vs_fp32": {
+          "1": 4.04,
+          "4": 3.63
+        },
+        "throughput_b32_4threads": {
+          "fp32": {
+            "batch": 32,
+            "threads": 4,
+            "batch_ms": {
+              "median": 1071.79,
+              "p95": 1202.18,
+              "p99": 1218.47,
+              "mean": 1084.24,
+              "min": 1020.06,
+              "max": 1222.54,
+              "n": 15
+            },
+            "img_per_s_median": 29.9,
+            "img_per_s_mean": 29.5
+          },
+          "int8": {
+            "batch": 32,
+            "threads": 4,
+            "batch_ms": {
+              "median": 288.86,
+              "p95": 372.97,
+              "p99": 451.63,
+              "mean": 303.74,
+              "min": 277.92,
+              "max": 471.3,
+              "n": 15
+            },
+            "img_per_s_median": 110.8,
+            "img_per_s_mean": 105.4
+          }
+        },
+        "throughput_gain_int8": 3.71,
+        "pi5_projection_ms_illustrative": {
+          "fp32": 331.04,
+          "int8": 82.01
+        },
+        "int8_output_sanity_check": {
+          "cosine_similarity_mean": 0.9997,
+          "cosine_similarity_min": 0.9996,
+          "relative_l2_error_mean": 0.0253,
+          "fp32_logit_l2_norm_median": 544.7,
+          "top1_agreement": "8/8",
+          "n_images": 8,
+          "note": "Sanity check of the quantised graph only. Random weights: says nothing about real accuracy."
+        }
+      }
+    },
+    "preprocessing_ms": {
+      "resize": {
+        "median": 7.571,
+        "p95": 7.982,
+        "p99": 12.71,
+        "mean": 7.823,
+        "min": 7.449,
+        "max": 14.586,
+        "n": 30
+      },
+      "normalise": {
+        "median": 0.794,
+        "p95": 0.857,
+        "p99": 0.901,
+        "mean": 0.805,
+        "min": 0.767,
+        "max": 0.904,
+        "n": 60
+      },
+      "jpeg_encode_224": {
+        "median": 0.126,
+        "p95": 0.142,
+        "p99": 0.156,
+        "mean": 0.125,
+        "min": 0.108,
+        "max": 0.162,
+        "n": 60
+      },
+      "jpeg_decode_224": {
+        "median": 0.173,
+        "p95": 0.206,
+        "p99": 0.22,
+        "mean": 0.171,
+        "min": 0.136,
+        "max": 0.228,
+        "n": 60
+      },
+      "decode_raw_resize": {
+        "median": 28.718,
+        "p95": 32.543,
+        "p99": 32.702,
+        "mean": 29.277,
+        "min": 26.387,
+        "max": 32.741,
+        "n": 18
+      }
+    },
+    "preprocessing_meaning": {
+      "resize": "PIL resize 2400x3200 RGB -> 224x224 (bilinear, antialiased)",
+      "normalise": "uint8 224x224 -> float32 NCHW, ImageNet mean/std",
+      "jpeg_encode_224": "JPEG encode of the 224x224 copy (quality 90)",
+      "jpeg_decode_224": "JPEG decode of the 224x224 copy",
+      "decode_raw_resize": "decode the full 2400x3200 JPEG + resize to 224x224 (cloud path C)"
+    },
+    "synthetic_jpeg_kb": {
+      "raw_2400x3200": {
+        "median": 1526.6,
+        "p95": 2270.4,
+        "p99": 2279.6,
+        "mean": 1654.1,
+        "min": 1149.8,
+        "max": 2281.9,
+        "n": 6
+      },
+      "resized_224": {
+        "median": 13.37,
+        "p95": 16.87,
+        "p99": 16.95,
+        "mean": 13.72,
+        "min": 10.36,
+        "max": 16.96,
+        "n": 6
+      },
+      "assumption_raw_kb": 2400,
+      "assumption_resized_kb": 28,
+      "note": "sanity check only; transfer times use the assumption sizes"
+    },
+    "point_estimates_ms": {
+      "A_inference_median_x_slowdown": 5.136,
+      "A_preprocessing_median_x_slowdown": 29.275,
+      "A_preprocessing_unscaled_laptop": 8.364,
+      "B_inference_median_4t": 0.914,
+      "C_upload_at_median_uplink": 1066.67,
+      "D_upload_at_median_uplink": 12.44,
+      "B_lan_transfer": 0.747
+    },
+    "scenarios": {
+      "A": {
+        "name": "On device / scanner (Pi-5-class)",
+        "tier": "device",
+        "inference_runs_on": "scanner CPU (Raspberry Pi 5 class, 1 core)",
+        "our_design": false,
+        "latency_ms": {
+          "p1": 33.92,
+          "p5": 34.0,
+          "p25": 34.27,
+          "p50": 34.58,
+          "p75": 34.94,
+          "p95": 36.57,
+          "p99": 59.16,
+          "mean": 35.4
+        },
+        "component_means_ms": {
+          "device_preprocessing": 30.114,
+          "upload_transfer": 0.0,
+          "network_rtt": 0.0,
+          "server_preprocessing": 0.0,
+          "inference": 5.284
+        },
+        "needs_wan": false,
+        "wan_upload_kb_per_scan": 0.0,
+        "wan_upstream_mb_per_day": 0.0,
+        "wan_upstream_gb_per_month": 0.0,
+        "avg_mbps_over_24h": 0.0,
+        "avg_mbps_over_scanning_hours": 0.0,
+        "share_of_campus_uplink_pct_during_scanning_hours": 0.0,
+        "lan_mb_per_day_to_edge": 0.0
+      },
+      "B": {
+        "name": "Campus edge server",
+        "tier": "edge",
+        "inference_runs_on": "campus edge server CPU (4 threads)",
+        "our_design": true,
+        "latency_ms": {
+          "p1": 29.8,
+          "p5": 30.16,
+          "p25": 30.92,
+          "p50": 31.77,
+          "p75": 33.11,
+          "p95": 38.03,
+          "p99": 57.11,
+          "mean": 33.01
+        },
+        "component_means_ms": {
+          "device_preprocessing": 27.849,
+          "upload_transfer": 0.747,
+          "network_rtt": 2.494,
+          "server_preprocessing": 0.976,
+          "inference": 0.947
+        },
+        "needs_wan": false,
+        "wan_upload_kb_per_scan": 0.0,
+        "wan_upstream_mb_per_day": 0.0,
+        "wan_upstream_gb_per_month": 0.0,
+        "avg_mbps_over_24h": 0.0,
+        "avg_mbps_over_scanning_hours": 0.0,
+        "share_of_campus_uplink_pct_during_scanning_hours": 0.0,
+        "lan_mb_per_day_to_edge": 84.0
+      },
+      "C": {
+        "name": "Cloud GPU, raw upload",
+        "tier": "cloud",
+        "inference_runs_on": "cloud L4 GPU",
+        "our_design": false,
+        "latency_ms": {
+          "p1": 217.53,
+          "p5": 325.86,
+          "p25": 669.27,
+          "p50": 1160.68,
+          "p75": 2083.93,
+          "p95": 4743.39,
+          "p99": 8477.22,
+          "mean": 1689.66
+        },
+        "component_means_ms": {
+          "device_preprocessing": 0.0,
+          "upload_transfer": 1600.263,
+          "network_rtt": 55.282,
+          "server_preprocessing": 30.116,
+          "inference": 4.0
+        },
+        "needs_wan": true,
+        "wan_upload_kb_per_scan": 2400.0,
+        "wan_upstream_mb_per_day": 7200.0,
+        "wan_upstream_gb_per_month": 216.0,
+        "avg_mbps_over_24h": 0.6667,
+        "avg_mbps_over_scanning_hours": 2.0,
+        "share_of_campus_uplink_pct_during_scanning_hours": 0.2,
+        "lan_mb_per_day_to_edge": 0.0
+      },
+      "D": {
+        "name": "Cloud GPU, edge-preprocessed",
+        "tier": "cloud",
+        "inference_runs_on": "cloud L4 GPU",
+        "our_design": false,
+        "latency_ms": {
+          "p1": 54.14,
+          "p5": 62.47,
+          "p25": 80.94,
+          "p50": 99.22,
+          "p75": 124.46,
+          "p95": 176.86,
+          "p99": 238.29,
+          "mean": 107.14
+        },
+        "component_means_ms": {
+          "device_preprocessing": 27.745,
+          "upload_transfer": 19.356,
+          "network_rtt": 55.058,
+          "server_preprocessing": 0.976,
+          "inference": 4.0
+        },
+        "needs_wan": true,
+        "wan_upload_kb_per_scan": 28.0,
+        "wan_upstream_mb_per_day": 84.0,
+        "wan_upstream_gb_per_month": 2.52,
+        "avg_mbps_over_24h": 0.0078,
+        "avg_mbps_over_scanning_hours": 0.0233,
+        "share_of_campus_uplink_pct_during_scanning_hours": 0.002,
+        "lan_mb_per_day_to_edge": 0.0
+      }
+    },
+    "ratios": {
+      "C_over_B_p50": 36.5,
+      "D_over_B_p50": 3.12,
+      "C_over_D_p50": 11.7,
+      "raw_over_resized_bytes": 85.7
+    },
+    "sensitivity_synthetic_jpeg_sizes": {
+      "note": "same Monte Carlo draws; only the uploaded size changes to the median JPEG size of the synthetic scans (q90)",
+      "label": "modelled (assumption)",
+      "C": {
+        "upload_kb": 1526.6,
+        "assumed_kb": 2400,
+        "p50_ms": 772.6,
+        "p95_ms": 3046.7,
+        "p99_ms": 5420.9,
+        "C_over_B_p50": 24.3
+      },
+      "D": {
+        "upload_kb": 13.4,
+        "assumed_kb": 28,
+        "p50_ms": 90.1,
+        "p95_ms": 159.2,
+        "p99_ms": 209.4
+      }
+    },
+    "wan_outage": {
+      "months_simulated": 10000,
+      "outages_simulated": 30002,
+      "outages_per_month_mean": 3.0,
+      "months_with_outage_pct": 94.94,
+      "outage_duration_min": {
+        "median": 35.3,
+        "p95": 237.2,
+        "p99": 507.7,
+        "mean": 68.3,
+        "min": 0.2,
+        "max": 2539.3,
+        "n": 30002
+      },
+      "downtime_min_per_month": {
+        "median": 143.2,
+        "p95": 605.2,
+        "p99": 1039.3,
+        "mean": 205.0,
+        "min": 0.0,
+        "max": 2859.7,
+        "n": 10000
+      },
+      "wan_availability_pct": 99.526,
+      "scans_per_month": 90000,
+      "scans_hit_per_month_C_D": {
+        "median": 296.0,
+        "p95": 1259.1,
+        "p99": 2174.1,
+        "mean": 427.1,
+        "min": 0.0,
+        "max": 6047.0,
+        "n": 10000
+      },
+      "scans_hit_pct_of_month_C_D": 0.475,
+      "scans_hit_per_month_A_B": 0,
+      "drain_rate_mbps": 18,
+      "backlog_mb_per_outage": {
+        "C": {
+          "median": 177.6,
+          "p95": 1195.2,
+          "p99": 2520.0,
+          "mean": 341.7,
+          "min": 0.0,
+          "max": 12842.4,
+          "n": 30002
+        },
+        "D": {
+          "median": 2.1,
+          "p95": 13.9,
+          "p99": 29.4,
+          "mean": 4.0,
+          "min": 0.0,
+          "max": 149.8,
+          "n": 30002
+        }
+      },
+      "backlog_drain_s_per_outage": {
+        "C": {
+          "median": 78.9,
+          "p95": 531.2,
+          "p99": 1120.0,
+          "mean": 151.8,
+          "min": 0.0,
+          "max": 5707.7,
+          "n": 30002
+        },
+        "D": {
+          "median": 0.9,
+          "p95": 6.2,
+          "p99": 13.1,
+          "mean": 1.8,
+          "min": 0.0,
+          "max": 66.6,
+          "n": 30002
+        }
+      },
+      "queued_scan_extra_delay_min": {
+        "C": {
+          "median": 58.2,
+          "p95": 464.8,
+          "p99": 952.4,
+          "mean": 123.3,
+          "min": 0.0,
+          "max": 2539.3,
+          "n": 4271053
+        },
+        "D": {
+          "median": 54.5,
+          "p95": 454.6,
+          "p99": 939.4,
+          "mean": 118.9,
+          "min": 0.0,
+          "max": 2539.3,
+          "n": 4271053
+        }
+      }
+    },
+    "runtime_s": {
+      "synthetic_inputs": 0.67,
+      "export_and_quantize": 11.18,
+      "onnxruntime_benchmarks": 70.23,
+      "pil_preprocessing": 3.11,
+      "figures": 0.59,
+      "total": 88.4
+    },
+    "network_check": {
+      "onnxruntime_telemetry": "disabled (ORT_DISABLE_TELEMETRY=1 before import + ort.disable_telemetry_events())",
+      "internet_sockets_open_at_end": 0,
+      "note": "no network calls by this script; torchvision weights=None (no downloads)"
+    }
+  },
+  "chart_data": {
+    "s3_latency_scenarios": {
+      "type": "horizontal box plot, log x-axis (ms)",
+      "categories": [
+        "On device / scanner (Pi-5-class)",
+        "Campus edge server",
+        "Cloud GPU, raw upload",
+        "Cloud GPU, edge-preprocessed"
+      ],
+      "ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "tiers": [
+        "device",
+        "edge",
+        "cloud",
+        "cloud"
+      ],
+      "colors": [
+        "#D97706",
+        "#0D9488",
+        "#2563EB",
+        "#2563EB"
+      ],
+      "highlight": "B",
+      "highlight_color": "#D32A2A",
+      "box": {
+        "A": {
+          "p5": 34.0,
+          "p25": 34.27,
+          "p50": 34.58,
+          "p75": 34.94,
+          "p95": 36.57,
+          "p99": 59.16
+        },
+        "B": {
+          "p5": 30.16,
+          "p25": 30.92,
+          "p50": 31.77,
+          "p75": 33.11,
+          "p95": 38.03,
+          "p99": 57.11
+        },
+        "C": {
+          "p5": 325.86,
+          "p25": 669.27,
+          "p50": 1160.68,
+          "p75": 2083.93,
+          "p95": 4743.39,
+          "p99": 8477.22
+        },
+        "D": {
+          "p5": 62.47,
+          "p25": 80.94,
+          "p50": 99.22,
+          "p75": 124.46,
+          "p95": 176.86,
+          "p99": 238.29
+        }
+      },
+      "quantiles_pct": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "quantiles_ms": {
+        "A": [
+          33.84,
+          33.92,
+          33.94,
+          33.97,
+          33.98,
+          34.0,
+          34.01,
+          34.03,
+          34.04,
+          34.05,
+          34.07,
+          34.08,
+          34.1,
+          34.11,
+          34.13,
+          34.14,
+          34.16,
+          34.17,
+          34.18,
+          34.19,
+          34.21,
+          34.22,
+          34.23,
+          34.24,
+          34.26,
+          34.27,
+          34.28,
+          34.3,
+          34.31,
+          34.32,
+          34.33,
+          34.35,
+          34.36,
+          34.37,
+          34.38,
+          34.39,
+          34.4,
+          34.41,
+          34.42,
+          34.44,
+          34.45,
+          34.46,
+          34.48,
+          34.49,
+          34.5,
+          34.51,
+          34.53,
+          34.54,
+          34.55,
+          34.56,
+          34.58,
+          34.59,
+          34.6,
+          34.61,
+          34.63,
+          34.64,
+          34.65,
+          34.66,
+          34.67,
+          34.68,
+          34.69,
+          34.7,
+          34.72,
+          34.73,
+          34.75,
+          34.76,
+          34.78,
+          34.79,
+          34.81,
+          34.83,
+          34.85,
+          34.87,
+          34.89,
+          34.91,
+          34.92,
+          34.94,
+          34.96,
+          34.98,
+          35.0,
+          35.03,
+          35.06,
+          35.08,
+          35.11,
+          35.14,
+          35.18,
+          35.2,
+          35.25,
+          35.29,
+          35.34,
+          35.4,
+          35.49,
+          35.62,
+          35.97,
+          36.28,
+          36.4,
+          36.57,
+          36.86,
+          37.99,
+          58.98,
+          59.16,
+          61.81
+        ],
+        "B": [
+          29.31,
+          29.8,
+          29.93,
+          30.02,
+          30.1,
+          30.16,
+          30.22,
+          30.27,
+          30.31,
+          30.36,
+          30.4,
+          30.44,
+          30.49,
+          30.52,
+          30.55,
+          30.59,
+          30.63,
+          30.67,
+          30.7,
+          30.73,
+          30.76,
+          30.79,
+          30.83,
+          30.86,
+          30.89,
+          30.92,
+          30.95,
+          30.98,
+          31.02,
+          31.05,
+          31.08,
+          31.1,
+          31.14,
+          31.16,
+          31.2,
+          31.23,
+          31.27,
+          31.31,
+          31.34,
+          31.37,
+          31.41,
+          31.43,
+          31.47,
+          31.5,
+          31.54,
+          31.58,
+          31.61,
+          31.64,
+          31.68,
+          31.73,
+          31.77,
+          31.8,
+          31.85,
+          31.88,
+          31.92,
+          31.97,
+          32.01,
+          32.05,
+          32.1,
+          32.14,
+          32.18,
+          32.23,
+          32.28,
+          32.33,
+          32.39,
+          32.44,
+          32.5,
+          32.55,
+          32.62,
+          32.69,
+          32.75,
+          32.82,
+          32.89,
+          32.95,
+          33.04,
+          33.11,
+          33.18,
+          33.27,
+          33.35,
+          33.45,
+          33.54,
+          33.64,
+          33.76,
+          33.87,
+          34.0,
+          34.16,
+          34.3,
+          34.49,
+          34.69,
+          34.94,
+          35.17,
+          35.47,
+          35.87,
+          36.34,
+          37.0,
+          38.03,
+          40.32,
+          55.09,
+          55.93,
+          57.11,
+          72.94
+        ],
+        "C": [
+          94.64,
+          217.53,
+          245.34,
+          277.55,
+          301.93,
+          325.86,
+          348.07,
+          370.76,
+          388.73,
+          405.67,
+          422.77,
+          438.4,
+          456.08,
+          471.04,
+          489.04,
+          503.54,
+          523.67,
+          538.15,
+          554.36,
+          569.36,
+          585.03,
+          599.79,
+          618.86,
+          635.85,
+          653.64,
+          669.27,
+          687.3,
+          705.43,
+          724.07,
+          738.21,
+          755.32,
+          769.0,
+          787.3,
+          803.88,
+          823.68,
+          843.14,
+          862.72,
+          881.74,
+          903.18,
+          919.77,
+          939.05,
+          959.98,
+          981.55,
+          1001.03,
+          1025.09,
+          1049.54,
+          1069.81,
+          1093.2,
+          1112.84,
+          1134.39,
+          1160.68,
+          1184.23,
+          1210.51,
+          1231.11,
+          1259.46,
+          1288.31,
+          1312.78,
+          1344.63,
+          1374.48,
+          1407.9,
+          1437.26,
+          1472.34,
+          1504.62,
+          1538.15,
+          1568.96,
+          1611.41,
+          1651.75,
+          1690.71,
+          1734.21,
+          1775.38,
+          1828.89,
+          1874.47,
+          1924.45,
+          1977.45,
+          2022.0,
+          2083.93,
+          2150.77,
+          2213.61,
+          2269.9,
+          2336.37,
+          2416.64,
+          2497.99,
+          2568.73,
+          2664.28,
+          2751.42,
+          2849.96,
+          2934.74,
+          3043.27,
+          3163.15,
+          3309.23,
+          3482.31,
+          3653.27,
+          3890.97,
+          4135.9,
+          4428.53,
+          4743.39,
+          5179.03,
+          5839.1,
+          6797.92,
+          8477.22,
+          44577.22
+        ],
+        "D": [
+          45.39,
+          54.14,
+          57.15,
+          59.24,
+          60.94,
+          62.47,
+          63.8,
+          65.08,
+          66.17,
+          67.39,
+          68.28,
+          69.34,
+          70.24,
+          71.25,
+          72.04,
+          72.97,
+          73.75,
+          74.51,
+          75.3,
+          76.22,
+          76.93,
+          77.78,
+          78.58,
+          79.48,
+          80.24,
+          80.94,
+          81.69,
+          82.43,
+          83.1,
+          83.79,
+          84.41,
+          85.08,
+          85.79,
+          86.46,
+          87.06,
+          87.84,
+          88.67,
+          89.31,
+          89.85,
+          90.76,
+          91.46,
+          92.26,
+          93.06,
+          93.76,
+          94.48,
+          95.28,
+          96.02,
+          96.78,
+          97.49,
+          98.42,
+          99.22,
+          100.09,
+          100.87,
+          101.68,
+          102.48,
+          103.35,
+          104.24,
+          105.14,
+          106.11,
+          106.98,
+          107.84,
+          108.77,
+          109.64,
+          110.67,
+          111.68,
+          112.55,
+          113.65,
+          114.82,
+          115.9,
+          117.04,
+          118.14,
+          119.14,
+          120.57,
+          121.76,
+          122.98,
+          124.46,
+          125.86,
+          127.32,
+          128.74,
+          130.21,
+          131.63,
+          133.27,
+          135.1,
+          136.87,
+          138.72,
+          141.2,
+          143.81,
+          146.3,
+          148.95,
+          151.33,
+          154.93,
+          157.69,
+          162.01,
+          166.06,
+          170.88,
+          176.86,
+          183.68,
+          194.52,
+          209.05,
+          238.29,
+          547.07
+        ]
+      },
+      "label": "modelled end-to-end latency (10,000 simulated scans per option)"
+    },
+    "s3_latency_components": {
+      "type": "stacked bar (mean ms per component)",
+      "categories": [
+        "On device / scanner (Pi-5-class)",
+        "Campus edge server",
+        "Cloud GPU, raw upload",
+        "Cloud GPU, edge-preprocessed"
+      ],
+      "series": [
+        {
+          "name": "Device preprocessing",
+          "values": [
+            30.11,
+            27.85,
+            0.0,
+            27.75
+          ]
+        },
+        {
+          "name": "Upload transfer",
+          "values": [
+            0.0,
+            0.75,
+            1600.26,
+            19.36
+          ]
+        },
+        {
+          "name": "Network round trip",
+          "values": [
+            0.0,
+            2.49,
+            55.28,
+            55.06
+          ]
+        },
+        {
+          "name": "Server decode/normalise",
+          "values": [
+            0.0,
+            0.98,
+            30.12,
+            0.98
+          ]
+        },
+        {
+          "name": "Model inference",
+          "values": [
+            5.28,
+            0.95,
+            4.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    "s3_int8_speedup": {
+      "type": "grouped bars per model panel",
+      "categories": [
+        "1 thread (edge device proxy)",
+        "4 threads (campus edge server proxy)"
+      ],
+      "panels": [
+        {
+          "model": "MobileNetV3-small",
+          "series": [
+            {
+              "name": "FP32",
+              "color": "#64748B",
+              "median_ms": [
+                5.019,
+                1.853
+              ],
+              "p95_ms": [
+                5.448,
+                2.801
+              ]
+            },
+            {
+              "name": "INT8",
+              "color": "#D32A2A",
+              "median_ms": [
+                1.467,
+                0.914
+              ],
+              "p95_ms": [
+                1.646,
+                1.206
+              ]
+            }
+          ],
+          "speedup": [
+            3.42,
+            2.03
+          ],
+          "file_mb": {
+            "FP32": 10.15,
+            "INT8": 2.91
+          },
+          "throughput_b32_4t_img_per_s": {
+            "FP32": 551.2,
+            "INT8": 1404.0
+          }
+        },
+        {
+          "model": "ResNet-50",
+          "series": [
+            {
+              "name": "FP32",
+              "color": "#64748B",
+              "median_ms": [
+                94.584,
+                31.584
+              ],
+              "p95_ms": [
+                107.132,
+                36.303
+              ]
+            },
+            {
+              "name": "INT8",
+              "color": "#D32A2A",
+              "median_ms": [
+                23.431,
+                8.709
+              ],
+              "p95_ms": [
+                24.835,
+                8.944
+              ]
+            }
+          ],
+          "speedup": [
+            4.04,
+            3.63
+          ],
+          "file_mb": {
+            "FP32": 102.06,
+            "INT8": 26.08
+          },
+          "throughput_b32_4t_img_per_s": {
+            "FP32": 29.9,
+            "INT8": 110.8
+          }
+        }
+      ],
+      "label": "measured on a MacBook Air M2 laptop (local)"
+    },
+    "s3_bandwidth": {
+      "type": "bar (MB/day over the WAN)",
+      "categories": [
+        "On device / scanner (Pi-5-class)",
+        "Campus edge server",
+        "Cloud GPU, raw upload",
+        "Cloud GPU, edge-preprocessed"
+      ],
+      "values_mb_per_day": [
+        0.0,
+        0.0,
+        7200.0,
+        84.0
+      ],
+      "label": "assumption sizes x images_per_day"
+    },
+    "s3_wan_outage": {
+      "categories": [
+        "On device / scanner (Pi-5-class)",
+        "Campus edge server",
+        "Cloud GPU, raw upload",
+        "Cloud GPU, edge-preprocessed"
+      ],
+      "scans_hit_per_month_mean": [
+        0,
+        0,
+        427.1,
+        427.1
+      ],
+      "backlog_mb_p95_per_outage": [
+        0,
+        0,
+        1195.2,
+        13.9
+      ],
+      "label": "modelled (assumption)"
+    }
+  },
+  "figures": [
+    "s3_latency_scenarios",
+    "s3_int8_speedup"
+  ],
+  "tables": [
+    "s3_scenarios.csv",
+    "s3_models.csv"
+  ],
+  "key_findings": [
+    "Static INT8 quantisation cut MobileNetV3-small batch-1 latency on one M2 core from 5.0 to 1.5 ms (3.4x) and the file from 10.2 to 2.9 MB; ResNet-50 went from 95 to 23 ms (4.0x) and 102 to 26 MB.",
+    "On-device (A) and campus-edge (B) inference are close: p50 35 vs 32 ms, p95 37 vs 38 ms. In both, resizing the 2400x3200 scan on the Pi-5-class scanner (~30 ms) is the largest step, bigger than the INT8 model itself (5.3 ms on the Pi-5 proxy, 0.9 ms on the edge-server proxy), so a faster resize on the scanner would speed up A, B and D alike.",
+    "Uploading the raw 2.4 MB scan to a cloud GPU (C) takes 1.16 s at p50 and 4.7 s at p95, about 37x the edge option, because the per-device uplink dominates; resizing before upload (D) brings it to 99 ms p50 / 177 ms p95.",
+    "Edge preprocessing cuts upstream image traffic from 7.2 GB/day (C) to 84 MB/day (D), 86x less, for 3,000 scans/day; A and B send no image bytes over the WAN. Even raw upload averages only ~2.0 Mbps over an 8-hour scanning day (0.2% of the 1 Gbps campus link), so the cost of raw upload is per-scan latency, not link capacity.",
+    "Across 10,000 simulated months the WAN was down 205 min per month on average (p95 605 min): C and D would fail or queue about 427 scans per month, while A and B keep tagging. With store-and-forward, a 95th-percentile outage leaves a 1195 MB backlog for C versus 13.9 MB for D.",
+    "The edge server leaves headroom for larger models: ResNet-50 INT8 takes 8.7 ms on the 4-thread edge-server proxy versus ~82 ms projected for the Pi-5-class scanner."
+  ],
+  "limitations": [
+    "Random weights (weights=None) mean only timing and file size are evidence: FP32-vs-INT8 accuracy was not evaluated, and the INT8 output comparison only checks that the quantised graph reproduces the FP32 outputs.",
+    "All compute was measured on one shared, fanless MacBook Air M2 laptop with onnxruntime CPU: a 4-thread probe drifted +11.6% from the start to the end of the benchmark (other busy processes averaged 112% of a core), so absolute timings carry roughly +/-12% uncertainty; interleaving spreads drift and background load over the FP32 and INT8 runs, but the 4-thread figures are the most sensitive to it.",
+    "The Pi-5 scanner is an illustrative 3.5x scaling of one M2 core (also applied to its preprocessing) and the edge server is the same laptop at 4 threads; the INT8 speed-up relies on M2 INT8 kernels that a Pi 5 or an x86 server may not match.",
+    "Network time is RTT plus size/bandwidth on warm keep-alive connections (no TCP/TLS handshake or slow start), and the cloud GPU is a constant illustrative 4 ms on a warm endpoint with no cold start or queueing, all of which favour the cloud options C and D.",
+    "Edge and cloud CPU steps use laptop single-thread timings as proxies; our synthetic scans compressed to a median 1.5 MB instead of the assumed 2.4 MB, which would lower C's p50 to 0.77 s (still about 24x the edge option); and WAN outages assume scans arrive evenly over 24 h and ignore campus LAN, power or edge-server failures, which would also stop B."
+  ],
+  "labels": {
+    "measured_on_laptop": "measured on a MacBook Air M2 laptop (local): ONNX file sizes, onnxruntime CPU batch-1 latency (1 and 4 threads) and batch-32 throughput, PIL resize/JPEG/normalise timings, synthetic JPEG sizes, INT8 output sanity check",
+    "modelled": "modelled (assumption): network RTT/uplink/LAN transfer, edge/cloud CPU proxies, every end-to-end scenario latency (measured compute x illustrative factors + modelled network), bandwidth context, WAN-outage simulation",
+    "illustrative": "illustrative (assumptions.json): Pi-5 slowdown factor, cloud L4 GPU CNN latency",
+    "scenario_assumptions": "assumption (assumptions.json): images per day, scan sizes, outage frequency/duration",
+    "prices": "none used",
+    "accuracy": "not evaluated (random weights)"
+  },
+  "_meta": {
+    "key": "s3_edge_vs_cloud",
+    "generated": "2026-12-10 17:56:12",
+    "seed": 20261210
+  }
+}

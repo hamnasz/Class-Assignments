@@ -1,0 +1,19 @@
+factor,value,strategy,A_false_rollback_pct,B_detected_pct,B_detect_min_median,B_served_by_faulty_mean,B_served_by_faulty_p90,B_failed_mean
+per-check false-alarm level (alpha),0.05,Canary + auto-rollback,37.4,100.0,5.0,7.04,11.0,0.18
+per-check false-alarm level (alpha),0.05,Canary without PSI guardrail,0.95,99.8,42.0,180.96,460.2,4.58
+per-check false-alarm level (alpha),0.01,Canary + auto-rollback,14.45,100.0,7.0,8.73,13.0,0.23
+per-check false-alarm level (alpha),0.01,Canary without PSI guardrail,0.0,98.5,65.0,381.36,848.1,9.58
+per-check false-alarm level (alpha),0.001,Canary + auto-rollback,2.9,100.0,9.0,11.44,16.0,0.29
+per-check false-alarm level (alpha),0.001,Canary without PSI guardrail,0.0,91.55,83.0,697.05,1282.1,17.41
+"traffic multiplier (x the 300-1,500 req/h curve)",0.2,Canary + auto-rollback,4.0,100.0,32.0,10.77,16.0,0.26
+"traffic multiplier (x the 300-1,500 req/h curve)",0.2,Blue-green,,100.0,3.0,19.63,26.0,0.49
+"traffic multiplier (x the 300-1,500 req/h curve)",0.2,Big-bang,,100.0,30.0,180.45,198.0,4.44
+"traffic multiplier (x the 300-1,500 req/h curve)",0.5,Canary + auto-rollback,3.5,100.0,16.0,10.37,15.0,0.25
+"traffic multiplier (x the 300-1,500 req/h curve)",0.5,Blue-green,,100.0,2.0,35.44,44.0,0.9
+"traffic multiplier (x the 300-1,500 req/h curve)",0.5,Big-bang,,100.0,30.0,451.6,479.0,11.29
+"traffic multiplier (x the 300-1,500 req/h curve)",2.0,Canary + auto-rollback,3.4,100.0,5.0,14.16,19.0,0.34
+"traffic multiplier (x the 300-1,500 req/h curve)",2.0,Blue-green,,100.0,2.0,128.73,143.0,3.21
+"traffic multiplier (x the 300-1,500 req/h curve)",2.0,Big-bang,,100.0,30.0,1810.24,1863.0,44.94
+"traffic multiplier (x the 300-1,500 req/h curve)",1.0,Canary + auto-rollback,2.9,100.0,9.0,11.44,16.0,0.29
+"traffic multiplier (x the 300-1,500 req/h curve)",1.0,Blue-green,,100.0,2.0,64.69,75.0,1.59
+"traffic multiplier (x the 300-1,500 req/h curve)",1.0,Big-bang,,100.0,30.0,905.34,944.0,22.75
